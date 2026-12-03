@@ -8,7 +8,7 @@ import { ERROR_CODES } from '../dto/api-response';
 /**
  * Enforces role-based access on top of the global JwtAuthGuard.
  * Reads roles declared via @Roles(...) and checks req.user.role against them.
- * Mirrors the pattern in premium.guard.ts.
+ * Reads the user the JWT guard attached to the request.
  */
 @Injectable()
 export class RolesGuard implements CanActivate {

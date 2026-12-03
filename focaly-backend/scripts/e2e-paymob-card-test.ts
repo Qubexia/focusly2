@@ -4,9 +4,11 @@ import { VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from '../src/app.module';
+import { CoinsService } from '../src/modules/coins/coins.service';
 import { PaymobService } from '../src/modules/subscription/paymob.service';
-import { SubscriptionsRepository } from '../src/modules/subscription/subscriptions.repository';
 import { UsersRepository } from '../src/modules/users/users.repository';
+
+import { firstActiveCoinPurchase } from './lib/test-coin-purchase';
 
 const TEST_CARD = {
   name: 'Test Account',
@@ -25,7 +27,7 @@ async function main(): Promise<void> {
   try {
     const paymob = app.get(PaymobService);
     const users = app.get(UsersRepository);
-    const subs = app.get(SubscriptionsRepository);
+    const coins = app.get(CoinsService);
 
     const user =
       (await users.findActiveByEmail('abdelmottale3@gmail.com')) ??
@@ -40,11 +42,16 @@ async function main(): Promise<void> {
     const base = `http://127.0.0.1:${port}`;
     console.log('User:', user.email, userId);
 
-    const before = await subs.findByUserId(userId);
-    console.log('Premium before:', before?.status ?? 'none', before?.currentPeriodEnd ?? '—');
+    const before = await coins.getBalance(userId);
+    console.log('Coins before:', before);
 
     console.log('\n1) Create checkout session…');
-    const checkout = await paymob.createPremiumCheckout(userId, 'monthly', base, base);
+    const checkout = await paymob.createCoinCheckout(
+      userId,
+      await firstActiveCoinPurchase(app),
+      base,
+      base,
+    );
     console.log('   checkoutUrl:', checkout.checkoutUrl);
     console.log('   amount:', checkout.amountCents / 100, checkout.currency);
 
@@ -83,24 +90,20 @@ async function main(): Promise<void> {
       }
     }
 
-    const after = await subs.findByUserId(userId);
-    console.log(
-      '\n5) Premium after (may need webhook):',
-      after?.status ?? 'none',
-      after?.currentPeriodEnd ?? '—',
-    );
+    const after = await coins.getBalance(userId);
+    console.log('\n5) Coins after (may need webhook):', after);
 
     const paid =
       payBody.success === true ||
       (typeof payBody.message === 'string' && payBody.message.includes('successful'));
-    if (paid || after?.status === 'active') {
-      console.log('\n✓ Payment flow completed (card accepted or premium active).');
+    if (paid || after > before) {
+      console.log('\n✓ Payment flow completed (card accepted or coins credited).');
     } else if (payBody.redirectUrl) {
       console.log(
         '\n◐ Card submitted — completed via Paymob redirect (check success in redirect URL).',
       );
       console.log(
-        '  Premium activates when Paymob webhook reaches your server (PUBLIC_API_BASE_URL).',
+        '  Coins are credited when the Paymob webhook reaches your server (PUBLIC_API_BASE_URL).',
       );
     } else {
       console.log('\n✗ Payment did not succeed. See pay response above.');

@@ -5,14 +5,12 @@ import {
   HttpStatus,
   Post,
   UploadedFile,
-  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 
 import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current-user.decorator';
-import { PremiumGuard } from '../../common/guards/premium.guard';
 
 import { AiFilesService } from './ai-files.service';
 
@@ -26,7 +24,6 @@ interface UploadedPdf {
   buffer: Buffer;
 }
 
-@UseGuards(PremiumGuard)
 @ApiTags('AI')
 @Controller({ path: 'ai/files', version: '1' })
 export class AiFilesController {

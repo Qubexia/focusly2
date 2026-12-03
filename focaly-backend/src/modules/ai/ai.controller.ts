@@ -11,12 +11,13 @@ import {
   Param,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
 import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current-user.decorator';
-import { PremiumGuard } from '../../common/guards/premium.guard';
+import { aiSpendKey } from '../coins/coin-keys';
+import { CoinsService } from '../coins/coins.service';
+import { PlatformSettingsService } from '../platform-settings/platform-settings.service';
 
 import { AiArtifactsRepository } from './ai-artifacts.repository';
 import { AiFilesService } from './ai-files.service';
@@ -26,7 +27,6 @@ import { AiSettingsService } from './ai-settings.service';
 import { AiWorkerService } from './ai-worker.service';
 import { SubmitAiNotesJobDto } from './dto';
 
-@UseGuards(PremiumGuard)
 @ApiTags('AI')
 @Controller({ path: 'ai', version: '1' })
 export class AiController {
@@ -37,6 +37,8 @@ export class AiController {
     private readonly aiWorkerService: AiWorkerService,
     private readonly aiSettings: AiSettingsService,
     private readonly aiFiles: AiFilesService,
+    private readonly coins: CoinsService,
+    private readonly platformSettings: PlatformSettingsService,
   ) {}
 
   @Post('notes/jobs')
@@ -78,6 +80,9 @@ export class AiController {
       }
     }
 
+    const { aiFeatureCosts } = await this.platformSettings.resolve();
+    const coinCost = aiFeatureCosts.study_pack;
+
     const job = await this.aiJobsRepo.create({
       userId: user.id,
       subjectId: dto.subjectId ?? null,
@@ -86,18 +91,45 @@ export class AiController {
       pdfKeys: dto.pdfKeys ?? [],
       language: dto.language ?? null,
       detailLevel: dto.detailLevel ?? null,
+      coinCost,
     });
+    const jobId = String(job._id);
+
+    // Charge before queueing. Not enough coins → the job never existed.
+    let balance: number;
+    try {
+      const spent = await this.coins.spend({
+        userId: user.id,
+        feature: 'study_pack',
+        amount: coinCost,
+        refId: jobId,
+        idempotencyKey: aiSpendKey(jobId),
+      });
+      balance = spent.balance;
+    } catch (error) {
+      await this.aiJobsRepo.deleteById(jobId);
+      throw error;
+    }
+
+    try {
+      await this.aiWorkerService.enqueueJob(
+        jobId,
+        user.id,
+        dto.subjectId ?? null,
+        dto.chapterId ?? null,
+      );
+    } catch (error) {
+      await this.coins.refundSpend(aiSpendKey(jobId), 'Job could not be queued');
+      await this.aiJobsRepo.updateStatus(jobId, 'failed', {
+        failureReason: 'Could not queue the job.',
+        completedAt: new Date(),
+      });
+      throw error;
+    }
 
     await this.rateLimiter.increment(user.id);
-    const jobId = String(job._id);
-    await this.aiWorkerService.enqueueJob(
-      jobId,
-      user.id,
-      dto.subjectId ?? null,
-      dto.chapterId ?? null,
-    );
 
-    return { jobId, status: 'queued' };
+    return { jobId, status: 'queued', coinCost, balance };
   }
 
   @Get('notes/jobs/:id')

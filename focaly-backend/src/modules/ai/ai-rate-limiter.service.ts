@@ -17,12 +17,11 @@ export class AiRateLimiterService {
 
   async check(userId: string): Promise<{ allowed: boolean; retryAfterMs?: number }> {
     const settings = await this.platformSettings.resolve();
+    // Coins are the real usage limit now; this hourly cap only stops abuse.
     const hourlyCapacity = settings.aiHourlyLimit;
-    const monthlyCapacity = settings.aiMonthlyLimit;
 
     const now = Date.now();
     const hourKey = `ai:user:${userId}:hour`;
-    const monthKey = `ai:user:${userId}:month:${dayjs().format('YYYYMM')}`;
 
     const hourWindow = now - HOURLY_WINDOW_MS;
     await this.redis.zremrangebyscore(hourKey, 0, hourWindow);
@@ -32,12 +31,6 @@ export class AiRateLimiterService {
       const oldest = await this.redis.zrange(hourKey, 0, 0, 'WITHSCORES');
       const resetAt = oldest[1] ? Number(oldest[1]) + HOURLY_WINDOW_MS : now + HOURLY_WINDOW_MS;
       return { allowed: false, retryAfterMs: resetAt - now };
-    }
-
-    const monthCount = await this.redis.get(monthKey);
-    if (monthCount && Number(monthCount) >= monthlyCapacity) {
-      const nextMonth = dayjs().endOf('month').add(1, 'ms').valueOf();
-      return { allowed: false, retryAfterMs: nextMonth - now };
     }
 
     return { allowed: true };

@@ -1,4 +1,7 @@
+import { CoinsService } from '../../../src/modules/coins/coins.service';
+import { PaymentEventsRepository } from '../../../src/modules/subscription/payment-events.repository';
 import { PaymobCheckoutAttemptsRepository } from '../../../src/modules/subscription/paymob-checkout-attempts.repository';
+import { PaymobFulfillmentService } from '../../../src/modules/subscription/paymob-fulfillment.service';
 import { PaymobReconciliationService } from '../../../src/modules/subscription/paymob-reconciliation.service';
 import { PaymobService } from '../../../src/modules/subscription/paymob.service';
 import { PaymobCheckoutAttemptDocument } from '../../../src/modules/subscription/schemas/paymob-checkout-attempt.schema';
@@ -15,6 +18,8 @@ function attempt(overrides: Partial<PaymobCheckoutAttemptDocument> = {}) {
     userId: USER_ID,
     specialReference: `zakerly-user-${USER_ID}-abc`,
     plan: 'monthly',
+    packageId: null,
+    coins: null,
     amountCents: MONTHLY_CENTS,
     currency: 'EGP',
     status: 'pending',
@@ -38,6 +43,8 @@ describe('PaymobReconciliationService', () => {
   let applyEvent: jest.Mock;
   let settle: jest.Mock;
   let markChecked: jest.Mock;
+  let credit: jest.Mock;
+  let pendingAttempts: PaymobCheckoutAttemptDocument[];
   let service: PaymobReconciliationService;
 
   beforeEach(() => {
@@ -45,6 +52,8 @@ describe('PaymobReconciliationService', () => {
     applyEvent = jest.fn(() => Promise.resolve({ outcome: 'applied' }));
     settle = jest.fn(() => Promise.resolve(null));
     markChecked = jest.fn(() => Promise.resolve(null));
+    credit = jest.fn(() => Promise.resolve({ applied: true, balance: 100, transactionId: 'ct-1' }));
+    pendingAttempts = [attempt()];
 
     const paymobService = {
       inquireOrderByReference,
@@ -60,12 +69,22 @@ describe('PaymobReconciliationService', () => {
     const attemptsRepo = {
       settle,
       markChecked,
-      findPendingForUser: () => Promise.resolve([attempt()]),
+      findPendingForUser: () => Promise.resolve(pendingAttempts),
     } as unknown as PaymobCheckoutAttemptsRepository;
 
-    service = new PaymobReconciliationService(paymobService, attemptsRepo, {
-      applyEvent,
-    } as unknown as SubscriptionsService);
+    const fulfillment = new PaymobFulfillmentService(
+      paymobService,
+      attemptsRepo,
+      {
+        insertIdempotent: jest.fn(() => Promise.resolve({ event: { _id: 'pe-1' }, isNew: true })),
+        markProcessed: jest.fn(),
+        markDuplicate: jest.fn(),
+      } as unknown as PaymentEventsRepository,
+      { credit } as unknown as CoinsService,
+      { applyEvent } as unknown as SubscriptionsService,
+    );
+
+    service = new PaymobReconciliationService(paymobService, attemptsRepo, fulfillment);
   });
 
   it('recovers a payment the webhook never delivered', async () => {
@@ -137,7 +156,7 @@ describe('PaymobReconciliationService', () => {
 
     expect(result).toMatchObject({ recovered: 0 });
     expect(applyEvent).not.toHaveBeenCalled();
-    expect(markChecked).toHaveBeenCalledWith('attempt-1', 'amount_matches_no_plan');
+    expect(markChecked).toHaveBeenCalledWith('attempt-1', 'amount_mismatch');
   });
 
   it('refuses a payment made in another currency', async () => {
@@ -157,5 +176,33 @@ describe('PaymobReconciliationService', () => {
 
     expect(result).toMatchObject({ checked: 1, recovered: 0 });
     expect(markChecked).toHaveBeenCalledWith('attempt-1', 'inquiry_failed');
+  });
+
+  it('recovers a missed coin purchase and credits the coins on record', async () => {
+    pendingAttempts = [attempt({ plan: null, packageId: 'pkg-1', coins: 250, amountCents: 7_500 })];
+    inquireOrderByReference.mockResolvedValue(paidTransaction(7_500));
+
+    const result = await service.reconcileUser(USER_ID);
+
+    expect(result).toMatchObject({ checked: 1, recovered: 1, transactionIds: ['514418745'] });
+    expect(credit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 250,
+        idempotencyKey: 'purchase:paymob:514418745',
+      }),
+    );
+    expect(applyEvent).not.toHaveBeenCalled();
+    expect(settle).toHaveBeenCalledWith('attempt-1', 'paid', '514418745');
+  });
+
+  it('counts a coin purchase the webhook already credited as found, not recovered', async () => {
+    pendingAttempts = [attempt({ plan: null, packageId: 'pkg-1', coins: 250, amountCents: 7_500 })];
+    inquireOrderByReference.mockResolvedValue(paidTransaction(7_500));
+    credit.mockResolvedValue({ applied: false, balance: 250, transactionId: null });
+
+    const result = await service.reconcileUser(USER_ID);
+
+    expect(result).toMatchObject({ checked: 1, recovered: 0 });
+    expect(settle).toHaveBeenCalledWith('attempt-1', 'paid', '514418745');
   });
 });

@@ -49,6 +49,8 @@ export class AdminPaymentsService {
             amountCents: 1,
             currency: 1,
             plan: 1,
+            packageId: 1,
+            coins: 1,
             outcome: 1,
             error: 1,
             processedAt: 1,
@@ -78,7 +80,11 @@ export class AdminPaymentsService {
     }
 
     const user = event.userId
-      ? await this.userModel.findById(event.userId).select('email name plan premiumUntil').lean().exec()
+      ? await this.userModel
+          .findById(event.userId)
+          .select('email name plan premiumUntil')
+          .lean()
+          .exec()
       : null;
 
     return { ...event, user };
@@ -110,7 +116,8 @@ export class AdminPaymentsService {
       ]),
       this.paymentModel.aggregate<GroupRow>([
         { $match: range },
-        { $group: { _id: '$plan', ...group } },
+        // Coin purchases carry no plan; they are reported together as "coins".
+        { $group: { _id: { $ifNull: ['$plan', 'coins'] }, ...group } },
         { $sort: { grossCents: -1 } },
       ]),
       this.paymentModel.aggregate<GroupRow>([
@@ -157,15 +164,19 @@ export class AdminPaymentsService {
       byCurrency: byCurrency.map(toRow),
       byProvider: byProvider.map(toRow),
       byPlan: byPlan.map(toRow),
-      series: series.map((row): RevenueBucket => ({
-        period: row._id ?? 'unknown',
-        grossCents: row.grossCents,
-        payments: row.payments,
-      })),
+      series: series.map(
+        (row): RevenueBucket => ({
+          period: row._id ?? 'unknown',
+          grossCents: row.grossCents,
+          payments: row.payments,
+        }),
+      ),
     };
   }
 
-  private async buildFilter(query: ListPaymentsQueryDto): Promise<FilterQuery<PaymentEventDocument>> {
+  private async buildFilter(
+    query: ListPaymentsQueryDto,
+  ): Promise<FilterQuery<PaymentEventDocument>> {
     const filter: FilterQuery<PaymentEventDocument> = {};
 
     if (query.provider) filter.provider = query.provider;

@@ -1,10 +1,12 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class PaymobConfirmSdkDto {
-  @ApiProperty({ enum: ['monthly', 'yearly'], example: 'monthly' })
+  /** Ignored: what was bought comes from the recorded checkout. Kept for old apps. */
+  @ApiPropertyOptional({ enum: ['monthly', 'yearly'], deprecated: true })
+  @IsOptional()
   @IsIn(['monthly', 'yearly'])
-  plan!: 'monthly' | 'yearly';
+  plan?: 'monthly' | 'yearly';
 
   @ApiProperty({ description: 'Paymob transaction id from native SDK callback' })
   @IsString()

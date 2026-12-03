@@ -22,8 +22,17 @@ export class PaymobCheckoutAttempt {
   @Prop({ type: String, required: true, unique: true })
   specialReference!: string;
 
-  @Prop({ type: String, required: true, enum: ['monthly', 'yearly'] })
-  plan!: string;
+  /** Premium period bought — only on checkouts from before coins replaced plans. */
+  @Prop({ type: String, default: null, enum: ['monthly', 'yearly', null] })
+  plan!: string | null;
+
+  /** Coin package bought. Set on every checkout since coins replaced plans. */
+  @Prop({ type: SchemaTypes.ObjectId, default: null })
+  packageId!: string | null;
+
+  /** Coins promised at checkout — what gets credited, even if the package changes later. */
+  @Prop({ type: Number, default: null })
+  coins!: number | null;
 
   @Prop({ type: Number, required: true })
   amountCents!: number;

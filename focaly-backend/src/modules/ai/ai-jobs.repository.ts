@@ -12,6 +12,7 @@ export interface CreateAiJobInput {
   pdfKeys?: string[];
   language?: string | null;
   detailLevel?: string | null;
+  coinCost?: number;
 }
 
 @Injectable()
@@ -23,6 +24,34 @@ export class AiJobsRepository {
 
   create(input: CreateAiJobInput): Promise<AiJobDocument> {
     return new this.model(input).save();
+  }
+
+  /** Jobs still queued/processing that were created before `before`. */
+  findStale(before: Date, limit: number): Promise<AiJobDocument[]> {
+    return this.model
+      .find({ status: { $in: ['queued', 'processing'] }, createdAt: { $lt: before } })
+      .sort({ createdAt: 1 })
+      .limit(limit)
+      .exec();
+  }
+
+  /**
+   * Fails a job only if it is still unfinished — so a worker that completes it
+   * at the same moment wins, and the job is never both completed and refunded.
+   */
+  failIfUnfinished(id: string, reason: string): Promise<AiJobDocument | null> {
+    return this.model
+      .findOneAndUpdate(
+        { _id: id, status: { $in: ['queued', 'processing'] } },
+        { $set: { status: 'failed', failureReason: reason, completedAt: new Date() } },
+        { new: true },
+      )
+      .exec();
+  }
+
+  /** Undoes a job that was never charged or queued. */
+  async deleteById(id: string): Promise<void> {
+    await this.model.deleteOne({ _id: id }).exec();
   }
 
   findById(id: string): Promise<AiJobDocument | null> {

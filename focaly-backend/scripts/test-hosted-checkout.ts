@@ -6,6 +6,8 @@ import { AppModule } from '../src/app.module';
 import { PaymobService } from '../src/modules/subscription/paymob.service';
 import { UsersRepository } from '../src/modules/users/users.repository';
 
+import { firstActiveCoinPurchase } from './lib/test-coin-purchase';
+
 async function main(): Promise<void> {
   const app = await NestFactory.create(AppModule, { logger: false });
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
@@ -16,9 +18,9 @@ async function main(): Promise<void> {
     const user = await users.findActiveByEmail('abdelmottale3@gmail.com');
     if (!user) throw new Error('user missing');
 
-    const result = await paymob.createPremiumCheckout(
+    const result = await paymob.createCoinCheckout(
       String(user._id),
-      'monthly',
+      await firstActiveCoinPurchase(app),
       'http://127.0.0.1:5055',
     );
     const sessionId = result.checkoutUrl.split('/open/')[1];

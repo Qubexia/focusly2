@@ -5,6 +5,8 @@ import { AppModule } from '../src/app.module';
 import { PaymobService } from '../src/modules/subscription/paymob.service';
 import { UsersRepository } from '../src/modules/users/users.repository';
 
+import { firstActiveCoinPurchase } from './lib/test-coin-purchase';
+
 async function main(): Promise<void> {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
   try {
@@ -15,7 +17,10 @@ async function main(): Promise<void> {
       throw new Error('user missing');
     }
 
-    const result = await paymob.createPremiumCheckout(String(user._id), 'monthly');
+    const result = await paymob.createCoinCheckout(
+      String(user._id),
+      await firstActiveCoinPurchase(app),
+    );
     const url = result.checkoutUrl;
     const raw = url.split('payment_token=')[1] ?? '';
     const token = decodeURIComponent(raw);

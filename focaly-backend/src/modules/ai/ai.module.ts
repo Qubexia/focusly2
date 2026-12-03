@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { MongooseModule } from '@nestjs/mongoose';
 
+import { CoinsModule } from '../coins/coins.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { PlatformSettingsModule } from '../platform-settings/platform-settings.module';
 
@@ -11,6 +12,7 @@ import { AiFilesService } from './ai-files.service';
 import { AiJobsRepository } from './ai-jobs.repository';
 import { AiRateLimiterService } from './ai-rate-limiter.service';
 import { AiSettingsService } from './ai-settings.service';
+import { AiStaleJobsService } from './ai-stale-jobs.service';
 import { AiWorkerService } from './ai-worker.service';
 import { AiController } from './ai.controller';
 import { AiJobCompletedHandler } from './handlers/ai-job-completed.handler';
@@ -29,6 +31,7 @@ import { AiWorker } from './workers/ai.worker';
     CqrsModule,
     NotificationsModule,
     PlatformSettingsModule,
+    CoinsModule,
   ],
   controllers: [AiController, AiFilesController],
   providers: [
@@ -37,6 +40,7 @@ import { AiWorker } from './workers/ai.worker';
     AiFilesService,
     AiRateLimiterService,
     AiSettingsService,
+    AiStaleJobsService,
     AiWorkerService,
     AiWorker,
     AiJobCompletedHandler,

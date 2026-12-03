@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -6,6 +7,7 @@ import {
   HttpCode,
   HttpStatus,
   Logger,
+  NotFoundException,
   Param,
   Post,
   Query,
@@ -20,12 +22,15 @@ import { Request, Response } from 'express';
 import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { ERROR_CODES } from '../../common/dto/api-response';
 import { EmailVerifiedGuard } from '../../common/guards/email-verified.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { CoinPackagesRepository } from '../coins/coin-packages.repository';
 
 import { PaymobCardPayDto } from './dto/paymob-card-pay.dto';
 import { PaymobCheckoutDto } from './dto/paymob-checkout.dto';
 import { PaymobConfirmSdkDto } from './dto/paymob-confirm-sdk.dto';
+import { PaymobFulfillmentService } from './paymob-fulfillment.service';
 import {
   parseUserIdFromSpecialReference,
   verifyResponseCallbackHmac,
@@ -33,7 +38,6 @@ import {
 } from './paymob-hmac.util';
 import { PaymobReconciliationService } from './paymob-reconciliation.service';
 import { PaymobService } from './paymob.service';
-import { SubscriptionsService } from './subscriptions.service';
 
 @ApiTags('Subscription — Paymob')
 @Controller({ path: 'subscription/paymob', version: '1' })
@@ -42,8 +46,9 @@ export class PaymobController {
 
   constructor(
     private readonly paymobService: PaymobService,
-    private readonly subscriptionsService: SubscriptionsService,
+    private readonly fulfillment: PaymobFulfillmentService,
     private readonly reconciliationService: PaymobReconciliationService,
+    private readonly coinPackages: CoinPackagesRepository,
   ) {}
 
   /** URLs to paste in Paymob dashboard (admin-only: leaks integration metadata). */
@@ -84,35 +89,54 @@ export class PaymobController {
       'http';
     const requestOrigin = req.headers.host ? `${proto}://${req.headers.host}` : undefined;
 
-    return this.paymobService.createPremiumCheckout(
+    if (!dto.packageId) {
+      // Only apps from before coins send a plan instead of a package.
+      throw new BadRequestException({
+        code: ERROR_CODES.APP_UPDATE_REQUIRED,
+        message: 'Please update Zakerly to buy coins.',
+      });
+    }
+
+    const pkg = await this.coinPackages.findActiveById(dto.packageId);
+    if (!pkg) {
+      throw new NotFoundException({ message: 'This coin package is no longer available.' });
+    }
+
+    return this.paymobService.createCoinCheckout(
       user.id,
-      dto.plan,
+      { packageId: pkg._id.toString(), coins: pkg.coins, amountCents: pkg.priceCents },
       dto.checkoutBaseUrl,
       requestOrigin,
     );
   }
 
-  /** Activate premium immediately after a successful native Paymob SDK payment. */
+  /** Credits the purchase right after a successful native Paymob SDK payment. */
   @UseGuards(EmailVerifiedGuard)
   @Post('confirm-sdk')
+  @HttpCode(HttpStatus.OK)
   async confirmSdkPayment(
     @CurrentUser() user: CurrentUserPayload,
     @Body() dto: PaymobConfirmSdkDto,
   ) {
-    // Never grant premium on the client's word alone — Paymob is asked whether
-    // this transaction really succeeded, for this user, at this plan's price.
-    const verified = await this.paymobService.verifySdkTransaction(
-      user.id,
-      dto.plan,
-      dto.transactionId,
-    );
+    // Never grant anything on the client's word alone — Paymob is asked
+    // whether this transaction really succeeded, and for this user.
+    const verified = await this.paymobService.verifySdkTransaction(user.id, dto.transactionId);
 
-    return this.subscriptionsService.activatePaymobFromSdk(
-      user.id,
-      verified.plan,
-      verified.transactionId,
-      { amountCents: verified.amountCents, currency: verified.currency },
-    );
+    const result = await this.fulfillment.fulfil({
+      userId: user.id,
+      specialReference: verified.specialReference,
+      transaction: verified.transaction,
+      source: 'native_sdk',
+      rawPayload: { transactionId: dto.transactionId },
+    });
+
+    if (result.outcome === 'ignored') {
+      throw new BadRequestException({
+        message: 'This payment does not match the checkout it was made for.',
+        details: { reason: result.reason },
+      });
+    }
+    return result;
   }
 
   /**
@@ -161,7 +185,7 @@ export class PaymobController {
 
     // Fail closed: an unsigned or badly-signed callback is never processed.
     // Skipping verification when the signature is absent would let anyone mint
-    // premium for any account by POSTing a forged transaction.
+    // coins for any account by POSTing a forged transaction.
     const hmacSecret = this.paymobService.callbackHmacSecret;
     if (!hmacSecret) {
       this.logger.error('Rejected Paymob webhook: PAYMOB_HMAC_SECRET is not configured.');
@@ -196,52 +220,15 @@ export class PaymobController {
       return { received: true, outcome: 'ignored', reason: 'unknown_user_reference' };
     }
 
-    const rawId = transaction.id;
-    const transactionId =
-      typeof rawId === 'string' || typeof rawId === 'number'
-        ? String(rawId)
-        : `paymob-${Date.now()}`;
-    // Entitlement follows the amount actually paid, not the client-declared
-    // plan: a monthly payment tagged `extras.plan = yearly` must not buy a year.
-    const expectedCurrency = await this.paymobService.getCurrency();
-    const paidCurrency =
-      typeof transaction.currency === 'string' ? transaction.currency.toUpperCase() : '';
-    if (paidCurrency && paidCurrency !== expectedCurrency) {
-      this.logger.warn(`Ignored Paymob webhook: unexpected currency ${paidCurrency}.`);
-      return { received: true, outcome: 'ignored', reason: 'currency_mismatch' };
-    }
-
-    const plan = await this.paymobService.resolvePlanFromAmount(transaction.amount_cents);
-    if (!plan) {
-      this.logger.warn(
-        `Ignored Paymob webhook: amount ${JSON.stringify(transaction.amount_cents)} matches no plan price.`,
-      );
-      return { received: true, outcome: 'ignored', reason: 'amount_mismatch' };
-    }
-
-    const periodEnd = new Date();
-    if (plan === 'yearly') {
-      periodEnd.setFullYear(periodEnd.getFullYear() + 1);
-    } else {
-      periodEnd.setMonth(periodEnd.getMonth() + 1);
-    }
-
-    const result = await this.subscriptionsService.applyEvent({
-      provider: 'paymob',
-      eventId: `paymob-tx-${transactionId}`,
-      providerSubId: transactionId,
+    const result = await this.fulfillment.fulfil({
       userId,
-      status: 'active',
-      currentPeriodEnd: periodEnd,
-      priceId: specialReference,
-      eventTimestamp: new Date(),
+      specialReference: specialReference ?? null,
+      transaction,
+      source: 'webhook',
       rawPayload: body,
-      amountCents: Number(transaction.amount_cents),
-      currency: paidCurrency || expectedCurrency,
-      plan,
     });
 
-    return { received: true, outcome: result.outcome };
+    return { received: true, outcome: result.outcome, reason: result.reason };
   }
 
   /**
@@ -273,7 +260,7 @@ export class PaymobController {
     const color = success ? '#00B894' : '#E17055';
     const linkBlock = deepLink
       ? `<p><a href="${deepLink}" style="color:#6C5CE7;font-weight:bold;">Return to Zakerly app</a></p>`
-      : '<p>You can close this page and return to the app, then tap Refresh on Premium.</p>';
+      : '<p>You can close this page and return to the app.</p>';
 
     return `<!DOCTYPE html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Zakerly Payment</title></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:48px 24px;"><h1 style="color:${color}">${message}</h1>${linkBlock}</body></html>`;
   }

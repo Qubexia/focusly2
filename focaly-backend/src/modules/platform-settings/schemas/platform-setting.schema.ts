@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 export type PlatformSettingDocument = HydratedDocument<PlatformSetting>;
 
@@ -37,6 +37,17 @@ export class PlatformSetting {
   /** ISO-4217 code the prices are charged in. Null falls back to PAYMOB_CURRENCY. */
   @Prop({ type: String, default: null, uppercase: true, trim: true })
   currency!: string | null;
+
+  /**
+   * Coins each AI feature costs, keyed by AiFeature. A missing key falls back
+   * to DEFAULT_AI_FEATURE_COSTS; 0 makes that feature free.
+   */
+  @Prop({ type: SchemaTypes.Mixed, default: () => ({}) })
+  aiFeatureCosts!: Record<string, number>;
+
+  /** Coins credited once to every account (new and existing) on first use. */
+  @Prop({ type: Number, default: 20, min: 0, max: 100_000 })
+  welcomeCoins!: number;
 
   /** When true, non-admin API requests return maintenance response. */
   @Prop({ type: Boolean, default: false })

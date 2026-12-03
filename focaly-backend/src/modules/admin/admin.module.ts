@@ -1,13 +1,14 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
+import { AdminAuditInterceptor } from '../../common/interceptors/admin-audit.interceptor';
 import { AiModule } from '../ai/ai.module';
 import { AiJob, AiJobSchema } from '../ai/schemas/ai-job.schema';
 import { AnalyticsDaily, AnalyticsDailySchema } from '../analytics/schemas/analytics-daily.schema';
-import { AdminAuditInterceptor } from '../../common/interceptors/admin-audit.interceptor';
 import { AuthModule } from '../auth/auth.module';
 import { AuditLog, AuditLogSchema } from '../auth/schemas/audit-log.schema';
 import { AuthSession, AuthSessionSchema } from '../auth/schemas/auth-session.schema';
+import { CoinsModule } from '../coins/coins.module';
 import { Notification, NotificationSchema } from '../notifications/schemas/notification.schema';
 import { PlannedItem, PlannedItemSchema } from '../planned-items/schemas/planned-item.schema';
 import { PlatformSettingsModule } from '../platform-settings/platform-settings.module';
@@ -27,6 +28,7 @@ import { AdminAnalyticsController } from './admin-analytics.controller';
 import { AdminAnalyticsService } from './admin-analytics.service';
 import { AdminAuditController } from './admin-audit.controller';
 import { AdminAuditService } from './admin-audit.service';
+import { AdminCoinsController } from './admin-coins.controller';
 import { AdminContentController } from './admin-content.controller';
 import { AdminContentService } from './admin-content.service';
 import { AdminNotificationsController } from './admin-notifications.controller';
@@ -59,8 +61,10 @@ import { AdminUsersService } from './admin-users.service';
     UsersModule,
     AiModule,
     PlatformSettingsModule,
+    CoinsModule,
   ],
   controllers: [
+    AdminCoinsController,
     AdminUsersController,
     AdminSubscriptionsController,
     AdminAnalyticsController,

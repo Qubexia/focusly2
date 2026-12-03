@@ -3,6 +3,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { AuditLog, AuditLogSchema } from '../auth/schemas/audit-log.schema';
+import { CoinsModule } from '../coins/coins.module';
 import { PlatformSettingsModule } from '../platform-settings/platform-settings.module';
 import { UsersModule } from '../users/users.module';
 
@@ -10,6 +11,7 @@ import { AppleIapService } from './apple-iap.service';
 import { GoogleIapService } from './google-iap.service';
 import { PaymentEventsRepository } from './payment-events.repository';
 import { PaymobCheckoutAttemptsRepository } from './paymob-checkout-attempts.repository';
+import { PaymobFulfillmentService } from './paymob-fulfillment.service';
 import { PaymobReconciliationService } from './paymob-reconciliation.service';
 import { PaymobController } from './paymob.controller';
 import { PaymobService } from './paymob.service';
@@ -35,6 +37,7 @@ import { SubscriptionsService } from './subscriptions.service';
     CqrsModule,
     UsersModule,
     PlatformSettingsModule,
+    CoinsModule,
   ],
   controllers: [SubscriptionController, PaymobController],
   providers: [
@@ -45,6 +48,7 @@ import { SubscriptionsService } from './subscriptions.service';
     GoogleIapService,
     AppleIapService,
     PaymobService,
+    PaymobFulfillmentService,
     PaymobReconciliationService,
     SubscriptionMaintenanceService,
   ],

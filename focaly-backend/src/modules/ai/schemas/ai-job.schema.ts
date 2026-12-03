@@ -48,6 +48,10 @@ export class AiJob {
   @Prop({ type: Number, default: null })
   tokensOut!: number | null;
 
+  /** Coins charged for this job (refunded automatically if it fails). */
+  @Prop({ type: Number, default: 0 })
+  coinCost!: number;
+
   @Prop({ type: Date, default: null })
   startedAt!: Date | null;
 

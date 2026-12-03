@@ -165,38 +165,6 @@ export class SubscriptionsService {
     }
   }
 
-  async activatePaymobFromSdk(
-    userId: string,
-    plan: 'monthly' | 'yearly',
-    transactionId?: string,
-    paid?: { amountCents: number | null; currency: string | null },
-  ): Promise<{ outcome: string; currentPeriodEnd: Date }> {
-    const normalizedTx = transactionId?.trim() || `sdk-${Date.now()}`;
-    const periodEnd = new Date();
-    if (plan === 'yearly') {
-      periodEnd.setFullYear(periodEnd.getFullYear() + 1);
-    } else {
-      periodEnd.setMonth(periodEnd.getMonth() + 1);
-    }
-
-    const result = await this.applyEvent({
-      provider: 'paymob',
-      eventId: `paymob-sdk-${normalizedTx}`,
-      providerSubId: normalizedTx,
-      userId,
-      status: 'active',
-      currentPeriodEnd: periodEnd,
-      priceId: plan,
-      eventTimestamp: new Date(),
-      rawPayload: { source: 'native_sdk', plan },
-      amountCents: paid?.amountCents ?? null,
-      currency: paid?.currency ?? null,
-      plan,
-    });
-
-    return { outcome: result.outcome, currentPeriodEnd: periodEnd };
-  }
-
   async cancelSubscription(userId: string): Promise<{
     status: 'canceled';
     currentPeriodEnd: Date | null;
