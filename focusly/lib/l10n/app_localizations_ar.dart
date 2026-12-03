@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2047,4 +2048,145 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get subscriptionCanceledEnded =>
       'تم إلغاء الاشتراك. انتهى وصول بريميوم.';
+
+  @override
+  String get commonNotNow => 'ليس الآن';
+
+  @override
+  String get coinsStoreTitle => 'الكوينز';
+
+  @override
+  String get coinsUnit => 'كوين';
+
+  @override
+  String get coinsYourBalance => 'رصيدك';
+
+  @override
+  String coinsBalanceSemantic(int balance) {
+    return 'رصيدك $balance كوين. افتح متجر الكوينز';
+  }
+
+  @override
+  String coinsAmount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كوين',
+      many: '$count كوين',
+      few: '$count كوين',
+      two: '2 كوين',
+      one: 'كوين واحد',
+      zero: '0 كوين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coinsChoosePackage => 'اختر باقة';
+
+  @override
+  String get coinsBestValue => 'الأوفر';
+
+  @override
+  String get coinsNoPackages =>
+      'لا توجد باقات متاحة حالياً. حاول مرة أخرى قريباً.';
+
+  @override
+  String get coinsLoadFailed =>
+      'تعذّر تحميل الكوينز. تأكد من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get coinsStoreFootnote =>
+      'الكوينز لا تنتهي صلاحيتها. كل المزايا متاحة للجميع، والكوينز تُستخدم فقط مع الذكاء الاصطناعي.';
+
+  @override
+  String get coinsWhatCostsTitle => 'ما الذي يستهلك كوينز';
+
+  @override
+  String get coinsFeatureStudyPack => 'ملخص ومراجعة بالذكاء الاصطناعي';
+
+  @override
+  String get coinsFeatureAudio => 'إضافة للملفات الصوتية';
+
+  @override
+  String get coinsFree => 'مجاني';
+
+  @override
+  String get coinsFeatureFree => 'هذه الميزة مجانية حالياً.';
+
+  @override
+  String coinsCostNote(int cost, int balance) {
+    return 'تكلفتها $cost كوين · رصيدك $balance';
+  }
+
+  @override
+  String get coinsNotEnoughTitle => 'رصيدك غير كافٍ';
+
+  @override
+  String coinsNotEnoughBody(int required, int balance) {
+    return 'تحتاج $required كوين ورصيدك $balance. اشحن رصيدك للمتابعة.';
+  }
+
+  @override
+  String get coinsNotEnoughBodyGeneric =>
+      'رصيدك لا يكفي لهذه العملية. اشحن رصيدك للمتابعة.';
+
+  @override
+  String get coinsGetMore => 'اشحن كوينز';
+
+  @override
+  String coinsPurchaseSuccess(int coins) {
+    return 'تمت إضافة $coins كوين إلى رصيدك.';
+  }
+
+  @override
+  String get coinsPurchaseCredited => 'تم استلام الدفع وإضافة الكوينز لرصيدك.';
+
+  @override
+  String get coinsPurchaseProcessing =>
+      'تم استلام الدفع. ستظهر الكوينز في رصيدك خلال لحظات.';
+
+  @override
+  String get coinsCompletePaymentInBrowser =>
+      'أكمل الدفع في المتصفح ثم ارجع للتطبيق.';
+
+  @override
+  String get coinsHistoryTitle => 'سجل الكوينز';
+
+  @override
+  String get coinsHistoryEmpty => 'لا توجد حركات على رصيدك بعد.';
+
+  @override
+  String coinsBalanceAfter(int balance) {
+    return 'الرصيد $balance';
+  }
+
+  @override
+  String get coinsTxPurchase => 'شراء كوينز';
+
+  @override
+  String get coinsTxWelcome => 'هدية الترحيب';
+
+  @override
+  String get coinsTxGrant => 'هدية من ذاكرلي';
+
+  @override
+  String get coinsTxSpend => 'ميزة ذكاء اصطناعي';
+
+  @override
+  String get coinsTxRefund => 'استرجاع: الطلب لم يكتمل';
+
+  @override
+  String get coinsTxAdjust => 'تعديل من الدعم';
+
+  @override
+  String get coinsTxOther => 'حركة على الرصيد';
+
+  @override
+  String get coinsWalletTile => 'كوينزاتي';
+
+  @override
+  String coinsWalletTileSubtitle(int balance) {
+    return '$balance كوين · اشحن أو اعرض السجل';
+  }
 }

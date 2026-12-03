@@ -3601,6 +3601,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscription canceled. Premium access has ended.'**
   String get subscriptionCanceledEnded;
+
+  /// No description provided for @commonNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get commonNotNow;
+
+  /// No description provided for @coinsStoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins'**
+  String get coinsStoreTitle;
+
+  /// No description provided for @coinsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'coins'**
+  String get coinsUnit;
+
+  /// No description provided for @coinsYourBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance'**
+  String get coinsYourBalance;
+
+  /// No description provided for @coinsBalanceSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance: {balance} coins. Open the coin store'**
+  String coinsBalanceSemantic(int balance);
+
+  /// No description provided for @coinsAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 coin} other{{count} coins}}'**
+  String coinsAmount(int count);
+
+  /// No description provided for @coinsChoosePackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a package'**
+  String get coinsChoosePackage;
+
+  /// No description provided for @coinsBestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Best value'**
+  String get coinsBestValue;
+
+  /// No description provided for @coinsNoPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'No packages are available right now. Please check back soon.'**
+  String get coinsNoPackages;
+
+  /// No description provided for @coinsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your coins. Check your connection and try again.'**
+  String get coinsLoadFailed;
+
+  /// No description provided for @coinsStoreFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins never expire. Every feature is open to everyone — coins are only spent when you use AI.'**
+  String get coinsStoreFootnote;
+
+  /// No description provided for @coinsWhatCostsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What costs coins'**
+  String get coinsWhatCostsTitle;
+
+  /// No description provided for @coinsFeatureStudyPack.
+  ///
+  /// In en, this message translates to:
+  /// **'AI study pack'**
+  String get coinsFeatureStudyPack;
+
+  /// No description provided for @coinsFeatureAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra for audio files'**
+  String get coinsFeatureAudio;
+
+  /// No description provided for @coinsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get coinsFree;
+
+  /// No description provided for @coinsFeatureFree.
+  ///
+  /// In en, this message translates to:
+  /// **'This is free right now.'**
+  String get coinsFeatureFree;
+
+  /// No description provided for @coinsCostNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs {cost} coins · You have {balance}'**
+  String coinsCostNote(int cost, int balance);
+
+  /// No description provided for @coinsNotEnoughTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough coins'**
+  String get coinsNotEnoughTitle;
+
+  /// No description provided for @coinsNotEnoughBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs {required} coins and you have {balance}. Top up to continue.'**
+  String coinsNotEnoughBody(int required, int balance);
+
+  /// No description provided for @coinsNotEnoughBodyGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have enough coins for this. Top up to continue.'**
+  String get coinsNotEnoughBodyGeneric;
+
+  /// No description provided for @coinsGetMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Get coins'**
+  String get coinsGetMore;
+
+  /// No description provided for @coinsPurchaseSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'{coins} coins added to your balance.'**
+  String coinsPurchaseSuccess(int coins);
+
+  /// No description provided for @coinsPurchaseCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received — your coins were added.'**
+  String get coinsPurchaseCredited;
+
+  /// No description provided for @coinsPurchaseProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received. Your coins will appear in a moment.'**
+  String get coinsPurchaseProcessing;
+
+  /// No description provided for @coinsCompletePaymentInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the payment in your browser, then come back to the app.'**
+  String get coinsCompletePaymentInBrowser;
+
+  /// No description provided for @coinsHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin history'**
+  String get coinsHistoryTitle;
+
+  /// No description provided for @coinsHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No coin activity yet.'**
+  String get coinsHistoryEmpty;
+
+  /// No description provided for @coinsBalanceAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {balance}'**
+  String coinsBalanceAfter(int balance);
+
+  /// No description provided for @coinsTxPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins purchased'**
+  String get coinsTxPurchase;
+
+  /// No description provided for @coinsTxWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome gift'**
+  String get coinsTxWelcome;
+
+  /// No description provided for @coinsTxGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift from Zakerly'**
+  String get coinsTxGrant;
+
+  /// No description provided for @coinsTxSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'AI feature'**
+  String get coinsTxSpend;
+
+  /// No description provided for @coinsTxRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund — request didn\'t complete'**
+  String get coinsTxRefund;
+
+  /// No description provided for @coinsTxAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted by support'**
+  String get coinsTxAdjust;
+
+  /// No description provided for @coinsTxOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin change'**
+  String get coinsTxOther;
+
+  /// No description provided for @coinsWalletTile.
+  ///
+  /// In en, this message translates to:
+  /// **'My coins'**
+  String get coinsWalletTile;
+
+  /// No description provided for @coinsWalletTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{balance} coins · Buy more or see history'**
+  String coinsWalletTileSubtitle(int balance);
 }
 
 class _AppLocalizationsDelegate

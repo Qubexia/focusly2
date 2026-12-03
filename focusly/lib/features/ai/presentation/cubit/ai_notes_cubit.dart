@@ -3,7 +3,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:zakerly/core/localization/app_l10n.dart';
-import '../../../../core/services/premium_refresh_service.dart';
 import '../../data/models/ai_artifact_model.dart';
 import '../../data/repositories/ai_repository.dart';
 import '../../../subjects/data/models/subject_model.dart';
@@ -25,7 +24,6 @@ class AiNotesCubit extends Cubit<AiNotesState> {
   Future<void> loadHub() async {
     emit(state.copyWith(isLoading: true, clearError: true));
     try {
-      await PremiumRefreshService.instance.refreshSessionTokens();
       final subjects = await _subjectsRepository.getSubjects();
       emit(
         state.copyWith(

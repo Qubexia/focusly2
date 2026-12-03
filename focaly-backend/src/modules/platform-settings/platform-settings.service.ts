@@ -68,7 +68,10 @@ export class PlatformSettingsService {
   async resolve(): Promise<ResolvedPlatformSettings> {
     const doc = await this.getOrCreate();
     return {
-      premiumGatingEnabled: doc.premiumGatingEnabled,
+      // Coins replaced premium: every feature is open to every account. Older
+      // app builds still lock features client-side when this is true, so it is
+      // reported as false whatever the stored (now unused) value says.
+      premiumGatingEnabled: false,
       freeSubjectLimit: doc.freeSubjectLimit,
       aiHourlyLimit: doc.aiHourlyLimit,
       aiMonthlyLimit: doc.aiMonthlyLimit,
@@ -113,7 +116,10 @@ export class PlatformSettingsService {
   > {
     const [doc, pricing] = await Promise.all([this.getOrCreate(), this.resolvePricing()]);
     return {
-      premiumGatingEnabled: doc.premiumGatingEnabled,
+      // Coins replaced premium: every feature is open to every account. Older
+      // app builds still lock features client-side when this is true, so it is
+      // reported as false whatever the stored (now unused) value says.
+      premiumGatingEnabled: false,
       freeSubjectLimit: doc.freeSubjectLimit,
       aiHourlyLimit: doc.aiHourlyLimit,
       aiMonthlyLimit: doc.aiMonthlyLimit,

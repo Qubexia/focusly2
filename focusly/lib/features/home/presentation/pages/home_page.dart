@@ -5,12 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:zakerly/l10n/app_localizations.dart';
 
-import '../../../../core/premium/premium_status.dart';
-import '../../../../core/services/premium_refresh_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/subject_style.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event_state.dart';
+import '../../../coins/presentation/widgets/coin_widgets.dart';
 import '../../../notifications/presentation/pages/notifications_inbox_page.dart';
 import '../../../planner/data/models/planned_item_model.dart';
 import '../../../schedules/data/models/schedule_model.dart';
@@ -18,7 +17,6 @@ import '../../../streaks/presentation/cubit/streak_cubit.dart';
 import '../../../streaks/presentation/cubit/streak_state.dart';
 import '../../../streaks/presentation/widgets/streak_detail_sheet.dart';
 import '../../../subjects/data/models/subject_model.dart';
-import '../../../subscription/presentation/cubit/subscription_cubit.dart';
 import '../cubit/home_cubit.dart';
 
 class HomeView extends StatelessWidget {
@@ -39,19 +37,7 @@ class _HomeContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final authState = context.watch<AuthBloc>().state;
-    final subscription = context.watch<SubscriptionCubit>().state.subscription;
-    final isPremium = hasPremiumAccess(
-      authState: authState,
-      subscription: subscription,
-    );
-
-    return BlocListener<AuthBloc, AuthState>(
-      listenWhen: premiumStatusChanged,
-      listener: (context, state) {
-        context.read<HomeCubit>().loadHome();
-      },
-      child: BlocBuilder<HomeCubit, HomeState>(
+    return BlocBuilder<HomeCubit, HomeState>(
         builder: (context, homeState) {
           final subjects = homeState.subjects;
           final averageProgress = _averageProgress(subjects);
@@ -124,7 +110,7 @@ class _HomeContent extends StatelessWidget {
                       },
                     ).animate().fadeIn(delay: 250.ms, duration: 500.ms),
                     const SizedBox(height: 28),
-                    _QuickActions(isPremium: isPremium)
+                    const _QuickActions()
                         .animate()
                         .fadeIn(delay: 320.ms, duration: 500.ms),
                     if (homeState.todaySchedules.isNotEmpty ||
@@ -172,19 +158,12 @@ class _HomeContent extends StatelessWidget {
                           },
                         ),
                       ).animate().fadeIn(delay: 520.ms, duration: 500.ms),
-                    if (!isPremium) ...[
-                      const SizedBox(height: 28),
-                      const _HomePremiumPromoCard()
-                          .animate()
-                          .fadeIn(delay: 600.ms, duration: 500.ms),
-                    ],
                   ],
                 ),
               ),
             ),
           );
         },
-      ),
     );
   }
 
@@ -307,6 +286,8 @@ class _HomeHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
+        const CoinBalanceChip(),
+        const SizedBox(width: 10),
         if (avatarUrl != null && avatarUrl!.isNotEmpty) ...[
           CircleAvatar(
             radius: 20,
@@ -880,9 +861,7 @@ class _UpcomingChip extends StatelessWidget {
 }
 
 class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.isPremium});
-
-  final bool isPremium;
+  const _QuickActions();
 
   @override
   Widget build(BuildContext context) {
@@ -931,7 +910,6 @@ class _QuickActions extends StatelessWidget {
                 subtitle: l10n.homeQuickAiNotesSubtitle,
                 icon: Icons.auto_awesome_rounded,
                 route: '/ai-notes',
-                requiresPremium: !isPremium,
               ),
             ),
           ],
@@ -947,14 +925,12 @@ class _QuickActionCard extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.route,
-    this.requiresPremium = false,
   });
 
   final String label;
   final String subtitle;
   final IconData icon;
   final String route;
-  final bool requiresPremium;
 
   @override
   Widget build(BuildContext context) {
@@ -964,10 +940,6 @@ class _QuickActionCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: () {
-          if (requiresPremium) {
-            context.push('/premium');
-            return;
-          }
           if (route.startsWith('/home')) {
             context.go(route);
           } else {
@@ -998,16 +970,7 @@ class _QuickActionCard extends StatelessWidget {
                     child: Icon(icon, color: AppColors.primary, size: 22),
                   ),
                   const Spacer(),
-                  if (requiresPremium)
-                    Icon(
-                      Icons.lock_rounded,
-                      size: 16,
-                      color: isDark
-                          ? AppColors.textTertiaryDark
-                          : AppColors.textTertiaryLight,
-                    )
-                  else
-                    Icon(
+                  Icon(
                       Icons.arrow_outward_rounded,
                       size: 16,
                       color: isDark
@@ -1133,122 +1096,6 @@ class _SubjectPreviewCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _HomePremiumPromoCard extends StatelessWidget {
-  const _HomePremiumPromoCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: AppColors.premiumGradient,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.25),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: isDark ? 0.12 : 0.18),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.workspace_premium_rounded,
-                  color: Colors.white,
-                  size: 26,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        l10n.homePremiumRecommended,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.0,
-                            ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.homePremiumUpgradeTitle,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.homePremiumBody,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  height: 1.45,
-                ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => context.push('/premium'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.primary,
-                    minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                  label: Text(
-                    l10n.homeViewSubscriptions,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

@@ -989,5 +989,97 @@
   "subscriptionPaymentRejected": "Payment was rejected.",
   "subscriptionPaymentFailed": "Could not complete the payment.",
   "subscriptionCheckoutFailed": "Could not start Paymob checkout.",
-  "subscriptionCanceledEnded": "Subscription canceled. Premium access has ended."
+  "subscriptionCanceledEnded": "Subscription canceled. Premium access has ended.",
+  "commonNotNow": "Not now",
+  "coinsStoreTitle": "Coins",
+  "coinsUnit": "coins",
+  "coinsYourBalance": "Your balance",
+  "coinsBalanceSemantic": "Your balance: {balance} coins. Open the coin store",
+  "@coinsBalanceSemantic": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsAmount": "{count, plural, =1{1 coin} other{{count} coins}}",
+  "@coinsAmount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsChoosePackage": "Choose a package",
+  "coinsBestValue": "Best value",
+  "coinsNoPackages": "No packages are available right now. Please check back soon.",
+  "coinsLoadFailed": "Could not load your coins. Check your connection and try again.",
+  "coinsStoreFootnote": "Coins never expire. Every feature is open to everyone — coins are only spent when you use AI.",
+  "coinsWhatCostsTitle": "What costs coins",
+  "coinsFeatureStudyPack": "AI study pack",
+  "coinsFeatureAudio": "Extra for audio files",
+  "coinsFree": "Free",
+  "coinsFeatureFree": "This is free right now.",
+  "coinsCostNote": "Costs {cost} coins · You have {balance}",
+  "@coinsCostNote": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      },
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsNotEnoughTitle": "Not enough coins",
+  "coinsNotEnoughBody": "This needs {required} coins and you have {balance}. Top up to continue.",
+  "@coinsNotEnoughBody": {
+    "placeholders": {
+      "required": {
+        "type": "int"
+      },
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsNotEnoughBodyGeneric": "You don't have enough coins for this. Top up to continue.",
+  "coinsGetMore": "Get coins",
+  "coinsPurchaseSuccess": "{coins} coins added to your balance.",
+  "@coinsPurchaseSuccess": {
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsPurchaseCredited": "Payment received — your coins were added.",
+  "coinsPurchaseProcessing": "Payment received. Your coins will appear in a moment.",
+  "coinsCompletePaymentInBrowser": "Complete the payment in your browser, then come back to the app.",
+  "coinsHistoryTitle": "Coin history",
+  "coinsHistoryEmpty": "No coin activity yet.",
+  "coinsBalanceAfter": "Balance {balance}",
+  "@coinsBalanceAfter": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsTxPurchase": "Coins purchased",
+  "coinsTxWelcome": "Welcome gift",
+  "coinsTxGrant": "Gift from Zakerly",
+  "coinsTxSpend": "AI feature",
+  "coinsTxRefund": "Refund — request didn't complete",
+  "coinsTxAdjust": "Adjusted by support",
+  "coinsTxOther": "Coin change",
+  "coinsWalletTile": "My coins",
+  "coinsWalletTileSubtitle": "{balance} coins · Buy more or see history",
+  "@coinsWalletTileSubtitle": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  }
 }

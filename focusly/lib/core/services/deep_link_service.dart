@@ -71,15 +71,15 @@ class DeepLinkService {
 
       _onPaymentReturn?.call();
       final current = router.routeInformationProvider.value.uri;
-      if (current.path == '/premium' &&
+      if (current.path == '/coins' &&
           current.queryParameters['paid'] == '1') {
         return;
       }
-      router.go('/premium?paid=1');
+      router.go('/coins?paid=1');
       return;
     }
     if (segment == 'failure') {
-      router.go('/premium?paid=0');
+      router.go('/coins?paid=0');
     }
   }
 

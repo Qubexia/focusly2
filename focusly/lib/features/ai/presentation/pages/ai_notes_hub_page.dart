@@ -4,10 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:zakerly/l10n/app_localizations.dart';
 
-import '../../../../core/premium/premium_status.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../subscription/presentation/cubit/subscription_cubit.dart';
+import '../../../coins/presentation/widgets/coin_widgets.dart';
 import '../cubit/ai_notes_cubit.dart';
 import '../widgets/ai_job_groups.dart';
 
@@ -16,42 +14,6 @@ class AiNotesHubPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthBloc>().state;
-    final subscription = context.watch<SubscriptionCubit>().state.subscription;
-    final isPremium = hasPremiumAccess(
-      authState: auth,
-      subscription: subscription,
-    );
-
-    if (!isPremium) {
-      final l10n = AppLocalizations.of(context);
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.aiNotesTitle)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.auto_awesome_rounded, size: 64, color: AppColors.premium),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.aiPremiumFeature,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16),
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: () => context.push('/premium'),
-                  child: Text(l10n.aiUpgradeToPremium),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
     return BlocProvider(
       create: (_) => AiNotesCubit()..loadHub(),
       child: const _AiNotesHubView(),
@@ -124,6 +86,12 @@ class _AiNotesHubView extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(l10n.aiNotesTitle),
+            actions: const [
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: 12),
+                child: Center(child: CoinBalanceChip()),
+              ),
+            ],
           ),
           body: state.isLoading
               ? const Center(child: CircularProgressIndicator())

@@ -75,13 +75,10 @@ class SubjectsCubit extends Cubit<SubjectsState> {
       );
       return true;
     } on DioException catch (e) {
-      final code = _extractCode(e);
       emit(
         state.copyWith(
           isSaving: false,
-          feedbackType: code == 'SUBJECT_LIMIT_REACHED'
-              ? SubjectsFeedbackType.premiumGate
-              : SubjectsFeedbackType.error,
+          feedbackType: SubjectsFeedbackType.error,
           feedbackMessage: _extractMessage(e),
         ),
       );
@@ -196,13 +193,5 @@ class SubjectsCubit extends Cubit<SubjectsState> {
       return (data['message'] as String?) ?? AppL10n.current.commonError;
     }
     return AppL10n.current.commonError;
-  }
-
-  String? _extractCode(DioException e) {
-    final data = e.response?.data;
-    if (data is Map<String, dynamic>) {
-      return data['code'] as String?;
-    }
-    return null;
   }
 }

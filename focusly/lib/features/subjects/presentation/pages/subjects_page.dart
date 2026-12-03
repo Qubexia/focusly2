@@ -5,12 +5,8 @@ import 'package:intl/intl.dart';
 
 import 'package:zakerly/l10n/app_localizations.dart';
 
-import '../../../../core/config/platform_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/subject_style.dart';
-import '../../../../core/widgets/premium_gate_sheet.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../auth/presentation/bloc/auth_event_state.dart';
 import '../../data/models/subject_model.dart';
 import '../cubit/subjects_cubit.dart';
 import '../widgets/subject_style_pickers.dart';
@@ -41,28 +37,18 @@ class _SubjectsView extends StatelessWidget {
           return;
         }
 
-        if (state.feedbackType == SubjectsFeedbackType.premiumGate) {
-          _showPremiumGate(context, state.feedbackMessage!);
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.feedbackMessage!),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(state.feedbackMessage!),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
 
         context.read<SubjectsCubit>().clearFeedback();
       },
       builder: (context, state) {
         final l10n = AppLocalizations.of(context);
-        final authState = context.watch<AuthBloc>().state;
-        final user = authState is AuthAuthenticated ? authState.user : null;
-        final countLabel = user?.isPremium == true
-            ? l10n.subjectsActiveCount(state.subjects.length)
-            : l10n
-                .subjectsFreeCount(state.subjects.length)
-                .replaceFirst('/3', '/${PlatformConfig.current.freeSubjectLimit}');
+        final countLabel = l10n.subjectsActiveCount(state.subjects.length);
 
         return Scaffold(
           appBar: AppBar(
@@ -265,13 +251,6 @@ class _SubjectsView extends StatelessWidget {
     }
   }
 
-  void _showPremiumGate(BuildContext context, String message) {
-    showPremiumGateSheet(
-      context,
-      title: AppLocalizations.of(context).subjectsFreeLimitTitle,
-      message: message,
-    );
-  }
 }
 
 class _SubjectCard extends StatelessWidget {

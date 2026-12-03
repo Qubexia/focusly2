@@ -9,7 +9,8 @@ import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/verify_email_page.dart';
 import '../../features/auth/presentation/pages/verify_reset_otp_page.dart';
-import '../../features/subscription/presentation/pages/paywall_page.dart';
+import '../../features/coins/presentation/pages/coin_history_page.dart';
+import '../../features/coins/presentation/pages/coin_store_page.dart';
 import '../../features/home/presentation/pages/main_shell.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/pomodoro/presentation/pages/pomodoro_history_page.dart';
@@ -62,8 +63,20 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
     GoRoute(
+      path: '/coins',
+      builder: (context, state) => CoinStorePage(
+        paymentResult: state.uri.queryParameters['paid'],
+      ),
+    ),
+    GoRoute(
+      path: '/coins/history',
+      builder: (context, state) => const CoinHistoryPage(),
+    ),
+    // Old path: Paymob return links and notifications sent before coins still
+    // point here.
+    GoRoute(
       path: '/premium',
-      builder: (context, state) => PaywallPage(
+      builder: (context, state) => CoinStorePage(
         paymentResult: state.uri.queryParameters['paid'],
       ),
     ),

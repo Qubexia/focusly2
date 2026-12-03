@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2007,4 +2008,142 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get subscriptionCanceledEnded =>
       'Subscription canceled. Premium access has ended.';
+
+  @override
+  String get commonNotNow => 'Not now';
+
+  @override
+  String get coinsStoreTitle => 'Coins';
+
+  @override
+  String get coinsUnit => 'coins';
+
+  @override
+  String get coinsYourBalance => 'Your balance';
+
+  @override
+  String coinsBalanceSemantic(int balance) {
+    return 'Your balance: $balance coins. Open the coin store';
+  }
+
+  @override
+  String coinsAmount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count coins',
+      one: '1 coin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coinsChoosePackage => 'Choose a package';
+
+  @override
+  String get coinsBestValue => 'Best value';
+
+  @override
+  String get coinsNoPackages =>
+      'No packages are available right now. Please check back soon.';
+
+  @override
+  String get coinsLoadFailed =>
+      'Could not load your coins. Check your connection and try again.';
+
+  @override
+  String get coinsStoreFootnote =>
+      'Coins never expire. Every feature is open to everyone — coins are only spent when you use AI.';
+
+  @override
+  String get coinsWhatCostsTitle => 'What costs coins';
+
+  @override
+  String get coinsFeatureStudyPack => 'AI study pack';
+
+  @override
+  String get coinsFeatureAudio => 'Extra for audio files';
+
+  @override
+  String get coinsFree => 'Free';
+
+  @override
+  String get coinsFeatureFree => 'This is free right now.';
+
+  @override
+  String coinsCostNote(int cost, int balance) {
+    return 'Costs $cost coins · You have $balance';
+  }
+
+  @override
+  String get coinsNotEnoughTitle => 'Not enough coins';
+
+  @override
+  String coinsNotEnoughBody(int required, int balance) {
+    return 'This needs $required coins and you have $balance. Top up to continue.';
+  }
+
+  @override
+  String get coinsNotEnoughBodyGeneric =>
+      'You don\'t have enough coins for this. Top up to continue.';
+
+  @override
+  String get coinsGetMore => 'Get coins';
+
+  @override
+  String coinsPurchaseSuccess(int coins) {
+    return '$coins coins added to your balance.';
+  }
+
+  @override
+  String get coinsPurchaseCredited =>
+      'Payment received — your coins were added.';
+
+  @override
+  String get coinsPurchaseProcessing =>
+      'Payment received. Your coins will appear in a moment.';
+
+  @override
+  String get coinsCompletePaymentInBrowser =>
+      'Complete the payment in your browser, then come back to the app.';
+
+  @override
+  String get coinsHistoryTitle => 'Coin history';
+
+  @override
+  String get coinsHistoryEmpty => 'No coin activity yet.';
+
+  @override
+  String coinsBalanceAfter(int balance) {
+    return 'Balance $balance';
+  }
+
+  @override
+  String get coinsTxPurchase => 'Coins purchased';
+
+  @override
+  String get coinsTxWelcome => 'Welcome gift';
+
+  @override
+  String get coinsTxGrant => 'Gift from Zakerly';
+
+  @override
+  String get coinsTxSpend => 'AI feature';
+
+  @override
+  String get coinsTxRefund => 'Refund — request didn\'t complete';
+
+  @override
+  String get coinsTxAdjust => 'Adjusted by support';
+
+  @override
+  String get coinsTxOther => 'Coin change';
+
+  @override
+  String get coinsWalletTile => 'My coins';
+
+  @override
+  String coinsWalletTileSubtitle(int balance) {
+    return '$balance coins · Buy more or see history';
+  }
 }
