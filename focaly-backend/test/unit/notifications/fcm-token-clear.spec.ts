@@ -74,7 +74,7 @@ describe('NotificationsWorker - invalid token handling (FR-031)', () => {
     fcmClient.send.mockResolvedValue(result);
     usersRepo.findActiveById.mockResolvedValue(mockUser() as never);
     authSessionsRepo.findActiveByUserId.mockResolvedValue([
-      mockSession({ id: 'session-1', fcmToken: 'bad-token' }) as never,
+      mockSession({ _id: 'session-1', id: 'session-1', fcmToken: 'bad-token' }) as never,
     ]);
     pomodoroRepo.findActiveByUser.mockResolvedValue(null);
 
