@@ -9,9 +9,15 @@ import { UsersModule } from '../users/users.module';
 import { AppleIapService } from './apple-iap.service';
 import { GoogleIapService } from './google-iap.service';
 import { PaymentEventsRepository } from './payment-events.repository';
+import { PaymobCheckoutAttemptsRepository } from './paymob-checkout-attempts.repository';
+import { PaymobReconciliationService } from './paymob-reconciliation.service';
 import { PaymobController } from './paymob.controller';
 import { PaymobService } from './paymob.service';
 import { PaymentEvent, PaymentEventSchema } from './schemas/payment-event.schema';
+import {
+  PaymobCheckoutAttempt,
+  PaymobCheckoutAttemptSchema,
+} from './schemas/paymob-checkout-attempt.schema';
 import { Subscription, SubscriptionSchema } from './schemas/subscription.schema';
 import { SubscriptionMaintenanceService } from './subscription-maintenance.service';
 import { SubscriptionController } from './subscription.controller';
@@ -23,6 +29,7 @@ import { SubscriptionsService } from './subscriptions.service';
     MongooseModule.forFeature([
       { name: Subscription.name, schema: SubscriptionSchema },
       { name: PaymentEvent.name, schema: PaymentEventSchema },
+      { name: PaymobCheckoutAttempt.name, schema: PaymobCheckoutAttemptSchema },
       { name: AuditLog.name, schema: AuditLogSchema },
     ]),
     CqrsModule,
@@ -34,9 +41,11 @@ import { SubscriptionsService } from './subscriptions.service';
     SubscriptionsService,
     SubscriptionsRepository,
     PaymentEventsRepository,
+    PaymobCheckoutAttemptsRepository,
     GoogleIapService,
     AppleIapService,
     PaymobService,
+    PaymobReconciliationService,
     SubscriptionMaintenanceService,
   ],
   exports: [SubscriptionsService, SubscriptionsRepository],

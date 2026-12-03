@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   Logger,
+  OnModuleInit,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -10,6 +11,7 @@ import { PlatformSettingsService } from '../platform-settings/platform-settings.
 import { UsersRepository } from '../users/users.repository';
 
 import { PaymobCardPayDto } from './dto/paymob-card-pay.dto';
+import { PaymobCheckoutAttemptsRepository } from './paymob-checkout-attempts.repository';
 import { PaymobCheckoutSessionStore } from './paymob-checkout.sessions';
 import { buildPaymobSpecialReference, parseUserIdFromSpecialReference } from './paymob-hmac.util';
 import {
@@ -19,6 +21,11 @@ import {
 
 export type PaymobPlan = 'monthly' | 'yearly';
 
+/** Provider ids arrive untyped; keep only ones that stringify meaningfully. */
+function toIdString(value: unknown): string | null {
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : null;
+}
+
 export interface PaymobCheckoutResult {
   checkoutUrl: string;
   clientSecret: string;
@@ -27,6 +34,12 @@ export interface PaymobCheckoutResult {
   specialReference: string;
   amountCents: number;
   currency: string;
+}
+
+/** Checkout plus the provider-side ids we keep for later reconciliation. */
+interface PaymobCheckoutCreation extends PaymobCheckoutResult {
+  intentionId: string | null;
+  paymobOrderId: string | null;
 }
 
 interface PaymobBillingData {
@@ -44,7 +57,7 @@ interface PaymobBillingData {
 }
 
 @Injectable()
-export class PaymobService {
+export class PaymobService implements OnModuleInit {
   private readonly logger = new Logger(PaymobService.name);
   private readonly baseUrl = 'https://accept.paymob.com';
   private readonly checkoutSessions = new PaymobCheckoutSessionStore();
@@ -53,7 +66,12 @@ export class PaymobService {
     private readonly config: ConfigService,
     private readonly usersRepo: UsersRepository,
     private readonly platformSettings: PlatformSettingsService,
+    private readonly attemptsRepo: PaymobCheckoutAttemptsRepository,
   ) {}
+
+  onModuleInit(): void {
+    this.warnIfApiKeyProfileMismatch();
+  }
 
   private get apiKey(): string {
     return (this.config.get<string>('paymob.apiKey') ?? '').trim();
@@ -162,12 +180,17 @@ export class PaymobService {
   async fetchTransaction(transactionId: string): Promise<Record<string, unknown>> {
     this.assertConfigured();
 
+    // This endpoint takes a session token from /api/auth/tokens as a Bearer —
+    // the secret key is refused here ("Authentication credentials were not
+    // provided"), which silently broke every native-SDK confirmation.
+    const authToken = await this.fetchLegacyAuthToken();
+
     const response = await fetch(
       `${this.baseUrl}/api/acceptance/transactions/${encodeURIComponent(transactionId)}`,
       {
         method: 'GET',
         headers: {
-          Authorization: `Token ${this.secretKey}`,
+          Authorization: `Bearer ${authToken}`,
           Accept: 'application/json',
         },
       },
@@ -181,6 +204,93 @@ export class PaymobService {
     }
 
     return (await response.json()) as Record<string, unknown>;
+  }
+
+  /**
+   * Asks Paymob what happened to one of our orders, addressed by the
+   * `merchant_order_id` we minted at checkout. This is how a payment is found
+   * again when the webhook never arrived — returns the settling transaction, or
+   * null when Paymob knows of no successful payment for that reference.
+   */
+  async inquireOrderByReference(specialReference: string): Promise<Record<string, unknown> | null> {
+    const authToken = await this.fetchLegacyAuthToken();
+
+    const response = await fetch(`${this.baseUrl}/api/ecommerce/orders/transaction_inquiry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ auth_token: authToken, merchant_order_id: specialReference }),
+    });
+
+    const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+
+    if (!response.ok || !data) {
+      // "Order Not Found" is the normal answer for a checkout nobody paid.
+      const detail = typeof data?.detail === 'string' ? data.detail : `HTTP ${response.status}`;
+      this.logger.debug(`Paymob inquiry for ${specialReference}: ${detail}`);
+      return null;
+    }
+
+    return this.pickSettlingTransaction(data);
+  }
+
+  /**
+   * Paymob answers an inquiry with either the transaction itself or the order
+   * carrying its transactions. Either way we want the successful one.
+   */
+  private pickSettlingTransaction(data: Record<string, unknown>): Record<string, unknown> | null {
+    const isSuccessful = (tx: Record<string, unknown>): boolean =>
+      (tx.success === true || tx.success === 'true') &&
+      tx.pending !== true &&
+      tx.pending !== 'true' &&
+      tx.is_refunded !== true &&
+      tx.is_refunded !== 'true' &&
+      tx.is_voided !== true &&
+      tx.is_voided !== 'true';
+
+    if (Array.isArray(data.transactions)) {
+      const candidates = data.transactions.filter(
+        (tx): tx is Record<string, unknown> => !!tx && typeof tx === 'object',
+      );
+      return candidates.find(isSuccessful) ?? null;
+    }
+
+    if (data.id != null && 'success' in data) {
+      return isSuccessful(data) ? data : null;
+    }
+
+    return null;
+  }
+
+  /**
+   * The legacy API key is a base64-wrapped JWT naming the merchant profile it
+   * serves. If that profile is not the one taking the payments, every order and
+   * transaction lookup answers "not found" — a silent failure worth shouting
+   * about at boot rather than discovering during a reconciliation.
+   */
+  private warnIfApiKeyProfileMismatch(): void {
+    const merchantId = (process.env.PAYMOB_MERCHANT_ID ?? '').trim();
+    if (!this.apiKey || !merchantId) return;
+
+    let profilePk: string | null = null;
+    try {
+      const jwt = Buffer.from(this.apiKey, 'base64').toString('utf8');
+      const payload = jwt.split('.')[1] ?? '';
+      const claims = JSON.parse(Buffer.from(payload, 'base64').toString('utf8')) as {
+        profile_pk?: number;
+      };
+      profilePk = claims.profile_pk == null ? null : String(claims.profile_pk);
+    } catch {
+      this.logger.warn('PAYMOB_API_KEY is not in the expected format; cannot check its profile.');
+      return;
+    }
+
+    if (profilePk && profilePk !== merchantId) {
+      this.logger.error(
+        `PAYMOB_API_KEY belongs to profile ${profilePk} but payments run on ${merchantId}. ` +
+          'Order/transaction lookups will return "Order Not Found", so payments that miss the ' +
+          'webhook cannot be recovered. Copy the API key for the correct account from the Paymob dashboard.',
+      );
+    }
   }
 
   /**
@@ -283,7 +393,7 @@ export class PaymobService {
       billingData,
     });
     if (intention) {
-      return intention;
+      return this.recordAttempt(userId, plan, intention);
     }
 
     this.logger.warn(
@@ -300,11 +410,46 @@ export class PaymobService {
       billingData,
     });
 
-    return this.wrapLegacyCheckoutForHostedPage(legacy, {
+    const wrapped = this.wrapLegacyCheckoutForHostedPage(legacy, {
       userId,
       plan,
       checkoutBaseUrl: this.resolveCheckoutBaseUrl(checkoutBaseUrl, requestOrigin),
     });
+
+    return this.recordAttempt(userId, plan, wrapped);
+  }
+
+  /**
+   * Persists the checkout before the user is sent to pay, then strips the
+   * provider ids from what the client sees. A payment can now be recovered from
+   * our own records even if the webhook never lands.
+   */
+  private async recordAttempt(
+    userId: string,
+    plan: PaymobPlan,
+    creation: PaymobCheckoutCreation,
+  ): Promise<PaymobCheckoutResult> {
+    const { intentionId, paymobOrderId, ...result } = creation;
+
+    try {
+      await this.attemptsRepo.record({
+        userId,
+        specialReference: creation.specialReference,
+        plan,
+        amountCents: creation.amountCents,
+        currency: creation.currency,
+        intentionId,
+        paymobOrderId,
+      });
+    } catch (error) {
+      // A bookkeeping failure must not stop a user from paying; it only costs
+      // us the ability to auto-recover this one checkout.
+      this.logger.error(
+        `Could not record Paymob checkout attempt ${creation.specialReference}: ${String(error)}`,
+      );
+    }
+
+    return result;
   }
 
   renderHostedCheckoutPage(sessionId: string): string {
@@ -426,9 +571,9 @@ export class PaymobService {
   }
 
   private wrapLegacyCheckoutForHostedPage(
-    legacy: PaymobCheckoutResult,
+    legacy: PaymobCheckoutCreation,
     input: { userId: string; plan: PaymobPlan; checkoutBaseUrl: string },
-  ): PaymobCheckoutResult {
+  ): PaymobCheckoutCreation {
     if (this.isIntentionClientSecret(legacy.clientSecret)) {
       return legacy;
     }
@@ -556,7 +701,7 @@ export class PaymobService {
     userId: string;
     specialReference: string;
     billingData: PaymobBillingData;
-  }): Promise<PaymobCheckoutResult | null> {
+  }): Promise<PaymobCheckoutCreation | null> {
     const body: Record<string, unknown> = {
       amount: input.amountCents,
       currency: input.currency,
@@ -625,6 +770,8 @@ export class PaymobService {
       specialReference: input.specialReference,
       amountCents: input.amountCents,
       currency: input.currency,
+      intentionId: toIdString(data.id),
+      paymobOrderId: null,
     };
   }
 
@@ -635,7 +782,7 @@ export class PaymobService {
     userId: string;
     specialReference: string;
     billingData: PaymobBillingData;
-  }): Promise<PaymobCheckoutResult> {
+  }): Promise<PaymobCheckoutCreation> {
     const authToken = await this.fetchLegacyAuthToken();
 
     const orderResponse = await fetch(`${this.baseUrl}/api/ecommerce/orders`, {
@@ -702,6 +849,8 @@ export class PaymobService {
       specialReference: input.specialReference,
       amountCents: input.amountCents,
       currency: input.currency,
+      intentionId: null,
+      paymobOrderId: toIdString(orderData.id),
     };
   }
 

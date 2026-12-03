@@ -4,6 +4,7 @@ import {
   computeTransactionProcessedHmac,
   verifyTransactionProcessedHmac,
 } from '../../../src/modules/subscription/paymob-hmac.util';
+import { PaymobReconciliationService } from '../../../src/modules/subscription/paymob-reconciliation.service';
 import { PaymobController } from '../../../src/modules/subscription/paymob.controller';
 import { PaymobService } from '../../../src/modules/subscription/paymob.service';
 import { SubscriptionsService } from '../../../src/modules/subscription/subscriptions.service';
@@ -57,9 +58,12 @@ describe('Paymob webhook security', () => {
 
   beforeEach(() => {
     applyEvent = jest.fn(() => Promise.resolve({ outcome: 'applied' }));
-    controller = new PaymobController(paymobServiceStub(), {
-      applyEvent,
-    } as unknown as SubscriptionsService);
+    controller = new PaymobController(
+      paymobServiceStub(),
+      { applyEvent } as unknown as SubscriptionsService,
+      // Reconciliation is a separate path; the webhook must not lean on it.
+      {} as unknown as PaymobReconciliationService,
+    );
   });
 
   const requestFor = (transaction: Record<string, unknown>) =>

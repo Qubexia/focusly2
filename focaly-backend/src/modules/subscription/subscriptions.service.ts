@@ -54,7 +54,7 @@ export class SubscriptionsService {
     const paymentEventId = paymentEvent._id.toString();
 
     if (!isNew) {
-      await this.paymentEventsRepo.markProcessed(paymentEventId, 'noop');
+      await this.paymentEventsRepo.markDuplicate(paymentEventId);
       return { outcome: 'noop' };
     }
 

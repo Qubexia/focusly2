@@ -31,6 +31,7 @@ import {
   verifyResponseCallbackHmac,
   verifyTransactionProcessedHmac,
 } from './paymob-hmac.util';
+import { PaymobReconciliationService } from './paymob-reconciliation.service';
 import { PaymobService } from './paymob.service';
 import { SubscriptionsService } from './subscriptions.service';
 
@@ -42,6 +43,7 @@ export class PaymobController {
   constructor(
     private readonly paymobService: PaymobService,
     private readonly subscriptionsService: SubscriptionsService,
+    private readonly reconciliationService: PaymobReconciliationService,
   ) {}
 
   /** URLs to paste in Paymob dashboard (admin-only: leaks integration metadata). */
@@ -111,6 +113,17 @@ export class PaymobController {
       verified.transactionId,
       { amountCents: verified.amountCents, currency: verified.currency },
     );
+  }
+
+  /**
+   * Recovers a payment the webhook never delivered. Safe to call whenever the
+   * app suspects it is owed premium — it only ever grants what Paymob confirms.
+   */
+  @UseGuards(EmailVerifiedGuard)
+  @Post('reconcile')
+  @HttpCode(HttpStatus.OK)
+  async reconcile(@CurrentUser() user: CurrentUserPayload) {
+    return this.reconciliationService.reconcileUser(user.id);
   }
 
   /** Hosted card checkout page (replaces broken Paymob /standalone/ SPA on mobile). */
