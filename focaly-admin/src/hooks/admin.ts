@@ -10,6 +10,9 @@ import type {
   AnalyticsOverview,
   AuditLogEntry,
   BroadcastRecord,
+  CoinPackage,
+  CoinPackageInput,
+  CoinWallet,
   Paginated,
   PaymentDetail,
   PaymentEvent,
@@ -321,5 +324,49 @@ export function useUpdatePlatformSettings() {
     mutationFn: (payload: UpdatePlatformSettingsPayload) =>
       api.patch<PlatformSettings>('/admin/platform/settings', payload).then((r) => r.data),
     onSuccess: (data) => qc.setQueryData(['platform-settings'], data),
+  });
+}
+
+/* ----------------------------- Coins ----------------------------- */
+
+export function useCoinPackages() {
+  return useQuery({
+    queryKey: ['coin-packages'],
+    queryFn: () => get<CoinPackage[]>('/admin/coins/packages'),
+  });
+}
+
+export function useSaveCoinPackage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { id?: string; input: Partial<CoinPackageInput> }) =>
+      (vars.id
+        ? api.patch<CoinPackage>(`/admin/coins/packages/${vars.id}`, vars.input)
+        : api.post<CoinPackage>('/admin/coins/packages', vars.input)
+      ).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['coin-packages'] }),
+  });
+}
+
+export function useCoinWallet(userId: string | undefined, limit = 20) {
+  return useQuery({
+    queryKey: ['coin-wallet', userId, limit],
+    enabled: Boolean(userId),
+    queryFn: () => get<CoinWallet>(`/admin/coins/users/${userId}`, { limit }),
+  });
+}
+
+export function useAdjustCoins(userId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { amount: number; reason: string }) =>
+      api
+        .post<{ balance: number }>(`/admin/coins/users/${userId}/adjust`, vars)
+        .then((r) => r.data),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['coin-wallet', userId] });
+      void qc.invalidateQueries({ queryKey: ['user', userId] });
+      void qc.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
   });
 }

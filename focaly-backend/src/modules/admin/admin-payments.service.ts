@@ -181,7 +181,8 @@ export class AdminPaymentsService {
 
     if (query.provider) filter.provider = query.provider;
     if (query.outcome) filter.outcome = query.outcome;
-    if (query.plan) filter.plan = query.plan;
+    if (query.plan === 'coins') filter.packageId = { $ne: null };
+    else if (query.plan) filter.plan = query.plan;
     if (query.userId) filter.userId = new Types.ObjectId(query.userId);
 
     if (query.from || query.to) {

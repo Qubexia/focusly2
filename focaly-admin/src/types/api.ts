@@ -19,6 +19,7 @@ export interface AdminUser {
   plan: Plan;
   premiumUntil: string | null;
   totalPoints: number;
+  coinBalance?: number;
   lastActiveAt: string | null;
   isDeleted: boolean;
   isBanned: boolean;
@@ -62,6 +63,8 @@ export interface PaymentEvent {
   amountCents: number | null;
   currency: string | null;
   plan: string | null;
+  packageId?: string | null;
+  coins?: number | null;
   outcome: string | null;
   error: string | null;
   processedAt?: string | null;
@@ -229,6 +232,8 @@ export interface PlatformSettings {
   aiMonthlyLimit: number;
   maintenanceMode: boolean;
   maintenanceMessage: string | null;
+  aiFeatureCosts: AiFeatureCosts;
+  welcomeCoins: number;
   pricing: Pricing;
   updatedAt: string | null;
 }
@@ -243,10 +248,67 @@ export interface UpdatePlatformSettingsPayload {
   premiumMonthlyPriceCents?: number | null;
   premiumYearlyPriceCents?: number | null;
   currency?: string | null;
+  aiFeatureCosts?: Partial<AiFeatureCosts>;
+  welcomeCoins?: number;
 }
 
 export interface AiTestResult {
   ok: boolean;
   model?: string;
   error?: string;
+}
+
+/* ----------------------------- Coins ----------------------------- */
+
+export const AI_FEATURES = [
+  'study_pack',
+  'exam_questions',
+  'quiz',
+  'explain',
+  'solve',
+  'audio_surcharge',
+] as const;
+
+export type AiFeature = (typeof AI_FEATURES)[number];
+
+export type AiFeatureCosts = Record<AiFeature, number>;
+
+export interface CoinPackage {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  coins: number;
+  priceCents: number;
+  badge: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CoinPackageInput = Omit<CoinPackage, 'id' | 'createdAt' | 'updatedAt'>;
+
+export type CoinTransactionType =
+  | 'purchase'
+  | 'welcome'
+  | 'grant'
+  | 'spend'
+  | 'refund'
+  | 'admin_adjust';
+
+export interface CoinTransaction {
+  id: string;
+  type: CoinTransactionType;
+  amount: number;
+  balanceAfter: number | null;
+  feature: string | null;
+  refId: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface CoinWallet {
+  balance: number;
+  items: CoinTransaction[];
+  nextCursor: string | null;
 }

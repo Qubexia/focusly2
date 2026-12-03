@@ -1,8 +1,9 @@
-import { ArrowLeft, Ban, Crown, ShieldCheck, Trash2 } from 'lucide-react';
+import { ArrowLeft, Ban, ShieldCheck, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 
+import { CoinWalletCard } from '@/components/CoinWalletCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,10 +40,10 @@ import {
   useUser,
   useUserAction,
   useUserSessions,
-  useSubscriptionActions,
 } from '@/hooks/admin';
 import { apiErrorMessage } from '@/lib/api';
-import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/lib/utils';
+import { purchasedItem } from '@/lib/coins';
+import { formatDateTime, formatMoney, formatNumber } from '@/lib/utils';
 
 export function UserDetailPage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
@@ -52,24 +53,12 @@ export function UserDetailPage(): JSX.Element {
   const { data: subscriptionDetail } = useSubscriptionDetail(id);
   const update = useUpdateUser(id ?? '');
   const actions = useUserAction(id ?? '');
-  const subActions = useSubscriptionActions();
 
   const [editOpen, setEditOpen] = useState(false);
-  const [extendDays, setExtendDays] = useState('30');
 
   if (isLoading || !user) {
     return <Skeleton className="h-96 w-full" />;
   }
-
-  const onExtend = (): void => {
-    subActions.extend.mutate(
-      { userId: user.id, days: Number(extendDays) },
-      {
-        onSuccess: () => toast.success(`Extended premium by ${extendDays} days`),
-        onError: (e) => toast.error(apiErrorMessage(e)),
-      },
-    );
-  };
 
   return (
     <div className="space-y-6">
@@ -82,7 +71,6 @@ export function UserDetailPage(): JSX.Element {
           <h1 className="text-2xl font-bold">{user.name}</h1>
           <p className="text-sm text-muted-foreground">{user.email}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Badge variant={user.plan === 'premium' ? 'default' : 'secondary'}>{user.plan}</Badge>
             <Badge variant={user.role === 'admin' ? 'default' : 'outline'}>{user.role}</Badge>
             {user.emailVerified ? (
               <Badge variant="success">verified</Badge>
@@ -176,50 +164,7 @@ export function UserDetailPage(): JSX.Element {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Crown className="h-4 w-4" /> Subscription
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-2 text-sm sm:grid-cols-2">
-            <Info label="Plan" value={user.plan} />
-            <Info label="Premium until" value={formatDate(user.premiumUntil)} />
-            <Info label="Provider" value={user.subscription?.provider ?? '—'} />
-            <Info label="Status" value={user.subscription?.status ?? 'none'} />
-          </div>
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="space-y-1">
-              <Label htmlFor="days" className="text-xs">
-                Extend premium (days)
-              </Label>
-              <Input
-                id="days"
-                type="number"
-                min={1}
-                className="w-28"
-                value={extendDays}
-                onChange={(e) => setExtendDays(e.target.value)}
-              />
-            </div>
-            <Button onClick={onExtend} disabled={subActions.extend.isPending}>
-              Extend
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() =>
-                subActions.cancel.mutate(user.id, {
-                  onSuccess: () => toast.success('Subscription canceled'),
-                  onError: (e) => toast.error(apiErrorMessage(e)),
-                })
-              }
-            >
-              Cancel premium
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <CoinWalletCard userId={user.id} />
 
       <Card>
         <CardHeader>
@@ -233,7 +178,7 @@ export function UserDetailPage(): JSX.Element {
               <TableRow>
                 <TableHead>Date</TableHead>
                 <TableHead>Provider</TableHead>
-                <TableHead>Plan</TableHead>
+                <TableHead>Item</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead>Outcome</TableHead>
                 <TableHead>Transaction</TableHead>
@@ -247,7 +192,7 @@ export function UserDetailPage(): JSX.Element {
                       {formatDateTime(e.createdAt)}
                     </TableCell>
                     <TableCell className="capitalize">{e.provider.replace('_', ' ')}</TableCell>
-                    <TableCell className="capitalize">{e.plan ?? '—'}</TableCell>
+                    <TableCell>{purchasedItem(e)}</TableCell>
                     <TableCell className="text-right font-medium">
                       {e.amountCents ? formatMoney(e.amountCents, e.currency ?? 'EGP') : '—'}
                     </TableCell>
@@ -324,32 +269,18 @@ export function UserDetailPage(): JSX.Element {
   );
 }
 
-function Info({ label, value }: { label: string; value: string }): JSX.Element {
-  return (
-    <div>
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="font-medium capitalize">{value}</div>
-    </div>
-  );
-}
 
 interface EditDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  user: { name: string; role: string; plan: string; emailVerified: boolean };
-  onSave: (payload: {
-    name: string;
-    role: string;
-    plan: string;
-    emailVerified: boolean;
-  }) => void;
+  user: { name: string; role: string; emailVerified: boolean };
+  onSave: (payload: { name: string; role: string; emailVerified: boolean }) => void;
   saving: boolean;
 }
 
 function EditDialog({ open, onOpenChange, user, onSave, saving }: EditDialogProps): JSX.Element {
   const [name, setName] = useState(user.name);
   const [role, setRole] = useState(user.role);
-  const [plan, setPlan] = useState(user.plan);
   const [verified, setVerified] = useState(user.emailVerified);
 
   return (
@@ -360,38 +291,26 @@ function EditDialog({ open, onOpenChange, user, onSave, saving }: EditDialogProp
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit user</DialogTitle>
-          <DialogDescription>Update profile, role, and plan.</DialogDescription>
+          <DialogDescription>
+            Update profile and role. Coins are managed in the wallet below.
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>Name</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label>Role</Label>
-              <Select value={role} onValueChange={setRole}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="user">User</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Plan</Label>
-              <Select value={plan} onValueChange={setPlan}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="free">Free</SelectItem>
-                  <SelectItem value="premium">Premium</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="space-y-2">
+            <Label>Role</Label>
+            <Select value={role} onValueChange={setRole}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="user">User</SelectItem>
+                <SelectItem value="admin">Admin</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label>Email verified</Label>
@@ -408,7 +327,7 @@ function EditDialog({ open, onOpenChange, user, onSave, saving }: EditDialogProp
         </div>
         <DialogFooter>
           <Button
-            onClick={() => onSave({ name, role, plan, emailVerified: verified })}
+            onClick={() => onSave({ name, role, emailVerified: verified })}
             disabled={saving}
           >
             Save changes
