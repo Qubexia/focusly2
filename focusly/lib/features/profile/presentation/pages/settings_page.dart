@@ -184,7 +184,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       onTap: () => showEditProfileSheet(context, user),
                     ),
                     _SettingsTile(
-                      icon: Icons.monetization_on_rounded,
+                      icon: Icons.account_balance_wallet_rounded,
                       title: l10n.coinsWalletTile,
                       subtitle: l10n.coinsWalletTileSubtitle(balance),
                       onTap: () => context.push('/coins'),

@@ -1,23 +1,23 @@
 import 'package:go_router/go_router.dart';
 
-import '../../features/ai/data/models/ai_artifact_model.dart';
-import '../../features/ai/presentation/pages/ai_artifact_viewer_page.dart';
-import '../../features/ai/presentation/pages/ai_notes_hub_page.dart';
-import '../../features/auth/presentation/pages/forgot_password_page.dart';
-import '../../features/auth/presentation/pages/login_page.dart';
-import '../../features/auth/presentation/pages/register_page.dart';
-import '../../features/auth/presentation/pages/reset_password_page.dart';
-import '../../features/auth/presentation/pages/verify_email_page.dart';
-import '../../features/auth/presentation/pages/verify_reset_otp_page.dart';
-import '../../features/coins/presentation/pages/coin_history_page.dart';
-import '../../features/coins/presentation/pages/coin_store_page.dart';
-import '../../features/home/presentation/pages/main_shell.dart';
-import '../../features/onboarding/presentation/pages/onboarding_page.dart';
-import '../../features/pomodoro/presentation/pages/pomodoro_history_page.dart';
-import '../../features/profile/presentation/pages/settings_page.dart';
-import '../../features/subjects/presentation/pages/subject_detail_page.dart';
-import '../../features/subjects/presentation/pages/subjects_page.dart';
-import '../../features/splash/presentation/pages/splash_page.dart';
+import '../features/ai/data/models/ai_artifact_model.dart';
+import '../features/ai/presentation/pages/ai_artifact_viewer_page.dart';
+import '../features/ai/presentation/pages/ai_notes_hub_page.dart';
+import '../features/auth/presentation/pages/forgot_password_page.dart';
+import '../features/auth/presentation/pages/login_page.dart';
+import '../features/auth/presentation/pages/register_page.dart';
+import '../features/auth/presentation/pages/reset_password_page.dart';
+import '../features/auth/presentation/pages/verify_email_page.dart';
+import '../features/auth/presentation/pages/verify_reset_otp_page.dart';
+import '../features/coins/presentation/pages/coin_history_page.dart';
+import '../features/coins/presentation/pages/coin_store_page.dart';
+import '../features/home/presentation/pages/main_shell.dart';
+import '../features/onboarding/presentation/pages/onboarding_page.dart';
+import '../features/pomodoro/presentation/pages/pomodoro_history_page.dart';
+import '../features/profile/presentation/pages/settings_page.dart';
+import '../features/subjects/presentation/pages/subject_detail_page.dart';
+import '../features/subjects/presentation/pages/subjects_page.dart';
+import '../features/splash/presentation/pages/splash_page.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',

@@ -260,36 +260,6 @@ abstract class AppLocalizations {
   /// **'Edit profile'**
   String get settingsEditProfile;
 
-  /// No description provided for @settingsPremium.
-  ///
-  /// In en, this message translates to:
-  /// **'Premium'**
-  String get settingsPremium;
-
-  /// No description provided for @settingsPremiumActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Active'**
-  String get settingsPremiumActive;
-
-  /// No description provided for @settingsPremiumUpgrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade'**
-  String get settingsPremiumUpgrade;
-
-  /// No description provided for @settingsCancelSubscription.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel subscription'**
-  String get settingsCancelSubscription;
-
-  /// No description provided for @settingsCancelSubscriptionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop renewal at period end'**
-  String get settingsCancelSubscriptionSubtitle;
-
   /// No description provided for @settingsAiNotes.
   ///
   /// In en, this message translates to:
@@ -716,30 +686,6 @@ abstract class AppLocalizations {
   /// **'Smart summaries'**
   String get homeQuickAiNotesSubtitle;
 
-  /// No description provided for @homePremiumRecommended.
-  ///
-  /// In en, this message translates to:
-  /// **'RECOMMENDED'**
-  String get homePremiumRecommended;
-
-  /// No description provided for @homePremiumUpgradeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to Zakerly Premium'**
-  String get homePremiumUpgradeTitle;
-
-  /// No description provided for @homePremiumBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock unlimited subjects, deep weekly & monthly analytics insights, and personalized study targets to build an unbreakable streak.'**
-  String get homePremiumBody;
-
-  /// No description provided for @homeViewSubscriptions.
-  ///
-  /// In en, this message translates to:
-  /// **'View Subscriptions'**
-  String get homeViewSubscriptions;
-
   /// No description provided for @onboardingSlide1Title.
   ///
   /// In en, this message translates to:
@@ -859,18 +805,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open any pack to review the summary, flashcards, and practice questions. Swipe or tap delete to remove one.'**
   String get aiRecentPacksSubtitle;
-
-  /// No description provided for @aiPremiumFeature.
-  ///
-  /// In en, this message translates to:
-  /// **'AI Notes are a Premium feature.'**
-  String get aiPremiumFeature;
-
-  /// No description provided for @aiUpgradeToPremium.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to Premium'**
-  String get aiUpgradeToPremium;
 
   /// No description provided for @aiNoSubjectsMessage.
   ///
@@ -1166,47 +1100,17 @@ abstract class AppLocalizations {
   /// **'Unlock deeper insights'**
   String get analyticsUnlockDeeperInsights;
 
-  /// No description provided for @analyticsPremiumTrendsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly & yearly trends with premium.'**
-  String get analyticsPremiumTrendsSubtitle;
-
-  /// No description provided for @analyticsUpgrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade'**
-  String get analyticsUpgrade;
-
   /// No description provided for @analyticsUnlockFullInsights.
   ///
   /// In en, this message translates to:
   /// **'Unlock Full Insights'**
   String get analyticsUnlockFullInsights;
 
-  /// No description provided for @analyticsUpgradeToPremium.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to Premium'**
-  String get analyticsUpgradeToPremium;
-
   /// No description provided for @analyticsReturnToCurrentWeek.
   ///
   /// In en, this message translates to:
   /// **'Return to current week'**
   String get analyticsReturnToCurrentWeek;
-
-  /// No description provided for @analyticsPremiumAnalyticsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Premium analytics'**
-  String get analyticsPremiumAnalyticsTitle;
-
-  /// No description provided for @analyticsPremiumAnalyticsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Month and Year insights are available for premium users only. Upgrade to unlock broader trends and comparisons.'**
-  String get analyticsPremiumAnalyticsBody;
 
   /// No description provided for @analyticsRangeWeek.
   ///
@@ -2174,12 +2078,6 @@ abstract class AppLocalizations {
   /// **'Plan Status'**
   String get profilePlanStatus;
 
-  /// No description provided for @profilePremium.
-  ///
-  /// In en, this message translates to:
-  /// **'Premium'**
-  String get profilePremium;
-
   /// No description provided for @profileFree.
   ///
   /// In en, this message translates to:
@@ -2195,7 +2093,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileAccountSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Email, verification, subscription, and sign out.'**
+  /// **'Email, verification, coins, and sign out.'**
   String get profileAccountSubtitle;
 
   /// No description provided for @profileEmailAddress.
@@ -2240,18 +2138,6 @@ abstract class AppLocalizations {
   /// **'Generate summaries and flashcards.'**
   String get profileAiNotesSubtitle;
 
-  /// No description provided for @profileCancelSubscription.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel subscription'**
-  String get profileCancelSubscription;
-
-  /// No description provided for @profileCancelSubscriptionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop renewal at the end of the billing period'**
-  String get profileCancelSubscriptionSubtitle;
-
   /// No description provided for @profileLogout.
   ///
   /// In en, this message translates to:
@@ -2281,12 +2167,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free plan'**
   String get profileFreePlan;
-
-  /// No description provided for @profilePremiumPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Premium plan'**
-  String get profilePremiumPlan;
 
   /// No description provided for @profileDefaultName.
   ///
@@ -2654,12 +2534,6 @@ abstract class AppLocalizations {
   /// **'{count} active subjects'**
   String subjectsActiveCount(int count);
 
-  /// No description provided for @subjectsFreeCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}/3 free subjects'**
-  String subjectsFreeCount(int count);
-
   /// No description provided for @subjectsLoadErrorTitle.
   ///
   /// In en, this message translates to:
@@ -2846,12 +2720,6 @@ abstract class AppLocalizations {
   /// **'“{name}” will be removed from the active subjects list.'**
   String subjectsArchiveMessage(String name);
 
-  /// No description provided for @subjectsFreeLimitTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Free plan limit reached'**
-  String get subjectsFreeLimitTitle;
-
   /// No description provided for @subjectsDetailTitle.
   ///
   /// In en, this message translates to:
@@ -3008,191 +2876,11 @@ abstract class AppLocalizations {
   /// **'No AI materials yet. Upload a PDF to generate them.'**
   String get subjectsNoMaterials;
 
-  /// No description provided for @subscriptionAppBarTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Zakerly Premium'**
-  String get subscriptionAppBarTitle;
-
-  /// No description provided for @subscriptionRefreshStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Refresh status'**
-  String get subscriptionRefreshStatus;
-
-  /// No description provided for @subscriptionHeroTitlePremium.
-  ///
-  /// In en, this message translates to:
-  /// **'You are Premium'**
-  String get subscriptionHeroTitlePremium;
-
-  /// No description provided for @subscriptionHeroTitleUpgrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade your study flow'**
-  String get subscriptionHeroTitleUpgrade;
-
-  /// No description provided for @subscriptionHeroSubtitlePremium.
-  ///
-  /// In en, this message translates to:
-  /// **'All premium features are unlocked on your account.'**
-  String get subscriptionHeroSubtitlePremium;
-
-  /// No description provided for @subscriptionHeroSubtitleUpgrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove limits and unlock AI notes, analytics, and more.'**
-  String get subscriptionHeroSubtitleUpgrade;
-
-  /// No description provided for @subscriptionFeatureUnlimitedSubjects.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlimited subjects'**
-  String get subscriptionFeatureUnlimitedSubjects;
-
-  /// No description provided for @subscriptionFeatureFullAnalytics.
-  ///
-  /// In en, this message translates to:
-  /// **'Full analytics'**
-  String get subscriptionFeatureFullAnalytics;
-
-  /// No description provided for @subscriptionFeatureAiNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'AI study notes'**
-  String get subscriptionFeatureAiNotes;
-
-  /// No description provided for @subscriptionFeaturePriorityReminders.
-  ///
-  /// In en, this message translates to:
-  /// **'Priority reminders'**
-  String get subscriptionFeaturePriorityReminders;
-
-  /// No description provided for @subscriptionChoosePaymentMethod.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay with card'**
-  String get subscriptionChoosePaymentMethod;
-
-  /// No description provided for @subscriptionPayPaymobMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay with card — Monthly (EGP)'**
-  String get subscriptionPayPaymobMonthly;
-
-  /// No description provided for @subscriptionPayPaymobYearly.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay with card — Yearly (EGP)'**
-  String get subscriptionPayPaymobYearly;
-
-  /// No description provided for @subscriptionPaymobNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your card details to complete the payment securely.'**
-  String get subscriptionPaymobNote;
-
-  /// No description provided for @subscriptionPremiumActiveTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Premium active'**
-  String get subscriptionPremiumActiveTitle;
-
-  /// No description provided for @subscriptionPremiumCanceling.
-  ///
-  /// In en, this message translates to:
-  /// **'Premium (canceling)'**
-  String get subscriptionPremiumCanceling;
-
-  /// No description provided for @subscriptionStatusLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Status: {status}'**
-  String subscriptionStatusLabel(String status);
-
-  /// No description provided for @subscriptionProviderLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Provider: {provider}'**
-  String subscriptionProviderLabel(String provider);
-
-  /// No description provided for @subscriptionAccessUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'Access until: {date}'**
-  String subscriptionAccessUntil(String date);
-
-  /// No description provided for @subscriptionRenewsOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Renews: {date}'**
-  String subscriptionRenewsOn(String date);
-
-  /// No description provided for @subscriptionCancelAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel subscription'**
-  String get subscriptionCancelAction;
-
-  /// No description provided for @subscriptionRenewalCanceledUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'Renewal canceled. Premium access until {date}.'**
-  String subscriptionRenewalCanceledUntil(String date);
-
-  /// No description provided for @subscriptionRenewalCanceledPeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'Renewal canceled. Premium access remains for this period.'**
-  String get subscriptionRenewalCanceledPeriod;
-
-  /// No description provided for @subscriptionCancelDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel subscription?'**
-  String get subscriptionCancelDialogTitle;
-
-  /// No description provided for @subscriptionCancelDialogContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Your subscription will stop renewing. You keep Premium access until the end of the current billing period.'**
-  String get subscriptionCancelDialogContent;
-
-  /// No description provided for @subscriptionKeepPremium.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep Premium'**
-  String get subscriptionKeepPremium;
-
-  /// No description provided for @subscriptionCanceled.
-  ///
-  /// In en, this message translates to:
-  /// **'Subscription canceled.'**
-  String get subscriptionCanceled;
-
-  /// No description provided for @subscriptionCancelError.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not cancel subscription.'**
-  String get subscriptionCancelError;
-
   /// No description provided for @subscriptionPaymentNotCompleted.
   ///
   /// In en, this message translates to:
   /// **'Payment was not completed.'**
   String get subscriptionPaymentNotCompleted;
-
-  /// No description provided for @subscriptionPremiumActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Premium is active. Enjoy your upgraded study flow.'**
-  String get subscriptionPremiumActive;
-
-  /// No description provided for @subscriptionPaymentReceived.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment received. Premium may take a moment to activate.'**
-  String get subscriptionPaymentReceived;
 
   /// No description provided for @aiLoadSubjectsFailed.
   ///
@@ -3548,35 +3236,11 @@ abstract class AppLocalizations {
   /// **'Failed to analyze the PDF.'**
   String get subjectsAnalyzePdfFailed;
 
-  /// No description provided for @subscriptionLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load subscription info.'**
-  String get subscriptionLoadFailed;
-
-  /// No description provided for @subscriptionPaymobSessionIncomplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Paymob session data is incomplete. Please try again.'**
-  String get subscriptionPaymobSessionIncomplete;
-
   /// No description provided for @subscriptionPaymobUnavailable.
   ///
   /// In en, this message translates to:
   /// **'Paymob payments are temporarily unavailable. Please try another method or try again later.'**
   String get subscriptionPaymobUnavailable;
-
-  /// No description provided for @subscriptionPaymentCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment completed successfully.'**
-  String get subscriptionPaymentCompleted;
-
-  /// No description provided for @subscriptionPaymentPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment submitted and is pending confirmation.'**
-  String get subscriptionPaymentPending;
 
   /// No description provided for @subscriptionPaymentRejected.
   ///
@@ -3595,12 +3259,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not start Paymob checkout.'**
   String get subscriptionCheckoutFailed;
-
-  /// No description provided for @subscriptionCanceledEnded.
-  ///
-  /// In en, this message translates to:
-  /// **'Subscription canceled. Premium access has ended.'**
-  String get subscriptionCanceledEnded;
 
   /// No description provided for @commonNotNow.
   ///

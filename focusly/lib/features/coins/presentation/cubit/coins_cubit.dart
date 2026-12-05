@@ -101,7 +101,15 @@ class CoinsCubit extends Cubit<CoinsState> {
       _finish(CoinsFeedbackType.error, AppL10n.current.subscriptionPaymobUnavailable);
     } on DioException catch (e) {
       debugPrint('[Coins] checkout failed status=${e.response?.statusCode} data=${e.response?.data}');
-      _finish(CoinsFeedbackType.error, _extractMessage(e));
+      // Server-side failures carry operator text ("set PAYMOB_API_KEY…");
+      // students get the plain "payments unavailable" line instead.
+      final status = e.response?.statusCode ?? 0;
+      _finish(
+        CoinsFeedbackType.error,
+        status >= 500 || status == 0
+            ? AppL10n.current.subscriptionPaymobUnavailable
+            : _extractMessage(e),
+      );
     } catch (e, st) {
       debugPrint('[Coins] checkout failed: $e\n$st');
       _finish(CoinsFeedbackType.error, AppL10n.current.subscriptionCheckoutFailed);

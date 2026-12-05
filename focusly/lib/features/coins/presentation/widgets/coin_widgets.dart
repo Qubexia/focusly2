@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:zakerly/l10n/app_localizations.dart';
@@ -13,10 +14,24 @@ String formatCoinCount(BuildContext context, int coins) =>
     NumberFormat.decimalPattern(Localizations.localeOf(context).toString()).format(coins);
 
 /// Price in the smallest unit (piastres) → "50 EGP" / "50 ج.م".
+/// Local symbols students actually read on price tags; intl's defaults
+/// ("E£", "£E") look foreign in both languages.
+const _localCurrencySymbols = {
+  'EGP': {'ar': 'ج.م', 'en': 'EGP'},
+  'SAR': {'ar': 'ر.س', 'en': 'SAR'},
+};
+
 String formatCoinPrice(BuildContext context, int cents, String currency) {
   final locale = Localizations.localeOf(context).toString();
   final amount = cents / 100;
   final digits = cents % 100 == 0 ? 0 : 2;
+  final lang = Localizations.localeOf(context).languageCode;
+  final symbol = _localCurrencySymbols[currency.toUpperCase()]?[lang];
+  if (symbol != null) {
+    final number = NumberFormat.decimalPatternDigits(locale: 'en', decimalDigits: digits)
+        .format(amount);
+    return lang == 'ar' ? '$number $symbol' : '$symbol $number';
+  }
   try {
     return NumberFormat.simpleCurrency(locale: locale, name: currency, decimalDigits: digits)
         .format(amount);
@@ -30,9 +45,15 @@ class CoinIcon extends StatelessWidget {
 
   final double size;
 
+  /// The app's own coin: gold with the AI sparkle, deliberately not a
+  /// currency sign — coins are not dollars or pounds.
+  static const String asset = 'assets/icons/coin.svg';
+
   @override
   Widget build(BuildContext context) {
-    return Icon(Icons.monetization_on_rounded, size: size, color: AppColors.coin);
+    return ExcludeSemantics(
+      child: SvgPicture.asset(asset, width: size, height: size),
+    );
   }
 }
 
@@ -191,7 +212,7 @@ Future<void> showInsufficientCoinsSheet(BuildContext context, InsufficientCoins 
                   Navigator.of(sheetContext).pop();
                   context.push('/coins');
                 },
-                icon: const Icon(Icons.add_circle_outline_rounded),
+                icon: const Icon(Icons.account_balance_wallet_rounded),
                 label: Text(l10n.coinsGetMore),
               ),
               const SizedBox(height: 8),

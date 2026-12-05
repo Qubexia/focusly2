@@ -97,7 +97,7 @@ class _CoinStorePageState extends State<CoinStorePage> {
               IconButton(
                 tooltip: l10n.coinsHistoryTitle,
                 onPressed: () => context.push('/coins/history'),
-                icon: const Icon(Icons.receipt_long_rounded),
+                icon: const Icon(Icons.history_rounded),
               ),
             ],
           ),
@@ -277,7 +277,16 @@ class _PackageCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Row(
             children: [
-              const CoinIcon(size: 34),
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.coin.withValues(alpha: isDark ? 0.16 : 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const CoinIcon(size: 32),
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -347,9 +356,9 @@ class _CostsCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final rows = <(String, String)>[
-      (l10n.coinsFeatureStudyPack, AiFeature.studyPack),
-      (l10n.coinsFeatureAudio, AiFeature.audioSurcharge),
+    final rows = <(IconData, String, String)>[
+      (Icons.auto_awesome_rounded, l10n.coinsFeatureStudyPack, AiFeature.studyPack),
+      (Icons.graphic_eq_rounded, l10n.coinsFeatureAudio, AiFeature.audioSurcharge),
     ];
     return Container(
       padding: const EdgeInsets.all(16),
@@ -365,11 +374,21 @@ class _CostsCard extends StatelessWidget {
             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
-          for (final (label, feature) in rows)
+          for (final (icon, label, feature) in rows)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.cardDark : Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(icon, size: 20, color: AppColors.primary),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
                   Text(
                     wallet.costOf(feature) == 0

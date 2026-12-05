@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -89,22 +88,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsEditProfile => 'تعديل الملف الشخصي';
-
-  @override
-  String get settingsPremium => 'بريميوم';
-
-  @override
-  String get settingsPremiumActive => 'مفعّل';
-
-  @override
-  String get settingsPremiumUpgrade => 'ترقية';
-
-  @override
-  String get settingsCancelSubscription => 'إلغاء الاشتراك';
-
-  @override
-  String get settingsCancelSubscriptionSubtitle =>
-      'إيقاف التجديد في نهاية الفترة';
 
   @override
   String get settingsAiNotes => 'ملاحظات الذكاء الاصطناعي';
@@ -342,19 +325,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeQuickAiNotesSubtitle => 'ملخّصات ذكية';
 
   @override
-  String get homePremiumRecommended => 'موصى به';
-
-  @override
-  String get homePremiumUpgradeTitle => 'الترقية إلى Zakerly Premium';
-
-  @override
-  String get homePremiumBody =>
-      'افتح موادًا غير محدودة، ورؤى تحليلية أسبوعية وشهرية معمّقة، وأهداف دراسية مخصّصة لبناء سلسلة إنجاز لا تنكسر.';
-
-  @override
-  String get homeViewSubscriptions => 'عرض الاشتراكات';
-
-  @override
   String get onboardingSlide1Title => 'نظّم\nحياتك الدراسية';
 
   @override
@@ -433,12 +403,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiRecentPacksSubtitle =>
       'افتح أي حزمة لمراجعة الملخص والبطاقات وأسئلة التدريب. اسحب أو اضغط حذف لإزالة واحدة.';
-
-  @override
-  String get aiPremiumFeature => 'ملاحظات الذكاء الاصطناعي ميزة مميّزة.';
-
-  @override
-  String get aiUpgradeToPremium => 'الترقية إلى Premium';
 
   @override
   String get aiNoSubjectsMessage =>
@@ -633,27 +597,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get analyticsUnlockDeeperInsights => 'افتح رؤى أعمق';
 
   @override
-  String get analyticsPremiumTrendsSubtitle =>
-      'اتجاهات شهرية وسنوية مع الاشتراك المميّز.';
-
-  @override
-  String get analyticsUpgrade => 'ترقية';
-
-  @override
   String get analyticsUnlockFullInsights => 'افتح الرؤى الكاملة';
 
   @override
-  String get analyticsUpgradeToPremium => 'الترقية إلى المميّز';
-
-  @override
   String get analyticsReturnToCurrentWeek => 'العودة إلى الأسبوع الحالي';
-
-  @override
-  String get analyticsPremiumAnalyticsTitle => 'التحليلات المميّزة';
-
-  @override
-  String get analyticsPremiumAnalyticsBody =>
-      'رؤى الشهر والسنة متاحة لمستخدمي الاشتراك المميّز فقط. قم بالترقية لفتح اتجاهات ومقارنات أوسع.';
 
   @override
   String get analyticsRangeWeek => 'أسبوع';
@@ -1201,9 +1148,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profilePlanStatus => 'حالة الخطة';
 
   @override
-  String get profilePremium => 'بريميوم';
-
-  @override
   String get profileFree => 'مجاني';
 
   @override
@@ -1211,7 +1155,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileAccountSubtitle =>
-      'البريد الإلكتروني والتحقق والاشتراك وتسجيل الخروج.';
+      'البريد الإلكتروني والتحقق والكوينز وتسجيل الخروج.';
 
   @override
   String get profileEmailAddress => 'عنوان البريد الإلكتروني';
@@ -1236,13 +1180,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileAiNotesSubtitle => 'إنشاء الملخّصات والبطاقات التعليمية.';
 
   @override
-  String get profileCancelSubscription => 'إلغاء الاشتراك';
-
-  @override
-  String get profileCancelSubscriptionSubtitle =>
-      'إيقاف التجديد في نهاية فترة الفوترة';
-
-  @override
   String get profileLogout => 'تسجيل الخروج';
 
   @override
@@ -1257,9 +1194,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileFreePlan => 'الخطة المجانية';
-
-  @override
-  String get profilePremiumPlan => 'الخطة المميّزة';
 
   @override
   String get profileDefaultName => 'طالب Zakerly';
@@ -1511,11 +1445,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String subjectsFreeCount(int count) {
-    return '$count/3 مواد مجانية';
-  }
-
-  @override
   String get subjectsLoadErrorTitle => 'تعذّر تحميل المواد';
 
   @override
@@ -1626,9 +1555,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get subjectsFreeLimitTitle => 'تم بلوغ حد الخطة المجانية';
-
-  @override
   String get subjectsDetailTitle => 'تفاصيل المادة';
 
   @override
@@ -1712,113 +1638,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد مواد بالذكاء الاصطناعي بعد. ارفع ملف PDF لإنشائها.';
 
   @override
-  String get subscriptionAppBarTitle => 'Zakerly بريميوم';
-
-  @override
-  String get subscriptionRefreshStatus => 'تحديث الحالة';
-
-  @override
-  String get subscriptionHeroTitlePremium => 'أنت مشترك في بريميوم';
-
-  @override
-  String get subscriptionHeroTitleUpgrade => 'طوّر مسار دراستك';
-
-  @override
-  String get subscriptionHeroSubtitlePremium =>
-      'جميع مزايا بريميوم مفعّلة في حسابك.';
-
-  @override
-  String get subscriptionHeroSubtitleUpgrade =>
-      'أزل الحدود وافتح ملاحظات الذكاء الاصطناعي والتحليلات والمزيد.';
-
-  @override
-  String get subscriptionFeatureUnlimitedSubjects => 'مواد غير محدودة';
-
-  @override
-  String get subscriptionFeatureFullAnalytics => 'تحليلات كاملة';
-
-  @override
-  String get subscriptionFeatureAiNotes => 'ملاحظات دراسية بالذكاء الاصطناعي';
-
-  @override
-  String get subscriptionFeaturePriorityReminders => 'تذكيرات ذات أولوية';
-
-  @override
-  String get subscriptionChoosePaymentMethod => 'ادفع بالبطاقة';
-
-  @override
-  String get subscriptionPayPaymobMonthly => 'ادفع بالبطاقة — شهري (ج.م)';
-
-  @override
-  String get subscriptionPayPaymobYearly => 'ادفع بالبطاقة — سنوي (ج.م)';
-
-  @override
-  String get subscriptionPaymobNote => 'أدخل بيانات بطاقتك لإتمام الدفع بأمان.';
-
-  @override
-  String get subscriptionPremiumActiveTitle => 'بريميوم مفعّل';
-
-  @override
-  String get subscriptionPremiumCanceling => 'بريميوم (قيد الإلغاء)';
-
-  @override
-  String subscriptionStatusLabel(String status) {
-    return 'الحالة: $status';
-  }
-
-  @override
-  String subscriptionProviderLabel(String provider) {
-    return 'مزوّد الخدمة: $provider';
-  }
-
-  @override
-  String subscriptionAccessUntil(String date) {
-    return 'الوصول حتى: $date';
-  }
-
-  @override
-  String subscriptionRenewsOn(String date) {
-    return 'يتجدّد في: $date';
-  }
-
-  @override
-  String get subscriptionCancelAction => 'إلغاء الاشتراك';
-
-  @override
-  String subscriptionRenewalCanceledUntil(String date) {
-    return 'تم إلغاء التجديد. يستمر وصول بريميوم حتى $date.';
-  }
-
-  @override
-  String get subscriptionRenewalCanceledPeriod =>
-      'تم إلغاء التجديد. يبقى وصول بريميوم خلال هذه الفترة.';
-
-  @override
-  String get subscriptionCancelDialogTitle => 'إلغاء الاشتراك؟';
-
-  @override
-  String get subscriptionCancelDialogContent =>
-      'سيتوقف اشتراكك عن التجديد. تحتفظ بوصول بريميوم حتى نهاية فترة الفوترة الحالية.';
-
-  @override
-  String get subscriptionKeepPremium => 'الاحتفاظ ببريميوم';
-
-  @override
-  String get subscriptionCanceled => 'تم إلغاء الاشتراك.';
-
-  @override
-  String get subscriptionCancelError => 'تعذّر إلغاء الاشتراك.';
-
-  @override
   String get subscriptionPaymentNotCompleted => 'لم يكتمل الدفع.';
-
-  @override
-  String get subscriptionPremiumActive =>
-      'بريميوم مفعّل الآن. استمتع بمسار دراستك المطوّر.';
-
-  @override
-  String get subscriptionPaymentReceived =>
-      'تم استلام الدفع. قد يستغرق تفعيل بريميوم لحظات.';
 
   @override
   String get aiLoadSubjectsFailed => 'تعذّر تحميل المواد.';
@@ -2020,21 +1840,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subjectsAnalyzePdfFailed => 'تعذّر تحليل ملف PDF.';
 
   @override
-  String get subscriptionLoadFailed => 'تعذّر تحميل معلومات الاشتراك.';
-
-  @override
-  String get subscriptionPaymobSessionIncomplete =>
-      'بيانات جلسة Paymob غير مكتملة. حاول مرة أخرى.';
-
-  @override
   String get subscriptionPaymobUnavailable =>
       'خدمة الدفع عبر Paymob غير متاحة مؤقتاً. جرّب طريقة أخرى أو حاول لاحقاً.';
-
-  @override
-  String get subscriptionPaymentCompleted => 'تم الدفع بنجاح.';
-
-  @override
-  String get subscriptionPaymentPending => 'تم إرسال الدفع وهو قيد التأكيد.';
 
   @override
   String get subscriptionPaymentRejected => 'تم رفض الدفع.';
@@ -2044,10 +1851,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get subscriptionCheckoutFailed => 'تعذّر بدء الدفع عبر Paymob.';
-
-  @override
-  String get subscriptionCanceledEnded =>
-      'تم إلغاء الاشتراك. انتهى وصول بريميوم.';
 
   @override
   String get commonNotNow => 'ليس الآن';

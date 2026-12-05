@@ -178,7 +178,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           buildWhen: (a, b) =>
                               a.wallet?.balance != b.wallet?.balance,
                           builder: (context, coins) => _InfoActionTile(
-                            icon: Icons.monetization_on_rounded,
+                            icon: Icons.account_balance_wallet_rounded,
                             title: l10n.coinsWalletTile,
                             subtitle: l10n.coinsWalletTileSubtitle(
                               coins.wallet?.balance ?? 0,

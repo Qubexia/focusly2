@@ -135,11 +135,11 @@ class _TransactionTile extends StatelessWidget {
     final t = transaction;
     final positive = t.amount > 0;
     final (IconData icon, String title) = switch (t.type) {
-      CoinTransactionType.purchase => (Icons.shopping_bag_rounded, l10n.coinsTxPurchase),
-      CoinTransactionType.welcome => (Icons.card_giftcard_rounded, l10n.coinsTxWelcome),
+      CoinTransactionType.purchase => (Icons.add_card_rounded, l10n.coinsTxPurchase),
+      CoinTransactionType.welcome => (Icons.celebration_rounded, l10n.coinsTxWelcome),
       CoinTransactionType.grant => (Icons.redeem_rounded, l10n.coinsTxGrant),
       CoinTransactionType.spend => (Icons.auto_awesome_rounded, _featureLabel(l10n, t.feature)),
-      CoinTransactionType.refund => (Icons.undo_rounded, l10n.coinsTxRefund),
+      CoinTransactionType.refund => (Icons.settings_backup_restore_rounded, l10n.coinsTxRefund),
       CoinTransactionType.adminAdjust => (Icons.support_agent_rounded, l10n.coinsTxAdjust),
       CoinTransactionType.unknown => (Icons.swap_vert_rounded, l10n.coinsTxOther),
     };
@@ -149,9 +149,14 @@ class _TransactionTile extends StatelessWidget {
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      leading: CircleAvatar(
-        backgroundColor: (positive ? AppColors.coin : AppColors.primary).withValues(alpha: 0.14),
-        child: Icon(icon, color: positive ? AppColors.coinDeep : AppColors.primary, size: 20),
+      leading: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: (positive ? AppColors.coin : AppColors.primary).withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Icon(icon, color: positive ? AppColors.coinDeep : AppColors.primary, size: 22),
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
       subtitle: Text(date),
