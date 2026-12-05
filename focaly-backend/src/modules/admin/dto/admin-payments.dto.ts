@@ -15,7 +15,8 @@ export class ListPaymentsQueryDto extends PaginationQueryDto {
   outcome?: string;
 
   @IsOptional()
-  @IsIn(['monthly', 'yearly'])
+  /** `coins` lists coin-package purchases; `monthly`/`yearly` the legacy premium plans. */
+  @IsIn(['monthly', 'yearly', 'coins'])
   plan?: string;
 
   @IsOptional()

@@ -12,6 +12,8 @@ export interface CreatePaymentEventInput {
   amountCents?: number | null;
   currency?: string | null;
   plan?: string | null;
+  packageId?: string | null;
+  coins?: number | null;
   providerTxId?: string | null;
 }
 
@@ -25,10 +27,12 @@ export class PaymentEventsRepository {
   async insertIdempotent(
     input: CreatePaymentEventInput,
   ): Promise<{ event: PaymentEventDocument; isNew: boolean }> {
-    const existing = await this.model.findOne({
-      provider: input.provider,
-      eventId: input.eventId,
-    }).exec();
+    const existing = await this.model
+      .findOne({
+        provider: input.provider,
+        eventId: input.eventId,
+      })
+      .exec();
 
     if (existing) {
       return { event: existing, isNew: false };

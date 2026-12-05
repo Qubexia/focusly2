@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zakerly/l10n/app_localizations.dart';
 
-import '../../../../core/premium/premium_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../analytics/data/repositories/analytics_repository.dart';
 import '../../../auth/data/models/user_model.dart';
@@ -13,8 +12,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event_state.dart';
 import '../../../streaks/presentation/cubit/streak_cubit.dart';
 import '../../../streaks/presentation/cubit/streak_state.dart';
-import '../../../subscription/presentation/cubit/subscription_cubit.dart';
-import '../../../subscription/presentation/subscription_actions.dart';
+import '../../../coins/presentation/cubit/coins_cubit.dart';
 import '../widgets/edit_profile_sheet.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -57,7 +55,7 @@ class _ProfilePageState extends State<ProfilePage> {
     context.read<AuthBloc>().add(const AuthRefreshUser());
     await Future.wait([
       context.read<StreakCubit>().loadStreak(),
-      context.read<SubscriptionCubit>().load(),
+      context.read<CoinsCubit>().refreshWallet(),
       _focusSessionsKey.currentState?.reload() ?? Future<void>.value(),
     ]);
   }
@@ -84,12 +82,6 @@ class _ProfilePageState extends State<ProfilePage> {
       },
       builder: (context, state) {
         final user = state is AuthAuthenticated ? state.user : null;
-        final subscription =
-            context.watch<SubscriptionCubit>().state.subscription;
-        final isPremium = hasPremiumAccess(
-          authState: state,
-          subscription: subscription,
-        );
 
         return Scaffold(
           appBar: AppBar(
@@ -111,7 +103,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _ProfileHeroCard(user: user, isPremium: isPremium),
+                    _ProfileHeroCard(user: user),
                     const SizedBox(height: 20),
                     _SectionTitle(
                       title: l10n.profileOverviewTitle,
@@ -152,16 +144,6 @@ class _ProfilePageState extends State<ProfilePage> {
                           title: l10n.profileFocusSessions,
                           color: AppColors.primary,
                         ),
-                        _InfoTile(
-                          icon: Icons.verified_rounded,
-                          title: l10n.profilePlanStatus,
-                          value: isPremium
-                              ? l10n.profilePremium
-                              : l10n.profileFree,
-                          color: isPremium
-                              ? AppColors.premium
-                              : AppColors.secondary,
-                        ),
                       ],
                     ),
                     const SizedBox(height: 24),
@@ -180,11 +162,6 @@ class _ProfilePageState extends State<ProfilePage> {
                         _VerificationTile(
                           verified: user?.emailVerified ?? false,
                         ),
-                        _InfoTile(
-                          icon: Icons.star_outline_rounded,
-                          title: l10n.profileCurrentPlan,
-                          value: _planLabel(context, isPremium: isPremium),
-                        ),
                         _InfoActionTile(
                           icon: Icons.checklist_rounded,
                           title: l10n.profileDailyPlanner,
@@ -197,20 +174,18 @@ class _ProfilePageState extends State<ProfilePage> {
                           subtitle: l10n.profileAiNotesSubtitle,
                           onTap: () => context.push('/ai-notes'),
                         ),
-                        _InfoActionTile(
-                          icon: Icons.workspace_premium_rounded,
-                          title: l10n.profilePremium,
-                          subtitle: _planLabel(context, isPremium: isPremium),
-                          onTap: () => context.push('/premium'),
-                        ),
-                        if (isPremium)
-                          _InfoActionTile(
-                            icon: Icons.cancel_outlined,
-                            title: l10n.profileCancelSubscription,
-                            subtitle: l10n.profileCancelSubscriptionSubtitle,
-                            onTap: () =>
-                                SubscriptionActions.cancelFromContext(context),
+                        BlocBuilder<CoinsCubit, CoinsState>(
+                          buildWhen: (a, b) =>
+                              a.wallet?.balance != b.wallet?.balance,
+                          builder: (context, coins) => _InfoActionTile(
+                            icon: Icons.account_balance_wallet_rounded,
+                            title: l10n.coinsWalletTile,
+                            subtitle: l10n.coinsWalletTileSubtitle(
+                              coins.wallet?.balance ?? 0,
+                            ),
+                            onTap: () => context.push('/coins'),
                           ),
+                        ),
                         _InfoActionTile(
                           icon: Icons.settings_outlined,
                           title: l10n.profileSettings,
@@ -286,11 +261,6 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  static String _planLabel(BuildContext context, {required bool isPremium}) {
-    final l10n = AppLocalizations.of(context);
-    return isPremium ? l10n.profilePremiumPlan : l10n.profileFreePlan;
-  }
-
   static Future<void> _confirmLogout(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final shouldLogout = await showDialog<bool>(
@@ -320,10 +290,9 @@ class _ProfilePageState extends State<ProfilePage> {
 }
 
 class _ProfileHeroCard extends StatelessWidget {
-  const _ProfileHeroCard({required this.user, required this.isPremium});
+  const _ProfileHeroCard({required this.user});
 
   final UserModel? user;
-  final bool isPremium;
 
   @override
   Widget build(BuildContext context) {
@@ -387,12 +356,6 @@ class _ProfileHeroCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _HeroBadge(
-                icon: isPremium
-                    ? Icons.workspace_premium_rounded
-                    : Icons.eco_outlined,
-                label: isPremium ? l10n.profilePremium : l10n.profileFree,
-              ),
               _HeroBadge(
                 icon: (user?.emailVerified ?? false)
                     ? Icons.verified_rounded
@@ -794,18 +757,6 @@ class _FocusSessionsTileState extends State<_FocusSessionsTile> {
         to: _formatDate(now),
       );
       _emit(totals.totalSessions);
-    } on DioException catch (e) {
-      // Free plans are capped to the current week server-side.
-      if (!_isPremiumError(e)) return;
-      try {
-        final totals = await _repository.getPerformance(
-          from: _formatDate(_startOfWeek(now)),
-          to: _formatDate(now),
-        );
-        _emit(totals.totalSessions);
-      } catch (_) {
-        // Keep the default zero when analytics is unavailable.
-      }
     } catch (_) {
       // Keep the default zero when analytics is unavailable.
     }
@@ -816,21 +767,8 @@ class _FocusSessionsTileState extends State<_FocusSessionsTile> {
     setState(() => _value = '$sessions');
   }
 
-  DateTime _startOfWeek(DateTime date) {
-    final startOfDay = DateTime.utc(date.year, date.month, date.day);
-    return startOfDay.subtract(Duration(days: startOfDay.weekday % 7));
-  }
-
   String _formatDate(DateTime date) {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-  }
-
-  bool _isPremiumError(DioException e) {
-    final data = e.response?.data;
-    if (data is! Map<String, dynamic>) return false;
-    if (data['code'] == 'PREMIUM_REQUIRED') return true;
-    final message = data['message'];
-    return message is String && message.toLowerCase().contains('premium');
   }
 
   @override

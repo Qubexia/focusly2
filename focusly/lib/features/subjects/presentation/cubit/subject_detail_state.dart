@@ -1,6 +1,6 @@
 part of 'subject_detail_cubit.dart';
 
-enum SubjectDetailFeedbackType { none, success, error }
+enum SubjectDetailFeedbackType { none, success, error, insufficientCoins }
 
 class SubjectDetailState extends Equatable {
   const SubjectDetailState({
@@ -14,6 +14,7 @@ class SubjectDetailState extends Equatable {
     this.feedbackMessage,
     this.analyzingChapterIds = const {},
     this.isAnalyzingSubject = false,
+    this.insufficientCoins,
   });
 
   final SubjectModel? subject;
@@ -31,6 +32,10 @@ class SubjectDetailState extends Equatable {
   /// Whether a subject-level PDF is currently being analyzed.
   final bool isAnalyzingSubject;
 
+  /// Set alongside [SubjectDetailFeedbackType.insufficientCoins]; one-shot
+  /// like the feedback message.
+  final InsufficientCoins? insufficientCoins;
+
   SubjectDetailState copyWith({
     SubjectModel? subject,
     SubjectProgressModel? progress,
@@ -42,6 +47,7 @@ class SubjectDetailState extends Equatable {
     String? feedbackMessage,
     Set<String>? analyzingChapterIds,
     bool? isAnalyzingSubject,
+    InsufficientCoins? insufficientCoins,
     bool clearFeedback = false,
   }) {
     return SubjectDetailState(
@@ -57,6 +63,7 @@ class SubjectDetailState extends Equatable {
       feedbackMessage: clearFeedback ? null : feedbackMessage,
       analyzingChapterIds: analyzingChapterIds ?? this.analyzingChapterIds,
       isAnalyzingSubject: isAnalyzingSubject ?? this.isAnalyzingSubject,
+      insufficientCoins: clearFeedback ? null : insufficientCoins,
     );
   }
 
@@ -72,5 +79,6 @@ class SubjectDetailState extends Equatable {
         feedbackMessage,
         analyzingChapterIds,
         isAnalyzingSubject,
+        insufficientCoins,
       ];
 }

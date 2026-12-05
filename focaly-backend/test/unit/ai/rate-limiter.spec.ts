@@ -1,4 +1,7 @@
+import Redis from 'ioredis';
+
 import { AiRateLimiterService } from '../../../src/modules/ai/ai-rate-limiter.service';
+import { PlatformSettingsService } from '../../../src/modules/platform-settings/platform-settings.service';
 
 describe('AI rate limiter (FR-039)', () => {
   let redis: {
@@ -25,7 +28,11 @@ describe('AI rate limiter (FR-039)', () => {
       }),
     };
 
-    service = new AiRateLimiterService(redis as any);
+    const platformSettings = {
+      resolve: jest.fn(() => Promise.resolve({ aiHourlyLimit: 5, aiMonthlyLimit: 30 })),
+    } as unknown as PlatformSettingsService;
+
+    service = new AiRateLimiterService(redis as unknown as Redis, platformSettings);
   });
 
   it('allows request within limits', async () => {
@@ -43,12 +50,12 @@ describe('AI rate limiter (FR-039)', () => {
     expect(result.retryAfterMs).toBeGreaterThan(0);
   });
 
-  it('blocks when monthly limit exceeded', async () => {
+  // Coins replaced the monthly quota: paying users must never hit a monthly wall.
+  it('no longer blocks on the old monthly quota', async () => {
     redis.zcard.mockResolvedValue(0);
-    redis.get.mockResolvedValue('30');
+    redis.get.mockResolvedValue('1000');
 
     const result = await service.check('user-1');
-    expect(result.allowed).toBe(false);
-    expect(result.retryAfterMs).toBeDefined();
+    expect(result.allowed).toBe(true);
   });
 });

@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
+import { AiFeatureCosts, resolveAiFeatureCosts } from './ai-feature-costs';
 import { PlatformSetting, PlatformSettingDocument } from './schemas/platform-setting.schema';
 
 const SINGLETON_KEY = 'global';
@@ -14,6 +15,8 @@ export interface ResolvedPlatformSettings {
   aiMonthlyLimit: number;
   maintenanceMode: boolean;
   maintenanceMessage: string | null;
+  aiFeatureCosts: AiFeatureCosts;
+  welcomeCoins: number;
 }
 
 /** Effective premium pricing: database value when set, env var otherwise. */
@@ -35,6 +38,8 @@ export interface UpdatePlatformSettingsInput {
   premiumMonthlyPriceCents?: number | null;
   premiumYearlyPriceCents?: number | null;
   currency?: string | null;
+  aiFeatureCosts?: Partial<AiFeatureCosts>;
+  welcomeCoins?: number;
 }
 
 @Injectable()
@@ -63,12 +68,17 @@ export class PlatformSettingsService {
   async resolve(): Promise<ResolvedPlatformSettings> {
     const doc = await this.getOrCreate();
     return {
-      premiumGatingEnabled: doc.premiumGatingEnabled,
+      // Coins replaced premium: every feature is open to every account. Older
+      // app builds still lock features client-side when this is true, so it is
+      // reported as false whatever the stored (now unused) value says.
+      premiumGatingEnabled: false,
       freeSubjectLimit: doc.freeSubjectLimit,
       aiHourlyLimit: doc.aiHourlyLimit,
       aiMonthlyLimit: doc.aiMonthlyLimit,
       maintenanceMode: doc.maintenanceMode,
       maintenanceMessage: doc.maintenanceMessage,
+      aiFeatureCosts: resolveAiFeatureCosts(doc.aiFeatureCosts),
+      welcomeCoins: doc.welcomeCoins ?? 0,
     };
   }
 
@@ -106,12 +116,17 @@ export class PlatformSettingsService {
   > {
     const [doc, pricing] = await Promise.all([this.getOrCreate(), this.resolvePricing()]);
     return {
-      premiumGatingEnabled: doc.premiumGatingEnabled,
+      // Coins replaced premium: every feature is open to every account. Older
+      // app builds still lock features client-side when this is true, so it is
+      // reported as false whatever the stored (now unused) value says.
+      premiumGatingEnabled: false,
       freeSubjectLimit: doc.freeSubjectLimit,
       aiHourlyLimit: doc.aiHourlyLimit,
       aiMonthlyLimit: doc.aiMonthlyLimit,
       maintenanceMode: doc.maintenanceMode,
       maintenanceMessage: doc.maintenanceMessage,
+      aiFeatureCosts: resolveAiFeatureCosts(doc.aiFeatureCosts),
+      welcomeCoins: doc.welcomeCoins ?? 0,
       pricing,
       updatedAt: doc.updatedAt ?? null,
     };
@@ -142,6 +157,11 @@ export class PlatformSettingsService {
     }
     if (input.currency !== undefined) {
       set.currency = input.currency ? input.currency.trim().toUpperCase() : null;
+    }
+    if (input.welcomeCoins !== undefined) set.welcomeCoins = input.welcomeCoins;
+    // Per-key $set so changing one price never wipes the others.
+    for (const [feature, cost] of Object.entries(input.aiFeatureCosts ?? {})) {
+      set[`aiFeatureCosts.${feature}`] = cost;
     }
 
     await this.model

@@ -2,6 +2,12 @@ import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nes
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
+/**
+ * Credential material that must never leave the server, whichever endpoint
+ * happens to return the document that holds it.
+ */
+const SECRET_KEYS = new Set(['passwordHash', 'refreshTokenHash']);
+
 function mongoIdToString(value: unknown): string {
   const candidate = value as { toHexString?: () => string };
   if (typeof candidate.toHexString === 'function') {
@@ -50,7 +56,7 @@ function stripMongoFields(value: unknown, ancestors: WeakSet<object> = new WeakS
 
     const out: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(src)) {
-      if (key === '__v') continue;
+      if (key === '__v' || SECRET_KEYS.has(key)) continue;
       if (key === '_id') {
         out.id =
           typeof val === 'object' && val !== null && isMongoIdLike(val)

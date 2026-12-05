@@ -2,9 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
 import { PaymobCheckoutAttemptsRepository } from './paymob-checkout-attempts.repository';
+import { PaymobFulfillmentService } from './paymob-fulfillment.service';
 import { PaymobService } from './paymob.service';
 import { PaymobCheckoutAttemptDocument } from './schemas/paymob-checkout-attempt.schema';
-import { SubscriptionsService } from './subscriptions.service';
 
 /** How far back a checkout can still be settled by an inquiry. */
 const RECOVERY_WINDOW_DAYS = 3;
@@ -24,8 +24,8 @@ export interface ReconcileResult {
  * is on record, so each one can be taken back to Paymob and asked: was this
  * actually paid?
  *
- * Recovery reuses the webhook's event id (`paymob-tx-<id>`), so a payment that
- * arrives both ways is applied exactly once.
+ * Recovery goes through the same fulfilment as the webhook, keyed on the
+ * Paymob transaction id, so a payment that arrives both ways is applied once.
  */
 @Injectable()
 export class PaymobReconciliationService {
@@ -34,7 +34,7 @@ export class PaymobReconciliationService {
   constructor(
     private readonly paymobService: PaymobService,
     private readonly attemptsRepo: PaymobCheckoutAttemptsRepository,
-    private readonly subscriptionsService: SubscriptionsService,
+    private readonly fulfillment: PaymobFulfillmentService,
   ) {}
 
   /** On-demand check, for when a user comes back from checkout still unpaid. */
@@ -90,66 +90,22 @@ export class PaymobReconciliationService {
       return null;
     }
 
-    // Entitlement follows the amount Paymob confirms, never what the checkout
-    // asked for — same rule the webhook applies.
-    const expectedCurrency = await this.paymobService.getCurrency();
-    const paidCurrency =
-      typeof transaction.currency === 'string' ? transaction.currency.toUpperCase() : '';
-    if (paidCurrency && paidCurrency !== expectedCurrency) {
-      await this.attemptsRepo.markChecked(attemptId, 'currency_mismatch');
-      return null;
-    }
-
-    const plan = await this.paymobService.resolvePlanFromAmount(transaction.amount_cents);
-    if (!plan) {
-      await this.attemptsRepo.markChecked(attemptId, 'amount_matches_no_plan');
-      return null;
-    }
-
-    const rawId = transaction.id;
-    const transactionId =
-      typeof rawId === 'string' || typeof rawId === 'number' ? String(rawId) : null;
-    if (!transactionId) {
-      await this.attemptsRepo.markChecked(attemptId, 'transaction_has_no_id');
-      return null;
-    }
-
-    // Late recovery must not silently shorten what was bought: the period runs
-    // from when the payment happened, not from when we noticed it.
-    const paidAt = this.parsePaidAt(transaction) ?? attempt.createdAt;
-    const periodEnd = new Date(paidAt);
-    if (plan === 'yearly') {
-      periodEnd.setFullYear(periodEnd.getFullYear() + 1);
-    } else {
-      periodEnd.setMonth(periodEnd.getMonth() + 1);
-    }
-
-    const result = await this.subscriptionsService.applyEvent({
-      provider: 'paymob',
-      eventId: `paymob-tx-${transactionId}`,
-      providerSubId: transactionId,
+    const result = await this.fulfillment.fulfil({
       userId: attempt.userId.toString(),
-      status: 'active',
-      currentPeriodEnd: periodEnd,
-      priceId: attempt.specialReference,
-      eventTimestamp: paidAt,
-      rawPayload: { source: 'reconciliation', transaction },
-      amountCents: Number(transaction.amount_cents),
-      currency: paidCurrency || expectedCurrency,
-      plan,
+      specialReference: attempt.specialReference,
+      transaction,
+      source: 'reconciliation',
+      rawPayload: { transaction },
+      attempt,
     });
 
-    await this.attemptsRepo.settle(attemptId, 'paid', transactionId);
+    if (result.outcome === 'ignored') {
+      await this.attemptsRepo.markChecked(attemptId, result.reason ?? 'ignored');
+      return null;
+    }
 
     // `noop` means the webhook had already applied it — found, not recovered.
-    return result.outcome === 'applied' ? transactionId : null;
-  }
-
-  private parsePaidAt(transaction: Record<string, unknown>): Date | null {
-    const raw = transaction.created_at;
-    if (typeof raw !== 'string') return null;
-    const parsed = new Date(raw);
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
+    return result.outcome === 'applied' ? (result.transactionId ?? null) : null;
   }
 
   private recoveryCutoff(): Date {

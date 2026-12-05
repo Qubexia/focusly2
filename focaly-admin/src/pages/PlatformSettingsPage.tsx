@@ -1,4 +1,4 @@
-import { Loader2, Settings2, Shield, Wrench } from 'lucide-react';
+import { Coins, Gift, Loader2, Settings2, Wrench } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -17,40 +17,34 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePlatformSettings, useUpdatePlatformSettings } from '@/hooks/admin';
 import { apiErrorMessage } from '@/lib/api';
-import { formatDateTime, formatMoney } from '@/lib/utils';
-
-/** Major units in the form, minor units on the wire; blank means "use the env var". */
-function toCents(value: string): number | null {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const amount = Number(trimmed);
-  return Number.isFinite(amount) ? Math.round(amount * 100) : null;
-}
+import { AI_FEATURE_LABELS } from '@/lib/coins';
+import { formatDateTime, formatNumber } from '@/lib/utils';
+import { AI_FEATURES, type AiFeature, type AiFeatureCosts } from '@/types/api';
 
 export function PlatformSettingsPage(): JSX.Element {
   const { data, isLoading } = usePlatformSettings();
   const updateMut = useUpdatePlatformSettings();
 
-  const [premiumGatingEnabled, setPremiumGatingEnabled] = useState('false');
-  const [freeSubjectLimit, setFreeSubjectLimit] = useState('3');
+  const [welcomeCoins, setWelcomeCoins] = useState('20');
+  const [costs, setCosts] = useState<Record<AiFeature, string>>(
+    () => Object.fromEntries(AI_FEATURES.map((f) => [f, '0'])) as Record<AiFeature, string>,
+  );
   const [aiHourlyLimit, setAiHourlyLimit] = useState('5');
-  const [aiMonthlyLimit, setAiMonthlyLimit] = useState('30');
   const [maintenanceMode, setMaintenanceMode] = useState('false');
   const [maintenanceMessage, setMaintenanceMessage] = useState('');
-  const [monthlyPrice, setMonthlyPrice] = useState('');
-  const [yearlyPrice, setYearlyPrice] = useState('');
   const [currency, setCurrency] = useState('EGP');
 
   useEffect(() => {
     if (data) {
-      setPremiumGatingEnabled(String(data.premiumGatingEnabled));
-      setFreeSubjectLimit(String(data.freeSubjectLimit));
+      setWelcomeCoins(String(data.welcomeCoins));
+      setCosts(
+        Object.fromEntries(
+          AI_FEATURES.map((f) => [f, String(data.aiFeatureCosts[f])]),
+        ) as Record<AiFeature, string>,
+      );
       setAiHourlyLimit(String(data.aiHourlyLimit));
-      setAiMonthlyLimit(String(data.aiMonthlyLimit));
       setMaintenanceMode(String(data.maintenanceMode));
       setMaintenanceMessage(data.maintenanceMessage ?? '');
-      setMonthlyPrice((data.pricing.monthlyCents / 100).toFixed(2));
-      setYearlyPrice((data.pricing.yearlyCents / 100).toFixed(2));
       setCurrency(data.pricing.currency);
     }
   }, [data]);
@@ -61,17 +55,29 @@ export function PlatformSettingsPage(): JSX.Element {
 
   const onSave = (e: React.FormEvent): void => {
     e.preventDefault();
+    const aiFeatureCosts = {} as AiFeatureCosts;
+    for (const feature of AI_FEATURES) {
+      // An empty box must not silently become 0 (= free).
+      const cost = costs[feature].trim() === '' ? NaN : Number(costs[feature]);
+      if (!Number.isInteger(cost) || cost < 0) {
+        toast.error(`${AI_FEATURE_LABELS[feature].label}: cost must be a whole number ≥ 0`);
+        return;
+      }
+      aiFeatureCosts[feature] = cost;
+    }
+    const welcome = welcomeCoins.trim() === '' ? NaN : Number(welcomeCoins);
+    if (!Number.isInteger(welcome) || welcome < 0) {
+      toast.error('Welcome coins must be a whole number ≥ 0');
+      return;
+    }
     updateMut.mutate(
       {
-        premiumGatingEnabled: premiumGatingEnabled === 'true',
-        freeSubjectLimit: Number(freeSubjectLimit),
+        welcomeCoins: welcome,
+        aiFeatureCosts,
         aiHourlyLimit: Number(aiHourlyLimit),
-        aiMonthlyLimit: Number(aiMonthlyLimit),
         maintenanceMode: maintenanceMode === 'true',
         maintenanceMessage,
-        // Blank hands the price back to the env var rather than setting zero.
-        premiumMonthlyPriceCents: toCents(monthlyPrice),
-        premiumYearlyPriceCents: toCents(yearlyPrice),
+        // Blank hands the currency back to the env var.
         currency: currency.trim() ? currency.trim().toUpperCase() : null,
       },
       {
@@ -88,7 +94,7 @@ export function PlatformSettingsPage(): JSX.Element {
           <Settings2 className="h-6 w-6" /> Platform Settings
         </h1>
         <p className="text-sm text-muted-foreground">
-          Control premium gating, free-tier limits, AI quotas, and maintenance mode across the app.
+          Coin prices of AI features, the welcome gift, AI rate limits and maintenance mode.
         </p>
       </div>
 
@@ -96,28 +102,30 @@ export function PlatformSettingsPage(): JSX.Element {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Shield className="h-4 w-4" /> Premium gating
+              <Gift className="h-4 w-4" /> Welcome gift
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {data.premiumGatingEnabled ? (
-              <Badge variant="success">Enforced</Badge>
-            ) : (
-              <Badge variant="warning">Disabled (all features free)</Badge>
-            )}
+            <div className="text-2xl font-semibold">
+              {formatNumber(data.welcomeCoins)}
+              <span className="text-sm font-normal text-muted-foreground"> coins</span>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Once per account</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-muted-foreground">Premium price</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Coins className="h-4 w-4" /> Study pack cost
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold">
-              {formatMoney(data.pricing.monthlyCents, data.pricing.currency)}
-              <span className="text-sm font-normal text-muted-foreground"> /mo</span>
+              {formatNumber(data.aiFeatureCosts.study_pack)}
+              <span className="text-sm font-normal text-muted-foreground"> coins</span>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              {formatMoney(data.pricing.yearlyCents, data.pricing.currency)} /year
+              +{formatNumber(data.aiFeatureCosts.audio_surcharge)} when the input is audio
             </p>
           </CardContent>
         </Card>
@@ -147,70 +155,31 @@ export function PlatformSettingsPage(): JSX.Element {
         <CardContent>
           <form onSubmit={onSave} className="space-y-6">
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold">Monetization</h3>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label>Premium gating</Label>
-                  <Select value={premiumGatingEnabled} onValueChange={setPremiumGatingEnabled}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="false">Disabled — all users get premium features</SelectItem>
-                      <SelectItem value="true">Enabled — enforce free vs premium</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="subjectLimit">Free subject limit</Label>
-                  <Input
-                    id="subjectLimit"
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={freeSubjectLimit}
-                    onChange={(e) => setFreeSubjectLimit(e.target.value)}
-                  />
-                </div>
+              <div>
+                <h3 className="text-sm font-semibold">Coins</h3>
+                <p className="text-xs text-muted-foreground">
+                  Cost changes apply to the next request; nothing already charged changes. A cost
+                  of 0 makes the feature free.
+                </p>
               </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold">Premium pricing</h3>
-                <Badge variant={data.pricing.source.monthly === 'database' ? 'success' : 'outline'}>
-                  {data.pricing.source.monthly === 'database' ? 'Set here' : 'From env'}
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Charged by Paymob at checkout. Clear a field to fall back to the server env var.
-                Store (Google Play / App Store) prices are set in their own consoles.
-              </p>
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-2">
-                  <Label htmlFor="monthlyPrice">Monthly price</Label>
+                  <Label htmlFor="welcomeCoins">Welcome gift (coins)</Label>
                   <Input
-                    id="monthlyPrice"
+                    id="welcomeCoins"
                     type="number"
                     min={0}
-                    step="0.01"
-                    value={monthlyPrice}
-                    onChange={(e) => setMonthlyPrice(e.target.value)}
+                    max={100000}
+                    step={1}
+                    value={welcomeCoins}
+                    onChange={(e) => setWelcomeCoins(e.target.value)}
                   />
+                  <p className="text-xs text-muted-foreground">
+                    Only for accounts that have not received it yet.
+                  </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="yearlyPrice">Yearly price</Label>
-                  <Input
-                    id="yearlyPrice"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={yearlyPrice}
-                    onChange={(e) => setYearlyPrice(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="currency">Currency</Label>
+                  <Label htmlFor="currency">Payment currency</Label>
                   <Input
                     id="currency"
                     maxLength={3}
@@ -218,12 +187,37 @@ export function PlatformSettingsPage(): JSX.Element {
                     onChange={(e) => setCurrency(e.target.value.toUpperCase())}
                     placeholder="EGP"
                   />
+                  <p className="text-xs text-muted-foreground">
+                    Used for coin package prices at Paymob.
+                  </p>
                 </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                {AI_FEATURES.map((feature) => (
+                  <div key={feature} className="space-y-2">
+                    <Label htmlFor={`cost-${feature}`}>{AI_FEATURE_LABELS[feature].label}</Label>
+                    <Input
+                      id={`cost-${feature}`}
+                      type="number"
+                      min={0}
+                      max={10000}
+                      step={1}
+                      value={costs[feature]}
+                      onChange={(e) => setCosts((c) => ({ ...c, [feature]: e.target.value }))}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {AI_FEATURE_LABELS[feature].hint}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
 
             <div className="space-y-4">
               <h3 className="text-sm font-semibold">AI rate limits</h3>
+              <p className="text-xs text-muted-foreground">
+                Abuse guard only — coins are the real limit on AI use.
+              </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="aiHourly">Jobs per hour (per user)</Label>
@@ -234,17 +228,6 @@ export function PlatformSettingsPage(): JSX.Element {
                     max={1000}
                     value={aiHourlyLimit}
                     onChange={(e) => setAiHourlyLimit(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="aiMonthly">Jobs per month (per user)</Label>
-                  <Input
-                    id="aiMonthly"
-                    type="number"
-                    min={1}
-                    max={10000}
-                    value={aiMonthlyLimit}
-                    onChange={(e) => setAiMonthlyLimit(e.target.value)}
                   />
                 </div>
               </div>

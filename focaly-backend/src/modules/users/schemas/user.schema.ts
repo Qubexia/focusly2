@@ -78,6 +78,17 @@ export class User {
   @Prop({ type: Number, default: 0 })
   totalPoints!: number;
 
+  /**
+   * Spendable AI credit. Only CoinsService writes this, always together with a
+   * coin_transactions ledger row — never $set it directly.
+   */
+  @Prop({ type: Number, default: 0, min: 0 })
+  coinBalance!: number;
+
+  /** Set once the sign-up gift was credited, so it can never be granted twice. */
+  @Prop({ type: Date, default: null })
+  welcomeCoinsGrantedAt!: Date | null;
+
   @Prop({ type: Date, default: null })
   lastActiveAt!: Date | null;
 

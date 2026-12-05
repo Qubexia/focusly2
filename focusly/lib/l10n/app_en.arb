@@ -30,11 +30,6 @@
   "languageArabic": "العربية",
   "settingsAccountSection": "Account",
   "settingsEditProfile": "Edit profile",
-  "settingsPremium": "Premium",
-  "settingsPremiumActive": "Active",
-  "settingsPremiumUpgrade": "Upgrade",
-  "settingsCancelSubscription": "Cancel subscription",
-  "settingsCancelSubscriptionSubtitle": "Stop renewal at period end",
   "settingsAiNotes": "AI Notes",
   "settingsNotificationsSection": "Notifications",
   "settingsStudyReminders": "Study reminders",
@@ -144,10 +139,6 @@
   "homeQuickScheduleSubtitle": "Study sessions",
   "homeQuickAiNotesLabel": "AI Notes",
   "homeQuickAiNotesSubtitle": "Smart summaries",
-  "homePremiumRecommended": "RECOMMENDED",
-  "homePremiumUpgradeTitle": "Upgrade to Zakerly Premium",
-  "homePremiumBody": "Unlock unlimited subjects, deep weekly & monthly analytics insights, and personalized study targets to build an unbreakable streak.",
-  "homeViewSubscriptions": "View Subscriptions",
   "onboardingSlide1Title": "Organize Your\nStudy Life",
   "onboardingSlide1Subtitle": "Manage subjects, schedules, tasks, and exams all in one place. Stay on top of every deadline.",
   "onboardingSlide2Title": "Deep Focus\nSessions",
@@ -182,8 +173,6 @@
   "aiBrowsePacksSubtitle": "Choose a subject to review AI summaries, flashcards, and quiz questions generated from your materials.",
   "aiRecentPacksTitle": "Recent study packs",
   "aiRecentPacksSubtitle": "Open any pack to review the summary, flashcards, and practice questions. Swipe or tap delete to remove one.",
-  "aiPremiumFeature": "AI Notes are a Premium feature.",
-  "aiUpgradeToPremium": "Upgrade to Premium",
   "aiNoSubjectsMessage": "Create a subject first, then generate AI notes for it.",
   "aiGoToSubjects": "Go to Subjects",
   "aiNoNotesYet": "No AI notes yet",
@@ -316,13 +305,8 @@
   "analyticsDailyAvg": "Daily Avg",
   "analyticsScore": "Score",
   "analyticsUnlockDeeperInsights": "Unlock deeper insights",
-  "analyticsPremiumTrendsSubtitle": "Monthly & yearly trends with premium.",
-  "analyticsUpgrade": "Upgrade",
   "analyticsUnlockFullInsights": "Unlock Full Insights",
-  "analyticsUpgradeToPremium": "Upgrade to Premium",
   "analyticsReturnToCurrentWeek": "Return to current week",
-  "analyticsPremiumAnalyticsTitle": "Premium analytics",
-  "analyticsPremiumAnalyticsBody": "Month and Year insights are available for premium users only. Upgrade to unlock broader trends and comparisons.",
   "analyticsRangeWeek": "Week",
   "analyticsRangeMonth": "Month",
   "analyticsRangeYear": "Year",
@@ -591,10 +575,9 @@
   },
   "profileFocusSessions": "Focus Sessions",
   "profilePlanStatus": "Plan Status",
-  "profilePremium": "Premium",
   "profileFree": "Free",
   "profileAccountTitle": "Account",
-  "profileAccountSubtitle": "Email, verification, subscription, and sign out.",
+  "profileAccountSubtitle": "Email, verification, coins, and sign out.",
   "profileEmailAddress": "Email Address",
   "profileNoEmail": "No email available",
   "profileCurrentPlan": "Current Plan",
@@ -602,14 +585,11 @@
   "profileDailyPlannerSubtitle": "Tasks, revisions, lectures, and exams.",
   "profileAiNotes": "AI Notes",
   "profileAiNotesSubtitle": "Generate summaries and flashcards.",
-  "profileCancelSubscription": "Cancel subscription",
-  "profileCancelSubscriptionSubtitle": "Stop renewal at the end of the billing period",
   "profileLogout": "Log Out",
   "profileLogoutSubtitle": "Sign out from this device.",
   "profileLogoutTitle": "Log out?",
   "profileLogoutMessage": "You will need to sign in again to access your study dashboard.",
   "profileFreePlan": "Free plan",
-  "profilePremiumPlan": "Premium plan",
   "profileDefaultName": "Zakerly Student",
   "profileVerified": "Verified",
   "profileUnverified": "Unverified",
@@ -727,14 +707,6 @@
       }
     }
   },
-  "subjectsFreeCount": "{count}/3 free subjects",
-  "@subjectsFreeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "subjectsLoadErrorTitle": "Could not load subjects",
   "subjectsEmptyTitle": "No subjects yet",
   "subjectsEmptyDescription": "Create your first subject to start tracking study progress and daily goals.",
@@ -815,7 +787,6 @@
       }
     }
   },
-  "subjectsFreeLimitTitle": "Free plan limit reached",
   "subjectsDetailTitle": "Subject Detail",
   "subjectsAddChapter": "Add Chapter",
   "subjectsChaptersHeader": "Chapters",
@@ -842,72 +813,7 @@
   "subjectsAnalyzePdfTitle": "Analyze PDF",
   "subjectsAnalyzeWithAi": "Analyze with AI",
   "subjectsNoMaterials": "No AI materials yet. Upload a PDF to generate them.",
-  "subscriptionAppBarTitle": "Zakerly Premium",
-  "subscriptionRefreshStatus": "Refresh status",
-  "subscriptionHeroTitlePremium": "You are Premium",
-  "subscriptionHeroTitleUpgrade": "Upgrade your study flow",
-  "subscriptionHeroSubtitlePremium": "All premium features are unlocked on your account.",
-  "subscriptionHeroSubtitleUpgrade": "Remove limits and unlock AI notes, analytics, and more.",
-  "subscriptionFeatureUnlimitedSubjects": "Unlimited subjects",
-  "subscriptionFeatureFullAnalytics": "Full analytics",
-  "subscriptionFeatureAiNotes": "AI study notes",
-  "subscriptionFeaturePriorityReminders": "Priority reminders",
-  "subscriptionChoosePaymentMethod": "Pay with card",
-  "subscriptionPayPaymobMonthly": "Pay with card — Monthly (EGP)",
-  "subscriptionPayPaymobYearly": "Pay with card — Yearly (EGP)",
-  "subscriptionPaymobNote": "Enter your card details to complete the payment securely.",
-  "subscriptionPremiumActiveTitle": "Premium active",
-  "subscriptionPremiumCanceling": "Premium (canceling)",
-  "subscriptionStatusLabel": "Status: {status}",
-  "@subscriptionStatusLabel": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionProviderLabel": "Provider: {provider}",
-  "@subscriptionProviderLabel": {
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionAccessUntil": "Access until: {date}",
-  "@subscriptionAccessUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionRenewsOn": "Renews: {date}",
-  "@subscriptionRenewsOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionCancelAction": "Cancel subscription",
-  "subscriptionRenewalCanceledUntil": "Renewal canceled. Premium access until {date}.",
-  "@subscriptionRenewalCanceledUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "subscriptionRenewalCanceledPeriod": "Renewal canceled. Premium access remains for this period.",
-  "subscriptionCancelDialogTitle": "Cancel subscription?",
-  "subscriptionCancelDialogContent": "Your subscription will stop renewing. You keep Premium access until the end of the current billing period.",
-  "subscriptionKeepPremium": "Keep Premium",
-  "subscriptionCanceled": "Subscription canceled.",
-  "subscriptionCancelError": "Could not cancel subscription.",
   "subscriptionPaymentNotCompleted": "Payment was not completed.",
-  "subscriptionPremiumActive": "Premium is active. Enjoy your upgraded study flow.",
-  "subscriptionPaymentReceived": "Payment received. Premium may take a moment to activate.",
   "aiLoadSubjectsFailed": "Failed to load subjects.",
   "aiStudyPackDeleted": "Study pack deleted.",
   "aiDeleteStudyPackFailed": "Failed to delete study pack.",
@@ -981,13 +887,100 @@
   "subjectsChapterUpdateFailed": "Failed to update chapter",
   "subjectsChapterUpdateFailedShort": "Failed to update chapter.",
   "subjectsAnalyzePdfFailed": "Failed to analyze the PDF.",
-  "subscriptionLoadFailed": "Could not load subscription info.",
-  "subscriptionPaymobSessionIncomplete": "Paymob session data is incomplete. Please try again.",
   "subscriptionPaymobUnavailable": "Paymob payments are temporarily unavailable. Please try another method or try again later.",
-  "subscriptionPaymentCompleted": "Payment completed successfully.",
-  "subscriptionPaymentPending": "Payment submitted and is pending confirmation.",
   "subscriptionPaymentRejected": "Payment was rejected.",
   "subscriptionPaymentFailed": "Could not complete the payment.",
   "subscriptionCheckoutFailed": "Could not start Paymob checkout.",
-  "subscriptionCanceledEnded": "Subscription canceled. Premium access has ended."
+  "commonNotNow": "Not now",
+  "coinsStoreTitle": "Coins",
+  "coinsUnit": "coins",
+  "coinsYourBalance": "Your balance",
+  "coinsBalanceSemantic": "Your balance: {balance} coins. Open the coin store",
+  "@coinsBalanceSemantic": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsAmount": "{count, plural, =1{1 coin} other{{count} coins}}",
+  "@coinsAmount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsChoosePackage": "Choose a package",
+  "coinsBestValue": "Best value",
+  "coinsNoPackages": "No packages are available right now. Please check back soon.",
+  "coinsLoadFailed": "Could not load your coins. Check your connection and try again.",
+  "coinsStoreFootnote": "Coins never expire. Every feature is open to everyone — coins are only spent when you use AI.",
+  "coinsWhatCostsTitle": "What costs coins",
+  "coinsFeatureStudyPack": "AI study pack",
+  "coinsFeatureAudio": "Extra for audio files",
+  "coinsFree": "Free",
+  "coinsFeatureFree": "This is free right now.",
+  "coinsCostNote": "Costs {cost} coins · You have {balance}",
+  "@coinsCostNote": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      },
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsNotEnoughTitle": "Not enough coins",
+  "coinsNotEnoughBody": "This needs {required} coins and you have {balance}. Top up to continue.",
+  "@coinsNotEnoughBody": {
+    "placeholders": {
+      "required": {
+        "type": "int"
+      },
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsNotEnoughBodyGeneric": "You don't have enough coins for this. Top up to continue.",
+  "coinsGetMore": "Get coins",
+  "coinsPurchaseSuccess": "{coins} coins added to your balance.",
+  "@coinsPurchaseSuccess": {
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsPurchaseCredited": "Payment received — your coins were added.",
+  "coinsPurchaseProcessing": "Payment received. Your coins will appear in a moment.",
+  "coinsCompletePaymentInBrowser": "Complete the payment in your browser, then come back to the app.",
+  "coinsHistoryTitle": "Coin history",
+  "coinsHistoryEmpty": "No coin activity yet.",
+  "coinsBalanceAfter": "Balance {balance}",
+  "@coinsBalanceAfter": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsTxPurchase": "Coins purchased",
+  "coinsTxWelcome": "Welcome gift",
+  "coinsTxGrant": "Gift from Zakerly",
+  "coinsTxSpend": "AI feature",
+  "coinsTxRefund": "Refund — request didn't complete",
+  "coinsTxAdjust": "Adjusted by support",
+  "coinsTxOther": "Coin change",
+  "coinsWalletTile": "My coins",
+  "coinsWalletTileSubtitle": "{balance} coins · Buy more or see history",
+  "@coinsWalletTileSubtitle": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  }
 }

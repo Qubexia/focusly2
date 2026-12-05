@@ -6,7 +6,6 @@ import { ThrottlerModule } from '@nestjs/throttler';
 
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { MaintenanceGuard } from './common/guards/maintenance.guard';
-import { PremiumGuard } from './common/guards/premium.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
 import { AuditLogMiddleware } from './common/middleware/audit-log.middleware';
@@ -25,6 +24,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CoinsModule } from './modules/coins/coins.module';
 import { HealthModule } from './modules/health/health.module';
 import { LegalModule } from './modules/legal/legal.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -66,6 +66,7 @@ import { EventBusModule } from './shared/events/event-bus.module';
     SubjectsModule,
     StudySchedulesModule,
     SubscriptionModule,
+    CoinsModule,
     PlannedItemsModule,
     AnalyticsModule,
     UploadsModule,
@@ -83,7 +84,6 @@ import { EventBusModule } from './shared/events/event-bus.module';
     // unenforced by forgetting @UseGuards(RolesGuard). No-ops without @Roles.
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: MaintenanceGuard },
-    PremiumGuard,
   ],
 })
 export class AppModule implements NestModule {

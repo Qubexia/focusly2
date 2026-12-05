@@ -1,11 +1,10 @@
 import { randomUUID } from 'crypto';
 
-import { PaymobPlan } from './paymob.service';
-
 export interface PaymobCheckoutSession {
   id: string;
   userId: string;
-  plan: PaymobPlan;
+  /** Shown on the hosted card page, e.g. "Zakerly — 100 coins". */
+  itemLabel: string;
   paymentToken: string;
   amountCents: number;
   currency: string;

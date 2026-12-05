@@ -62,22 +62,6 @@ class AnalyticsCubit extends Cubit<AnalyticsState> {
       ));
     } on DioException catch (e) {
       final message = _extractMessage(e);
-      final isPremiumError = _isPremiumError(e);
-      if (isPremiumError && newRange != AnalyticsDateRange.week) {
-        await _loadWeeklyFallback(message);
-        return;
-      }
-      if (isPremiumError) {
-        emit(state.copyWith(
-          isLoading: false,
-          dateRange: AnalyticsDateRange.week,
-          summary: _emptySummary(),
-          bySubject: const [],
-          errorMessage: message,
-        ));
-        return;
-      }
-
       emit(state.copyWith(
         isLoading: false,
         errorMessage: message,
@@ -132,97 +116,5 @@ class AnalyticsCubit extends Cubit<AnalyticsState> {
       return (data['message'] as String?) ?? AppL10n.current.commonError;
     }
     return AppL10n.current.commonError;
-  }
-
-  bool _isPremiumError(DioException e) {
-    final data = e.response?.data;
-    if (data is Map<String, dynamic>) {
-      final code = data['code'] as String?;
-      if (code == 'PREMIUM_REQUIRED') {
-        return true;
-      }
-
-      final message = data['message'] as String?;
-      if (message != null && message.toLowerCase().contains('premium')) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
-  Future<void> _loadWeeklyFallback(String upgradeMessage) async {
-    final resolvedRange = _resolveDateRange(range: AnalyticsDateRange.week);
-    final fromDate = resolvedRange.$1;
-    final toDate = resolvedRange.$2;
-    final fromStr = _formatDate(fromDate);
-    final toStr = _formatDate(toDate);
-
-    try {
-      final results = await Future.wait([
-        _repository.getSummary(from: fromStr, to: toStr),
-        _repository.getBySubject(from: fromStr, to: toStr),
-        _repository.getPerformance(from: fromStr, to: toStr),
-      ]);
-
-      final summary = results[0] as AnalyticsSummaryModel;
-      final performance =
-          (results[2] as AnalyticsPerformanceModel).mergeWithSummary(
-        focusMinutes: summary.totalFocusMinutes,
-        sessions: summary.totalSessions,
-        tasksCompleted: summary.totalTasksCompleted,
-        streakDays: summary.streak,
-      );
-
-      emit(state.copyWith(
-        isLoading: false,
-        dateRange: AnalyticsDateRange.week,
-        fromDate: fromDate,
-        toDate: toDate,
-        summary: summary,
-        bySubject: results[1] as dynamic,
-        performance: performance,
-        errorMessage: upgradeMessage,
-      ));
-    } on DioException catch (fallbackError) {
-      final fallbackMessage = _extractMessage(fallbackError);
-      final isPremiumError = _isPremiumError(fallbackError);
-      if (isPremiumError) {
-        emit(state.copyWith(
-          isLoading: false,
-          dateRange: AnalyticsDateRange.week,
-          fromDate: fromDate,
-          toDate: toDate,
-          summary: _emptySummary(),
-          bySubject: const [],
-          errorMessage: upgradeMessage,
-        ));
-        return;
-      }
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: fallbackMessage,
-      ));
-    } catch (_) {
-      emit(state.copyWith(
-        isLoading: false,
-        dateRange: AnalyticsDateRange.week,
-        fromDate: fromDate,
-        toDate: toDate,
-        summary: _emptySummary(),
-        bySubject: const [],
-        errorMessage: upgradeMessage,
-      ));
-    }
-  }
-
-  AnalyticsSummaryModel _emptySummary() {
-    return const AnalyticsSummaryModel(
-      totalFocusMinutes: 0,
-      totalSessions: 0,
-      totalTasksCompleted: 0,
-      streak: 0,
-      dailyFocus: [],
-    );
   }
 }

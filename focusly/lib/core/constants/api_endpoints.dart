@@ -156,12 +156,15 @@ class ApiEndpoints {
   static String notificationRead(String id) => '$notifications/$id/read';
 
   // Subscription
-  static const String subscriptionMe = '/v1/subscription/me';
-  static const String subscriptionCancel = '/v1/subscription/cancel';
   static const String subscriptionPaymobCheckout =
       '/v1/subscription/paymob/checkout';
   static const String subscriptionPaymobConfirmSdk =
       '/v1/subscription/paymob/confirm-sdk';
+
+  // Coins
+  static const String coinsWallet = '/v1/coins/wallet';
+  static const String coinsPackages = '/v1/coins/packages';
+  static const String coinsTransactions = '/v1/coins/transactions';
 
   // Uploads
   static const String uploadsPresign = '/v1/uploads/presign';

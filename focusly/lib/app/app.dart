@@ -8,12 +8,11 @@ import '../core/localization/app_l10n.dart';
 import '../core/localization/locale_cubit.dart';
 import '../core/services/deep_link_service.dart';
 import '../core/services/notification_service.dart';
-import '../core/services/premium_refresh_service.dart';
 import '../core/services/timezone_sync_service.dart';
 import '../core/theme/app_theme.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/bloc/auth_event_state.dart';
-import '../features/subscription/presentation/cubit/subscription_cubit.dart';
+import '../features/coins/presentation/cubit/coins_cubit.dart';
 import 'router.dart';
 
 class ZakerlyApp extends StatefulWidget {
@@ -25,7 +24,7 @@ class ZakerlyApp extends StatefulWidget {
 
 class _ZakerlyAppState extends State<ZakerlyApp> with WidgetsBindingObserver {
   AuthBloc? _authBloc;
-  SubscriptionCubit? _subscriptionCubit;
+  CoinsCubit? _coinsCubit;
 
   @override
   void initState() {
@@ -51,28 +50,27 @@ class _ZakerlyAppState extends State<ZakerlyApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _refreshPremiumStatus();
+      _refreshOnResume();
       if (Platform.isAndroid) {
         NotificationService().ensureReadyForScheduling(requestIfMissing: false);
       }
     }
   }
 
-  void _refreshPremiumStatus() {
+  void _refreshOnResume() {
     final authBloc = _authBloc;
     if (authBloc == null) return;
     if (authBloc.state is! AuthAuthenticated) return;
-    PremiumRefreshService.instance.refreshOnce(authBloc);
     // Catches a timezone that changed while the app was backgrounded (travel,
     // DST, a manual clock change).
     TimezoneSyncService.instance.syncIfNeeded();
-    _subscriptionCubit?.load();
+    _coinsCubit?.refreshWallet();
   }
 
   void _onAuthStateChanged(BuildContext context, AuthState state) {
     if (state is AuthAuthenticated) {
-      context.read<SubscriptionCubit>().load();
-      PremiumRefreshService.instance.refreshOnce(context.read<AuthBloc>());
+      // Reading the wallet also grants the one-time welcome coins.
+      context.read<CoinsCubit>().refreshWallet();
       // The server files sessions, streaks and tasks by the user's calendar
       // day, so it needs to know which calendar that is.
       TimezoneSyncService.instance.syncIfNeeded();
@@ -93,8 +91,8 @@ class _ZakerlyAppState extends State<ZakerlyApp> with WidgetsBindingObserver {
           },
         ),
         BlocProvider(create: (_) {
-          final cubit = SubscriptionCubit();
-          _subscriptionCubit = cubit;
+          final cubit = CoinsCubit();
+          _coinsCubit = cubit;
           return cubit;
         }),
         BlocProvider(create: (_) => LocaleCubit()),
@@ -108,11 +106,12 @@ class _ZakerlyAppState extends State<ZakerlyApp> with WidgetsBindingObserver {
                     previous.user.id != current.user.id),
             listener: _onAuthStateChanged,
           ),
+          // The listener above only sees sign-ins; drop the wallet on sign-out
+          // so the next account never sees the previous one's balance.
           BlocListener<AuthBloc, AuthState>(
-            listenWhen: premiumStatusChanged,
-            listener: (context, state) {
-              context.read<SubscriptionCubit>().load();
-            },
+            listenWhen: (previous, current) =>
+                previous is AuthAuthenticated && current is AuthUnauthenticated,
+            listener: (context, _) => context.read<CoinsCubit>().reset(),
           ),
         ],
         child: BlocBuilder<LocaleCubit, Locale?>(

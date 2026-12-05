@@ -31,6 +31,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { usePayments, useRevenueReport, type PaymentsFilter } from '@/hooks/admin';
+import { purchasedItem } from '@/lib/coins';
 import { formatDateTime, formatMoney, formatNumber } from '@/lib/utils';
 
 const OUTCOME_VARIANT: Record<string, 'success' | 'warning' | 'destructive' | 'secondary'> = {
@@ -103,12 +104,12 @@ export function PaymentsPage(): JSX.Element {
           hint={`${formatNumber(revenue?.allTimePayments ?? 0)} payments total`}
         />
         <StatCard
-          title="Paid subscriptions"
+          title="Paid purchases"
           value={formatNumber(
             (revenue?.byPlan ?? []).reduce((sum, row) => sum + row.payments, 0),
           )}
           hint={(revenue?.byPlan ?? [])
-            .map((row) => `${row.key}: ${formatNumber(row.payments)}`)
+            .map((row) => `${row.key === 'coins' ? 'coin packages' : row.key}: ${formatNumber(row.payments)}`)
             .join(' · ')}
         />
       </div>
@@ -232,13 +233,14 @@ export function PaymentsPage(): JSX.Element {
               value={filter.plan ?? 'all'}
               onValueChange={(v) => update({ plan: v === 'all' ? undefined : v })}
             >
-              <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Plan" />
+              <SelectTrigger className="w-[190px]">
+                <SelectValue placeholder="Item" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All plans</SelectItem>
-                <SelectItem value="monthly">Monthly</SelectItem>
-                <SelectItem value="yearly">Yearly</SelectItem>
+                <SelectItem value="all">All items</SelectItem>
+                <SelectItem value="coins">Coin packages</SelectItem>
+                <SelectItem value="monthly">Premium monthly (old)</SelectItem>
+                <SelectItem value="yearly">Premium yearly (old)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -248,7 +250,7 @@ export function PaymentsPage(): JSX.Element {
               <TableRow>
                 <TableHead>Payer</TableHead>
                 <TableHead>Provider</TableHead>
-                <TableHead>Plan</TableHead>
+                <TableHead>Item</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead>Outcome</TableHead>
                 <TableHead>Transaction</TableHead>
@@ -274,7 +276,7 @@ export function PaymentsPage(): JSX.Element {
                       </div>
                     </TableCell>
                     <TableCell className="capitalize">{p.provider.replace('_', ' ')}</TableCell>
-                    <TableCell className="capitalize">{p.plan ?? '—'}</TableCell>
+                    <TableCell>{purchasedItem(p)}</TableCell>
                     <TableCell className="text-right font-medium">
                       {p.amountCents ? formatMoney(p.amountCents, p.currency ?? currency) : '—'}
                     </TableCell>

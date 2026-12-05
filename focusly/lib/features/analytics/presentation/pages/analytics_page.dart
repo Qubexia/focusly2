@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zakerly/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../auth/presentation/bloc/auth_event_state.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/analytics_cubit.dart';
 import '../bloc/analytics_state.dart';
 import '../widgets/focus_trend_chart.dart';
@@ -29,38 +26,22 @@ class _AnalyticsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authState = context.watch<AuthBloc>().state;
-    final isPremiumUser = authState is AuthAuthenticated && authState.user.isPremium;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return BlocListener<AuthBloc, AuthState>(
-      listenWhen: (previous, current) {
-        final wasPremium = previous is AuthAuthenticated && previous.user.isPremium;
-        final isPremium = current is AuthAuthenticated && current.user.isPremium;
-        return !wasPremium && isPremium;
+    return BlocBuilder<AnalyticsCubit, AnalyticsState>(
+      builder: (context, state) {
+        return Scaffold(
+          backgroundColor: isDark ? AppColors.backgroundDark : const Color(0xFFF2F4F8),
+          appBar: _AnalyticsAppBar(state: state),
+          body: _buildBody(context, state, isDark),
+        );
       },
-      listener: (context, state) {
-        context.read<AnalyticsCubit>().loadAnalytics();
-      },
-      child: BlocBuilder<AnalyticsCubit, AnalyticsState>(
-        builder: (context, state) {
-          return Scaffold(
-            backgroundColor: isDark ? AppColors.backgroundDark : const Color(0xFFF2F4F8),
-            appBar: _AnalyticsAppBar(
-              state: state,
-              isPremiumUser: isPremiumUser,
-            ),
-            body: _buildBody(context, state, isPremiumUser, isDark),
-          );
-        },
-      ),
     );
   }
 
   Widget _buildBody(
     BuildContext context,
     AnalyticsState state,
-    bool isPremiumUser,
     bool isDark,
   ) {
     final l10n = AppLocalizations.of(context);
@@ -69,12 +50,9 @@ class _AnalyticsView extends StatelessWidget {
     }
 
     if (state.errorMessage != null && state.summary == null) {
-      final isPremiumError =
-          state.errorMessage!.toLowerCase().contains('premium') && !isPremiumUser;
       return _ErrorView(
         message: state.errorMessage!,
         onRetry: () => context.read<AnalyticsCubit>().loadAnalytics(),
-        isPremiumError: isPremiumError,
       );
     }
 
@@ -113,10 +91,6 @@ class _AnalyticsView extends StatelessWidget {
             const SizedBox(height: 12),
             PerformanceCard(performance: state.performance!),
           ],
-          if (!isPremiumUser) ...[
-            const SizedBox(height: 28),
-            _PremiumBanner(isDark: isDark),
-          ],
         ],
       ),
     );
@@ -126,13 +100,9 @@ class _AnalyticsView extends StatelessWidget {
 // ─── App Bar ──────────────────────────────────────────────────────────────────
 
 class _AnalyticsAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const _AnalyticsAppBar({
-    required this.state,
-    required this.isPremiumUser,
-  });
+  const _AnalyticsAppBar({required this.state});
 
   final AnalyticsState state;
-  final bool isPremiumUser;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight + 52);
@@ -170,10 +140,7 @@ class _AnalyticsAppBar extends StatelessWidget implements PreferredSizeWidget {
         preferredSize: const Size.fromHeight(52),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-          child: _DateRangeSelector(
-            currentRange: state.dateRange,
-            isPremiumUser: isPremiumUser,
-          ),
+          child: _DateRangeSelector(currentRange: state.dateRange),
         ),
       ),
     );
@@ -467,160 +434,20 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-// ─── Premium Banner ───────────────────────────────────────────────────────────
-
-class _PremiumBanner extends StatelessWidget {
-  const _PremiumBanner({required this.isDark});
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF004C99), Color(0xFF0077CC)],
-        ),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(Icons.auto_graph_rounded, color: Colors.white, size: 22),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.analyticsUnlockDeeperInsights,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  l10n.analyticsPremiumTrendsSubtitle,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                ),
-                const SizedBox(height: 12),
-                GestureDetector(
-                  onTap: () => context.push('/premium'),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      l10n.analyticsUpgrade,
-                      style: const TextStyle(
-                        color: Color(0xFF004C99),
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─── Error / Premium Lock View ────────────────────────────────────────────────
+// ─── Error View ───────────────────────────────────────────────────────────────
 
 class _ErrorView extends StatelessWidget {
   const _ErrorView({
     required this.message,
     required this.onRetry,
-    required this.isPremiumError,
   });
 
   final String message;
   final VoidCallback onRetry;
-  final bool isPremiumError;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (isPremiumError) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.lock_person_rounded,
-                  size: 56,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                l10n.analyticsUnlockFullInsights,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                message,
-                style: const TextStyle(
-                  color: AppColors.textSecondaryLight,
-                  fontSize: 14,
-                  height: 1.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: () => context.push('/premium'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 36, vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20)),
-                ),
-                child: Text(l10n.analyticsUpgradeToPremium),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => context
-                    .read<AnalyticsCubit>()
-                    .loadAnalytics(range: AnalyticsDateRange.week),
-                child: Text(l10n.analyticsReturnToCurrentWeek),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -640,55 +467,9 @@ class _ErrorView extends StatelessWidget {
 // ─── Date Range Selector ──────────────────────────────────────────────────────
 
 class _DateRangeSelector extends StatelessWidget {
-  const _DateRangeSelector({
-    required this.currentRange,
-    required this.isPremiumUser,
-  });
+  const _DateRangeSelector({required this.currentRange});
 
   final AnalyticsDateRange currentRange;
-  final bool isPremiumUser;
-
-  void _showPremiumSheet(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.analyticsPremiumAnalyticsTitle,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                l10n.analyticsPremiumAnalyticsBody,
-                style: const TextStyle(height: 1.45),
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    sheetContext.push('/premium');
-                  },
-                  child: Text(l10n.analyticsUpgradeToPremium),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -711,30 +492,16 @@ class _DateRangeSelector extends StatelessWidget {
           _RangeBtn(
             label: l10n.analyticsRangeMonth,
             isSelected: currentRange == AnalyticsDateRange.month,
-            isLocked: !isPremiumUser,
-            onTap: () {
-              if (!isPremiumUser) {
-                _showPremiumSheet(context);
-                return;
-              }
-              context
-                  .read<AnalyticsCubit>()
-                  .loadAnalytics(range: AnalyticsDateRange.month);
-            },
+            onTap: () => context
+                .read<AnalyticsCubit>()
+                .loadAnalytics(range: AnalyticsDateRange.month),
           ),
           _RangeBtn(
             label: l10n.analyticsRangeYear,
             isSelected: currentRange == AnalyticsDateRange.year,
-            isLocked: !isPremiumUser,
-            onTap: () {
-              if (!isPremiumUser) {
-                _showPremiumSheet(context);
-                return;
-              }
-              context
-                  .read<AnalyticsCubit>()
-                  .loadAnalytics(range: AnalyticsDateRange.year);
-            },
+            onTap: () => context
+                .read<AnalyticsCubit>()
+                .loadAnalytics(range: AnalyticsDateRange.year),
           ),
         ],
       ),
@@ -747,13 +514,11 @@ class _RangeBtn extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
-    this.isLocked = false,
   });
 
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
-  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -767,24 +532,14 @@ class _RangeBtn extends StatelessWidget {
             color: isSelected ? Colors.white : Colors.transparent,
             borderRadius: BorderRadius.circular(9),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (isLocked) ...[
-                const Icon(Icons.lock_rounded, size: 10, color: Colors.white54),
-                const SizedBox(width: 4),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: isSelected
-                      ? const Color(0xFF0055CC)
-                      : Colors.white70,
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: isSelected ? const Color(0xFF0055CC) : Colors.white70,
+            ),
           ),
         ),
       ),

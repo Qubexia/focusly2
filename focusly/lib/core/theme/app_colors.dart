@@ -17,6 +17,11 @@ class AppColors {
   static const Color premium = Color(0xFF006EDC);
   static const Color premiumDark = Color(0xFF004C99);
 
+  // Coins (wallet chip, store, costs) — the palette's yellow, with a deeper
+  // shade for text on light backgrounds where the yellow lacks contrast.
+  static const Color coin = Color(0xFFF5B301);
+  static const Color coinDeep = Color(0xFFB7791F);
+
   // Semantic
   static const Color error = Color(0xFFE53935);
   static const Color errorLight = Color(0xFFFF8A80);

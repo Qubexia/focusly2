@@ -7,6 +7,9 @@ import 'package:zakerly/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/subject_style.dart';
 import '../../../ai/presentation/pages/ai_artifact_viewer_page.dart';
+import '../../../coins/data/models/coin_models.dart';
+import '../../../coins/presentation/cubit/coins_cubit.dart';
+import '../../../coins/presentation/widgets/coin_widgets.dart';
 import '../../../planner/presentation/widgets/subject_planner_section.dart';
 import '../widgets/subject_style_pickers.dart';
 import '../widgets/subject_study_schedule_section.dart';
@@ -32,7 +35,11 @@ class SubjectDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => SubjectDetailCubit()..load(subjectId),
+      create: (context) {
+        final coins = context.read<CoinsCubit>();
+        return SubjectDetailCubit(onWalletChanged: () => coins.refreshWallet())
+          ..load(subjectId);
+      },
       child: const _SubjectDetailView(),
     );
   }
@@ -45,6 +52,13 @@ class _SubjectDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<SubjectDetailCubit, SubjectDetailState>(
       listener: (context, state) {
+        final shortfall = state.insufficientCoins;
+        if (state.feedbackType == SubjectDetailFeedbackType.insufficientCoins &&
+            shortfall != null) {
+          context.read<SubjectDetailCubit>().clearFeedback();
+          showInsufficientCoinsSheet(context, shortfall);
+          return;
+        }
         if (state.feedbackType == SubjectDetailFeedbackType.none ||
             state.feedbackMessage == null) {
           return;
@@ -297,6 +311,9 @@ class _SubjectDetailView extends StatelessWidget {
 
   Future<void> _pickAndAnalyzeSubjectPdf(BuildContext context) async {
     final cubit = context.read<SubjectDetailCubit>();
+    // Check the wallet before the upload so nobody waits on a file the
+    // server would refuse to analyze. The server checks again on submit.
+    if (!await ensureCoinsFor(context, AiFeature.studyPack)) return;
     final path = await _pickPdfPath();
     if (path == null || !context.mounted) return;
 
@@ -802,8 +819,9 @@ class _ChapterCreateSheetState extends State<_ChapterCreateSheet> {
   }
 
   Future<void> _pickPdf() async {
+    if (!await ensureCoinsFor(context, AiFeature.studyPack)) return;
     final path = await _pickPdfPath();
-    if (path == null) return;
+    if (path == null || !mounted) return;
     setState(() => _pdfPath = path);
   }
 
@@ -910,6 +928,8 @@ class _ChapterCreateSheetState extends State<_ChapterCreateSheet> {
                     onLanguage: (v) => setState(() => _language = v),
                     onDetailLevel: (v) => setState(() => _detailLevel = v),
                   ),
+                  const SizedBox(height: 14),
+                  const CoinCostNote(feature: AiFeature.studyPack),
                 ],
                 const SizedBox(height: 18),
                 SizedBox(
@@ -1121,7 +1141,9 @@ class _PdfAnalysisOptionsSheetState extends State<_PdfAnalysisOptionsSheet> {
               onLanguage: (v) => setState(() => _language = v),
               onDetailLevel: (v) => setState(() => _detailLevel = v),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
+            const CoinCostNote(feature: AiFeature.studyPack),
+            const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(

@@ -37,6 +37,7 @@ import { GoogleAuthService } from './google-auth.service';
 import { JwtService, RefreshTokenClaims, TokenPairResult } from './jwt.service';
 import { PasswordService } from './password.service';
 import { AuditLog, AuditLogDocument } from './schemas/audit-log.schema';
+import { AuthSession } from './schemas/auth-session.schema';
 import { buildVerificationEmail } from './templates/email-verification.template';
 import { buildPasswordResetEmail } from './templates/password-reset.template';
 import { buildVerifyResultPage } from './templates/verify-email-result.template';
@@ -453,10 +454,11 @@ export class AuthService {
 
   async listSessions(user: CurrentUserPayload): Promise<Array<Record<string, unknown>>> {
     const sessions = await this.authSessionsRepository.findActiveByUserId(user.id);
-    return sessions.map((session) => ({
-      ...session.toObject(),
-      current: getDocumentId(session) === user.sessionId,
-    }));
+    return sessions.map((session) => {
+      const publicFields: Partial<AuthSession> = session.toObject<AuthSession>();
+      delete publicFields.refreshTokenHash;
+      return { ...publicFields, current: getDocumentId(session) === user.sessionId };
+    });
   }
 
   async revokeSession(user: CurrentUserPayload, sessionId: string): Promise<void> {

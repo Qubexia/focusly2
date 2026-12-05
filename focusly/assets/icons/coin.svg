@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="rim" x1="9" y1="4" x2="39" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE48C"/>
+      <stop offset="0.5" stop-color="#F5B301"/>
+      <stop offset="1" stop-color="#B7791F"/>
+    </linearGradient>
+    <linearGradient id="face" x1="15" y1="9" x2="33" y2="39" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC928"/>
+      <stop offset="1" stop-color="#E39A00"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="24" y1="14" x2="24" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFF1C2"/>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="22" fill="url(#rim)"/>
+  <circle cx="24" cy="24" r="17.5" fill="url(#face)"/>
+  <circle cx="24" cy="24" r="17.5" fill="none" stroke="#A86B00" stroke-opacity="0.35" stroke-width="1.2"/>
+  <path d="M9.6 17.2A15.8 15.8 0 0 1 21 8.4" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+  <path d="M24 14.5C24.8 19.5 28.5 23.2 33.5 24 28.5 24.8 24.8 28.5 24 33.5 23.2 28.5 19.5 24.8 14.5 24 19.5 23.2 23.2 19.5 24 14.5Z" fill="url(#mark)"/>
+  <path d="M31.5 13C31.8 14.7 32.8 15.7 34.5 16 32.8 16.3 31.8 17.3 31.5 19 31.2 17.3 30.2 16.3 28.5 16 30.2 15.7 31.2 14.7 31.5 13Z" fill="#FFFFFF" fill-opacity="0.9"/>
+</svg>

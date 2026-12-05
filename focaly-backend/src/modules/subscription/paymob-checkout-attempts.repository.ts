@@ -11,7 +11,8 @@ import {
 export interface RecordAttemptInput {
   userId: string;
   specialReference: string;
-  plan: 'monthly' | 'yearly';
+  packageId: string;
+  coins: number;
   amountCents: number;
   currency: string;
   intentionId?: string | null;
@@ -33,7 +34,8 @@ export class PaymobCheckoutAttemptsRepository {
         {
           $set: {
             userId: input.userId,
-            plan: input.plan,
+            packageId: input.packageId,
+            coins: input.coins,
             amountCents: input.amountCents,
             currency: input.currency,
             intentionId: input.intentionId ?? null,
@@ -44,6 +46,10 @@ export class PaymobCheckoutAttemptsRepository {
         { new: true, upsert: true },
       )
       .exec();
+  }
+
+  findByReference(specialReference: string): Promise<PaymobCheckoutAttemptDocument | null> {
+    return this.model.findOne({ specialReference }).exec();
   }
 
   findPendingForUser(userId: string, since: Date): Promise<PaymobCheckoutAttemptDocument[]> {

@@ -21,6 +21,20 @@ import {
 
 export type PaymobPlan = 'monthly' | 'yearly';
 
+/** What a checkout sells: one coin package, priced at checkout time. */
+export interface PaymobCoinPurchase {
+  packageId: string;
+  coins: number;
+  amountCents: number;
+}
+
+/** Line item shown to the payer at Paymob. */
+interface PaymobLineItem {
+  name: string;
+  description: string;
+  extras: Record<string, unknown>;
+}
+
 /** Provider ids arrive untyped; keep only ones that stringify meaningfully. */
 function toIdString(value: unknown): string | null {
   return typeof value === 'string' || typeof value === 'number' ? String(value) : null;
@@ -112,53 +126,15 @@ export class PaymobService implements OnModuleInit {
     return this.hmacSecret;
   }
 
-  /**
-   * Configured price for a plan, in the smallest currency unit. Reads the
-   * admin-managed price first and falls back to the env var, so pricing can be
-   * changed from the dashboard without a redeploy.
-   */
-  async planAmountCents(plan: PaymobPlan): Promise<number> {
-    const pricing = await this.platformSettings.resolvePricing();
-    return plan === 'yearly' ? pricing.yearlyCents : pricing.monthlyCents;
-  }
-
   async getCurrency(): Promise<string> {
     const pricing = await this.platformSettings.resolvePricing();
     return pricing.currency;
   }
 
   /**
-   * Confirms with Paymob that `amountCents`/`currency` match what the plan
-   * actually costs. Guards against a caller claiming a yearly plan after
-   * paying the monthly price (or paying a token amount).
-   */
-  async assertAmountMatchesPlan(
-    plan: PaymobPlan,
-    amountCents: unknown,
-    currency: unknown,
-  ): Promise<void> {
-    const pricing = await this.platformSettings.resolvePricing();
-    const expected = plan === 'yearly' ? pricing.yearlyCents : pricing.monthlyCents;
-    if (!expected) {
-      throw new ServiceUnavailableException({
-        message: 'Paymob plan pricing is not configured.',
-      });
-    }
-
-    const paid = Number(amountCents);
-    if (!Number.isFinite(paid) || paid < expected) {
-      throw new BadRequestException({ message: 'Payment amount does not match the plan price.' });
-    }
-
-    const paidCurrency = typeof currency === 'string' ? currency.toUpperCase() : '';
-    if (paidCurrency && paidCurrency !== pricing.currency) {
-      throw new BadRequestException({ message: 'Payment currency does not match the plan.' });
-    }
-  }
-
-  /**
-   * Resolves the plan a transaction actually paid for, from its verified
-   * amount. Returns null when the amount matches no configured plan.
+   * Resolves the premium plan a transaction paid for, from its verified
+   * amount. Only for checkouts started before coins replaced plans.
+   * Returns null when the amount matches no configured plan.
    */
   async resolvePlanFromAmount(amountCents: unknown): Promise<PaymobPlan | null> {
     const paid = Number(amountCents);
@@ -294,20 +270,14 @@ export class PaymobService implements OnModuleInit {
   }
 
   /**
-   * Verifies a native-SDK payment before any premium is granted: the
-   * transaction must exist at Paymob, have succeeded, belong to this user,
-   * and have paid at least the configured price for the requested plan.
+   * Verifies a native-SDK payment before anything is granted: the transaction
+   * must exist at Paymob, have succeeded and belong to this user. What it buys
+   * is decided afterwards, from the checkout on record.
    */
   async verifySdkTransaction(
     userId: string,
-    plan: PaymobPlan,
     transactionId: string,
-  ): Promise<{
-    transactionId: string;
-    amountCents: number;
-    currency: string;
-    plan: PaymobPlan;
-  }> {
+  ): Promise<{ transaction: Record<string, unknown>; specialReference: string | null }> {
     const tx = await this.fetchTransaction(transactionId.trim());
 
     const success = tx.success === true || tx.success === 'true';
@@ -339,19 +309,7 @@ export class PaymobService implements OnModuleInit {
       throw new BadRequestException({ message: 'This payment does not belong to your account.' });
     }
 
-    await this.assertAmountMatchesPlan(plan, tx.amount_cents, tx.currency);
-
-    const rawId = tx.id;
-    const resolvedId =
-      typeof rawId === 'string' || typeof rawId === 'number' ? String(rawId) : transactionId.trim();
-
-    return {
-      transactionId: resolvedId,
-      amountCents: Number(tx.amount_cents),
-      currency:
-        typeof tx.currency === 'string' ? tx.currency.toUpperCase() : await this.getCurrency(),
-      plan: (await this.resolvePlanFromAmount(tx.amount_cents)) ?? plan,
-    };
+    return { transaction: tx, specialReference: reference ?? null };
   }
 
   private callbacksReachable(): boolean {
@@ -364,9 +322,9 @@ export class PaymobService implements OnModuleInit {
     );
   }
 
-  async createPremiumCheckout(
+  async createCoinCheckout(
     userId: string,
-    plan: PaymobPlan,
+    purchase: PaymobCoinPurchase,
     checkoutBaseUrl?: string,
     requestOrigin?: string,
   ): Promise<PaymobCheckoutResult> {
@@ -378,22 +336,25 @@ export class PaymobService implements OnModuleInit {
       throw new BadRequestException({ message: 'User not found.' });
     }
 
-    const pricing = await this.platformSettings.resolvePricing();
-    const amountCents = plan === 'yearly' ? pricing.yearlyCents : pricing.monthlyCents;
-    const currency = pricing.currency;
+    const amountCents = purchase.amountCents;
+    const currency = await this.getCurrency();
     const specialReference = buildPaymobSpecialReference(userId);
     const billingData = this.buildBillingData(user.name, user.email);
+    const item: PaymobLineItem = {
+      name: `Zakerly ${purchase.coins} Coins`,
+      description: `${purchase.coins} coins for Zakerly AI study tools`,
+      extras: { packageId: purchase.packageId, coins: purchase.coins, userId },
+    };
 
     const intention = await this.tryCreateIntention({
       amountCents,
       currency,
-      plan,
-      userId,
+      item,
       specialReference,
       billingData,
     });
     if (intention) {
-      return this.recordAttempt(userId, plan, intention);
+      return this.recordAttempt(userId, purchase, intention);
     }
 
     this.logger.warn(
@@ -404,19 +365,18 @@ export class PaymobService implements OnModuleInit {
     const legacy = await this.createLegacyCheckout({
       amountCents,
       currency,
-      plan,
-      userId,
+      item,
       specialReference,
       billingData,
     });
 
     const wrapped = this.wrapLegacyCheckoutForHostedPage(legacy, {
       userId,
-      plan,
+      itemLabel: item.name,
       checkoutBaseUrl: this.resolveCheckoutBaseUrl(checkoutBaseUrl, requestOrigin),
     });
 
-    return this.recordAttempt(userId, plan, wrapped);
+    return this.recordAttempt(userId, purchase, wrapped);
   }
 
   /**
@@ -426,7 +386,7 @@ export class PaymobService implements OnModuleInit {
    */
   private async recordAttempt(
     userId: string,
-    plan: PaymobPlan,
+    purchase: PaymobCoinPurchase,
     creation: PaymobCheckoutCreation,
   ): Promise<PaymobCheckoutResult> {
     const { intentionId, paymobOrderId, ...result } = creation;
@@ -435,7 +395,8 @@ export class PaymobService implements OnModuleInit {
       await this.attemptsRepo.record({
         userId,
         specialReference: creation.specialReference,
-        plan,
+        packageId: purchase.packageId,
+        coins: purchase.coins,
         amountCents: creation.amountCents,
         currency: creation.currency,
         intentionId,
@@ -459,8 +420,7 @@ export class PaymobService implements OnModuleInit {
     }
 
     const amountLabel = (session.amountCents / 100).toFixed(2);
-    const planLabel =
-      session.plan === 'yearly' ? 'Zakerly Premium — Yearly' : 'Zakerly Premium — Monthly';
+    const planLabel = session.itemLabel;
     const checkoutBase = session.checkoutBaseUrl.replace(/\/$/, '');
 
     return renderPaymobHostedCheckoutPage({
@@ -556,7 +516,7 @@ export class PaymobService implements OnModuleInit {
       this.checkoutSessions.delete(sessionId);
       return {
         success: true,
-        message: 'Payment successful. Return to the Zakerly app and tap Refresh.',
+        message: 'Payment successful. Return to the Zakerly app.',
       };
     }
 
@@ -572,7 +532,7 @@ export class PaymobService implements OnModuleInit {
 
   private wrapLegacyCheckoutForHostedPage(
     legacy: PaymobCheckoutCreation,
-    input: { userId: string; plan: PaymobPlan; checkoutBaseUrl: string },
+    input: { userId: string; itemLabel: string; checkoutBaseUrl: string },
   ): PaymobCheckoutCreation {
     if (this.isIntentionClientSecret(legacy.clientSecret)) {
       return legacy;
@@ -585,7 +545,7 @@ export class PaymobService implements OnModuleInit {
     const base = input.checkoutBaseUrl;
     const session = this.checkoutSessions.create({
       userId: input.userId,
-      plan: input.plan,
+      itemLabel: input.itemLabel,
       paymentToken: legacy.clientSecret,
       amountCents: legacy.amountCents,
       currency: legacy.currency,
@@ -697,8 +657,7 @@ export class PaymobService implements OnModuleInit {
   private async tryCreateIntention(input: {
     amountCents: number;
     currency: string;
-    plan: PaymobPlan;
-    userId: string;
+    item: PaymobLineItem;
     specialReference: string;
     billingData: PaymobBillingData;
   }): Promise<PaymobCheckoutCreation | null> {
@@ -708,15 +667,15 @@ export class PaymobService implements OnModuleInit {
       payment_methods: [this.integrationId],
       items: [
         {
-          name: input.plan === 'yearly' ? 'Zakerly Premium Yearly' : 'Zakerly Premium Monthly',
+          name: input.item.name,
           amount: input.amountCents,
-          description: 'Zakerly study app premium subscription',
+          description: input.item.description,
           quantity: 1,
         },
       ],
       billing_data: input.billingData,
       special_reference: input.specialReference,
-      extras: { plan: input.plan, userId: input.userId },
+      extras: input.item.extras,
     };
 
     if (this.callbacksReachable()) {
@@ -778,8 +737,7 @@ export class PaymobService implements OnModuleInit {
   private async createLegacyCheckout(input: {
     amountCents: number;
     currency: string;
-    plan: PaymobPlan;
-    userId: string;
+    item: PaymobLineItem;
     specialReference: string;
     billingData: PaymobBillingData;
   }): Promise<PaymobCheckoutCreation> {
@@ -796,9 +754,9 @@ export class PaymobService implements OnModuleInit {
         merchant_order_id: input.specialReference,
         items: [
           {
-            name: input.plan === 'yearly' ? 'Zakerly Premium Yearly' : 'Zakerly Premium Monthly',
+            name: input.item.name,
             amount_cents: input.amountCents,
-            description: 'Zakerly study app premium subscription',
+            description: input.item.description,
             quantity: 1,
           },
         ],
@@ -825,7 +783,7 @@ export class PaymobService implements OnModuleInit {
         billing_data: input.billingData,
         currency: input.currency,
         integration_id: this.integrationId,
-        extras: { plan: input.plan, userId: input.userId },
+        extras: input.item.extras,
       }),
     });
 
@@ -899,7 +857,7 @@ export class PaymobService implements OnModuleInit {
     const base = this.config.get<string>('paymob.publicApiBaseUrl') ?? '';
     this.logger.warn(
       `PUBLIC_API_BASE_URL is "${base || '(empty)'}" — Paymob cannot reach the ` +
-        'webhook/redirect callbacks, so premium will NOT be granted after payment. ' +
+        'webhook/redirect callbacks, so coins will only arrive through reconciliation. ' +
         'Run scripts/paymob-tunnel.ps1 (dev) or set a public HTTPS host, then ' +
         'update Integration Callbacks in Paymob dashboard (not the default post_pay URLs).',
     );

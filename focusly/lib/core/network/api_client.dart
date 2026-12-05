@@ -124,24 +124,7 @@ class _AuthInterceptor extends Interceptor {
       if (resolved) return;
     }
 
-    if (err.response?.statusCode == 403 &&
-        _isPremiumRequired(err) &&
-        err.requestOptions.extra['premiumRetried'] != true) {
-      final resolved = await _refreshAndRetry(
-        err,
-        handler,
-        markPremiumRetried: true,
-      );
-      if (resolved) return;
-    }
-
     handler.next(err);
-  }
-
-  bool _isPremiumRequired(DioException err) {
-    final data = err.response?.data;
-    if (data is! Map<String, dynamic>) return false;
-    return data['code'] == 'PREMIUM_REQUIRED';
   }
 
   /// Single-flight refresh. The server rotates the refresh token on every call
@@ -174,9 +157,8 @@ class _AuthInterceptor extends Interceptor {
 
   Future<bool> _refreshAndRetry(
     DioException err,
-    ErrorInterceptorHandler handler, {
-    bool markPremiumRetried = false,
-  }) async {
+    ErrorInterceptorHandler handler,
+  ) async {
     final outcome = await refreshTokens();
     if (outcome != RefreshOutcome.success) {
       // Only drop the session when the server itself rejected the refresh
@@ -192,9 +174,6 @@ class _AuthInterceptor extends Interceptor {
     try {
       final token = await SecureStorage.getAccessToken();
       final retryOptions = err.requestOptions;
-      if (markPremiumRetried) {
-        retryOptions.extra['premiumRetried'] = true;
-      }
       // The retry runs through this interceptor again, so mark it to stop a
       // still-401 response from looping back into another refresh forever.
       retryOptions.extra['authRetried'] = true;

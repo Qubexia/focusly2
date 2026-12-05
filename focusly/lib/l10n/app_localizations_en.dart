@@ -90,21 +90,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEditProfile => 'Edit profile';
 
   @override
-  String get settingsPremium => 'Premium';
-
-  @override
-  String get settingsPremiumActive => 'Active';
-
-  @override
-  String get settingsPremiumUpgrade => 'Upgrade';
-
-  @override
-  String get settingsCancelSubscription => 'Cancel subscription';
-
-  @override
-  String get settingsCancelSubscriptionSubtitle => 'Stop renewal at period end';
-
-  @override
   String get settingsAiNotes => 'AI Notes';
 
   @override
@@ -336,19 +321,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickAiNotesSubtitle => 'Smart summaries';
 
   @override
-  String get homePremiumRecommended => 'RECOMMENDED';
-
-  @override
-  String get homePremiumUpgradeTitle => 'Upgrade to Zakerly Premium';
-
-  @override
-  String get homePremiumBody =>
-      'Unlock unlimited subjects, deep weekly & monthly analytics insights, and personalized study targets to build an unbreakable streak.';
-
-  @override
-  String get homeViewSubscriptions => 'View Subscriptions';
-
-  @override
   String get onboardingSlide1Title => 'Organize Your\nStudy Life';
 
   @override
@@ -422,12 +394,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiRecentPacksSubtitle =>
       'Open any pack to review the summary, flashcards, and practice questions. Swipe or tap delete to remove one.';
-
-  @override
-  String get aiPremiumFeature => 'AI Notes are a Premium feature.';
-
-  @override
-  String get aiUpgradeToPremium => 'Upgrade to Premium';
 
   @override
   String get aiNoSubjectsMessage =>
@@ -617,27 +583,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsUnlockDeeperInsights => 'Unlock deeper insights';
 
   @override
-  String get analyticsPremiumTrendsSubtitle =>
-      'Monthly & yearly trends with premium.';
-
-  @override
-  String get analyticsUpgrade => 'Upgrade';
-
-  @override
   String get analyticsUnlockFullInsights => 'Unlock Full Insights';
 
   @override
-  String get analyticsUpgradeToPremium => 'Upgrade to Premium';
-
-  @override
   String get analyticsReturnToCurrentWeek => 'Return to current week';
-
-  @override
-  String get analyticsPremiumAnalyticsTitle => 'Premium analytics';
-
-  @override
-  String get analyticsPremiumAnalyticsBody =>
-      'Month and Year insights are available for premium users only. Upgrade to unlock broader trends and comparisons.';
 
   @override
   String get analyticsRangeWeek => 'Week';
@@ -1178,9 +1127,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePlanStatus => 'Plan Status';
 
   @override
-  String get profilePremium => 'Premium';
-
-  @override
   String get profileFree => 'Free';
 
   @override
@@ -1188,7 +1134,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileAccountSubtitle =>
-      'Email, verification, subscription, and sign out.';
+      'Email, verification, coins, and sign out.';
 
   @override
   String get profileEmailAddress => 'Email Address';
@@ -1213,13 +1159,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAiNotesSubtitle => 'Generate summaries and flashcards.';
 
   @override
-  String get profileCancelSubscription => 'Cancel subscription';
-
-  @override
-  String get profileCancelSubscriptionSubtitle =>
-      'Stop renewal at the end of the billing period';
-
-  @override
   String get profileLogout => 'Log Out';
 
   @override
@@ -1234,9 +1173,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileFreePlan => 'Free plan';
-
-  @override
-  String get profilePremiumPlan => 'Premium plan';
 
   @override
   String get profileDefaultName => 'Zakerly Student';
@@ -1473,11 +1409,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String subjectsFreeCount(int count) {
-    return '$count/3 free subjects';
-  }
-
-  @override
   String get subjectsLoadErrorTitle => 'Could not load subjects';
 
   @override
@@ -1588,9 +1519,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get subjectsFreeLimitTitle => 'Free plan limit reached';
-
-  @override
   String get subjectsDetailTitle => 'Subject Detail';
 
   @override
@@ -1673,114 +1601,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No AI materials yet. Upload a PDF to generate them.';
 
   @override
-  String get subscriptionAppBarTitle => 'Zakerly Premium';
-
-  @override
-  String get subscriptionRefreshStatus => 'Refresh status';
-
-  @override
-  String get subscriptionHeroTitlePremium => 'You are Premium';
-
-  @override
-  String get subscriptionHeroTitleUpgrade => 'Upgrade your study flow';
-
-  @override
-  String get subscriptionHeroSubtitlePremium =>
-      'All premium features are unlocked on your account.';
-
-  @override
-  String get subscriptionHeroSubtitleUpgrade =>
-      'Remove limits and unlock AI notes, analytics, and more.';
-
-  @override
-  String get subscriptionFeatureUnlimitedSubjects => 'Unlimited subjects';
-
-  @override
-  String get subscriptionFeatureFullAnalytics => 'Full analytics';
-
-  @override
-  String get subscriptionFeatureAiNotes => 'AI study notes';
-
-  @override
-  String get subscriptionFeaturePriorityReminders => 'Priority reminders';
-
-  @override
-  String get subscriptionChoosePaymentMethod => 'Pay with card';
-
-  @override
-  String get subscriptionPayPaymobMonthly => 'Pay with card — Monthly (EGP)';
-
-  @override
-  String get subscriptionPayPaymobYearly => 'Pay with card — Yearly (EGP)';
-
-  @override
-  String get subscriptionPaymobNote =>
-      'Enter your card details to complete the payment securely.';
-
-  @override
-  String get subscriptionPremiumActiveTitle => 'Premium active';
-
-  @override
-  String get subscriptionPremiumCanceling => 'Premium (canceling)';
-
-  @override
-  String subscriptionStatusLabel(String status) {
-    return 'Status: $status';
-  }
-
-  @override
-  String subscriptionProviderLabel(String provider) {
-    return 'Provider: $provider';
-  }
-
-  @override
-  String subscriptionAccessUntil(String date) {
-    return 'Access until: $date';
-  }
-
-  @override
-  String subscriptionRenewsOn(String date) {
-    return 'Renews: $date';
-  }
-
-  @override
-  String get subscriptionCancelAction => 'Cancel subscription';
-
-  @override
-  String subscriptionRenewalCanceledUntil(String date) {
-    return 'Renewal canceled. Premium access until $date.';
-  }
-
-  @override
-  String get subscriptionRenewalCanceledPeriod =>
-      'Renewal canceled. Premium access remains for this period.';
-
-  @override
-  String get subscriptionCancelDialogTitle => 'Cancel subscription?';
-
-  @override
-  String get subscriptionCancelDialogContent =>
-      'Your subscription will stop renewing. You keep Premium access until the end of the current billing period.';
-
-  @override
-  String get subscriptionKeepPremium => 'Keep Premium';
-
-  @override
-  String get subscriptionCanceled => 'Subscription canceled.';
-
-  @override
-  String get subscriptionCancelError => 'Could not cancel subscription.';
-
-  @override
   String get subscriptionPaymentNotCompleted => 'Payment was not completed.';
-
-  @override
-  String get subscriptionPremiumActive =>
-      'Premium is active. Enjoy your upgraded study flow.';
-
-  @override
-  String get subscriptionPaymentReceived =>
-      'Payment received. Premium may take a moment to activate.';
 
   @override
   String get aiLoadSubjectsFailed => 'Failed to load subjects.';
@@ -1978,22 +1799,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subjectsAnalyzePdfFailed => 'Failed to analyze the PDF.';
 
   @override
-  String get subscriptionLoadFailed => 'Could not load subscription info.';
-
-  @override
-  String get subscriptionPaymobSessionIncomplete =>
-      'Paymob session data is incomplete. Please try again.';
-
-  @override
   String get subscriptionPaymobUnavailable =>
       'Paymob payments are temporarily unavailable. Please try another method or try again later.';
-
-  @override
-  String get subscriptionPaymentCompleted => 'Payment completed successfully.';
-
-  @override
-  String get subscriptionPaymentPending =>
-      'Payment submitted and is pending confirmation.';
 
   @override
   String get subscriptionPaymentRejected => 'Payment was rejected.';
@@ -2005,6 +1812,140 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionCheckoutFailed => 'Could not start Paymob checkout.';
 
   @override
-  String get subscriptionCanceledEnded =>
-      'Subscription canceled. Premium access has ended.';
+  String get commonNotNow => 'Not now';
+
+  @override
+  String get coinsStoreTitle => 'Coins';
+
+  @override
+  String get coinsUnit => 'coins';
+
+  @override
+  String get coinsYourBalance => 'Your balance';
+
+  @override
+  String coinsBalanceSemantic(int balance) {
+    return 'Your balance: $balance coins. Open the coin store';
+  }
+
+  @override
+  String coinsAmount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count coins',
+      one: '1 coin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coinsChoosePackage => 'Choose a package';
+
+  @override
+  String get coinsBestValue => 'Best value';
+
+  @override
+  String get coinsNoPackages =>
+      'No packages are available right now. Please check back soon.';
+
+  @override
+  String get coinsLoadFailed =>
+      'Could not load your coins. Check your connection and try again.';
+
+  @override
+  String get coinsStoreFootnote =>
+      'Coins never expire. Every feature is open to everyone — coins are only spent when you use AI.';
+
+  @override
+  String get coinsWhatCostsTitle => 'What costs coins';
+
+  @override
+  String get coinsFeatureStudyPack => 'AI study pack';
+
+  @override
+  String get coinsFeatureAudio => 'Extra for audio files';
+
+  @override
+  String get coinsFree => 'Free';
+
+  @override
+  String get coinsFeatureFree => 'This is free right now.';
+
+  @override
+  String coinsCostNote(int cost, int balance) {
+    return 'Costs $cost coins · You have $balance';
+  }
+
+  @override
+  String get coinsNotEnoughTitle => 'Not enough coins';
+
+  @override
+  String coinsNotEnoughBody(int required, int balance) {
+    return 'This needs $required coins and you have $balance. Top up to continue.';
+  }
+
+  @override
+  String get coinsNotEnoughBodyGeneric =>
+      'You don\'t have enough coins for this. Top up to continue.';
+
+  @override
+  String get coinsGetMore => 'Get coins';
+
+  @override
+  String coinsPurchaseSuccess(int coins) {
+    return '$coins coins added to your balance.';
+  }
+
+  @override
+  String get coinsPurchaseCredited =>
+      'Payment received — your coins were added.';
+
+  @override
+  String get coinsPurchaseProcessing =>
+      'Payment received. Your coins will appear in a moment.';
+
+  @override
+  String get coinsCompletePaymentInBrowser =>
+      'Complete the payment in your browser, then come back to the app.';
+
+  @override
+  String get coinsHistoryTitle => 'Coin history';
+
+  @override
+  String get coinsHistoryEmpty => 'No coin activity yet.';
+
+  @override
+  String coinsBalanceAfter(int balance) {
+    return 'Balance $balance';
+  }
+
+  @override
+  String get coinsTxPurchase => 'Coins purchased';
+
+  @override
+  String get coinsTxWelcome => 'Welcome gift';
+
+  @override
+  String get coinsTxGrant => 'Gift from Zakerly';
+
+  @override
+  String get coinsTxSpend => 'AI feature';
+
+  @override
+  String get coinsTxRefund => 'Refund — request didn\'t complete';
+
+  @override
+  String get coinsTxAdjust => 'Adjusted by support';
+
+  @override
+  String get coinsTxOther => 'Coin change';
+
+  @override
+  String get coinsWalletTile => 'My coins';
+
+  @override
+  String coinsWalletTileSubtitle(int balance) {
+    return '$balance coins · Buy more or see history';
+  }
 }

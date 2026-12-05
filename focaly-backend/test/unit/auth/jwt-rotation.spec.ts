@@ -64,6 +64,7 @@ describe('AuthService refresh rotation', () => {
       } as never,
       { create: auditCreate } as never,
       { get: jest.fn(() => 'zakerly://verify-email') } as never,
+      { syncUserPlanFromSubscription: jest.fn(() => Promise.resolve(undefined)) } as never,
     );
 
     const claims: RefreshTokenClaims = {

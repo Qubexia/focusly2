@@ -9,6 +9,7 @@ import 'package:zakerly/core/localization/app_l10n.dart';
 import '../../../../core/services/upload_service.dart';
 import '../../../ai/data/models/ai_artifact_model.dart';
 import '../../../ai/data/repositories/ai_repository.dart';
+import '../../../coins/data/models/coin_models.dart';
 import '../../data/models/chapter_model.dart';
 import '../../data/models/subject_model.dart';
 import '../../data/models/subject_progress_model.dart';
@@ -21,7 +22,9 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
     SubjectsRepository? repository,
     AiRepository? aiRepository,
     UploadService? uploadService,
+    void Function()? onWalletChanged,
   })  : _repository = repository ?? SubjectsRepository(),
+        _onWalletChanged = onWalletChanged,
         _aiRepository = aiRepository ?? AiRepository(),
         _uploadService = uploadService ?? UploadService(),
         super(const SubjectDetailState());
@@ -29,6 +32,10 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
   final SubjectsRepository _repository;
   final AiRepository _aiRepository;
   final UploadService _uploadService;
+
+  /// Called whenever an AI job may have moved coins: the charge on submit, and
+  /// the refund the server issues when a job fails.
+  final void Function()? _onWalletChanged;
 
   Future<void> load(String subjectId) async {
     emit(state.copyWith(isLoading: true, clearFeedback: true));
@@ -166,6 +173,7 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
         language: language,
         detailLevel: detailLevel,
       );
+      _onWalletChanged?.call();
 
       await _waitForJob(jobId);
 
@@ -178,10 +186,9 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
       );
     } on DioException catch (e) {
       emit(
-        state.copyWith(
+        _analysisFailure(
+          e,
           analyzingChapterIds: _withoutChapter(chapterId),
-          feedbackType: SubjectDetailFeedbackType.error,
-          feedbackMessage: _extractMessage(e),
         ),
       );
     } catch (e) {
@@ -192,6 +199,8 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
           feedbackMessage: _formatAnalysisError(e),
         ),
       );
+    } finally {
+      _onWalletChanged?.call();
     }
   }
 
@@ -218,6 +227,7 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
         language: language,
         detailLevel: detailLevel,
       );
+      _onWalletChanged?.call();
 
       await _waitForJob(jobId);
 
@@ -229,13 +239,7 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
         ),
       );
     } on DioException catch (e) {
-      emit(
-        state.copyWith(
-          isAnalyzingSubject: false,
-          feedbackType: SubjectDetailFeedbackType.error,
-          feedbackMessage: _extractMessage(e),
-        ),
-      );
+      emit(_analysisFailure(e, isAnalyzingSubject: false));
     } catch (e) {
       emit(
         state.copyWith(
@@ -244,7 +248,36 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
           feedbackMessage: _formatAnalysisError(e),
         ),
       );
+    } finally {
+      _onWalletChanged?.call();
     }
+  }
+
+  /// A 402 means the wallet couldn't cover the job; the page turns that into
+  /// the top-up sheet instead of a bare error snackbar.
+  SubjectDetailState _analysisFailure(
+    DioException e, {
+    Set<String>? analyzingChapterIds,
+    bool? isAnalyzingSubject,
+  }) {
+    final shortfall = InsufficientCoins.fromResponse(
+      e.response?.statusCode,
+      e.response?.data,
+    );
+    if (shortfall != null) {
+      return state.copyWith(
+        analyzingChapterIds: analyzingChapterIds,
+        isAnalyzingSubject: isAnalyzingSubject,
+        feedbackType: SubjectDetailFeedbackType.insufficientCoins,
+        insufficientCoins: shortfall,
+      );
+    }
+    return state.copyWith(
+      analyzingChapterIds: analyzingChapterIds,
+      isAnalyzingSubject: isAnalyzingSubject,
+      feedbackType: SubjectDetailFeedbackType.error,
+      feedbackMessage: _extractMessage(e),
+    );
   }
 
   /// Fetches the AI study materials generated for a single chapter.

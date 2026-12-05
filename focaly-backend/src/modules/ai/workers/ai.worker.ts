@@ -10,6 +10,8 @@ import OpenAI from 'openai';
 
 import { QUEUE_AI } from '../../../infrastructure/queue/queue.constants';
 import { AiJobCompletedEvent } from '../../../shared/events/ai-job-completed.event';
+import { aiSpendKey } from '../../coins/coin-keys';
+import { CoinsService } from '../../coins/coins.service';
 import { AiArtifactsRepository } from '../ai-artifacts.repository';
 import { AiFilesService } from '../ai-files.service';
 import { AiJobsRepository } from '../ai-jobs.repository';
@@ -56,6 +58,7 @@ export class AiWorker extends WorkerHost {
     private readonly eventBus: EventBus,
     private readonly config: ConfigService,
     private readonly aiSettings: AiSettingsService,
+    private readonly coins: CoinsService,
   ) {
     super();
   }
@@ -75,6 +78,8 @@ export class AiWorker extends WorkerHost {
 
     try {
       if (!subjectId) {
+        // Nothing gets generated without a subject, so nothing is owed.
+        await this.coins.refundSpend(aiSpendKey(jobId), 'No subject: nothing generated');
         await this.aiJobsRepo.updateStatus(jobId, 'completed', {
           completedAt: new Date(),
           tokensIn: undefined,
@@ -234,6 +239,12 @@ export class AiWorker extends WorkerHost {
         failureReason: msg,
         completedAt: new Date(),
       });
+      // A failed job must not cost the student anything.
+      try {
+        await this.coins.refundSpend(aiSpendKey(jobId), msg.slice(0, 200));
+      } catch (refundError) {
+        this.logger.error(`Refund for AI job ${jobId} failed: ${String(refundError)}`);
+      }
     }
   }
 

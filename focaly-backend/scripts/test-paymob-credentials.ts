@@ -5,6 +5,8 @@ import { AppModule } from '../src/app.module';
 import { PaymobService } from '../src/modules/subscription/paymob.service';
 import { UsersRepository } from '../src/modules/users/users.repository';
 
+import { firstActiveCoinPurchase } from './lib/test-coin-purchase';
+
 /**
  * Quick Paymob checkout smoke test (uses legacy fallback for VPC integrations).
  *
@@ -26,7 +28,10 @@ async function main(): Promise<void> {
       return;
     }
 
-    const result = await paymob.createPremiumCheckout(String(user._id), 'monthly');
+    const result = await paymob.createCoinCheckout(
+      String(user._id),
+      await firstActiveCoinPurchase(app),
+    );
     console.log('✓ Paymob checkout OK');
     console.log('  specialReference:', result.specialReference);
     console.log('  checkoutUrl:', result.checkoutUrl);

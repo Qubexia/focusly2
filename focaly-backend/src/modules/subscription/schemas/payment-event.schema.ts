@@ -51,6 +51,14 @@ export class PaymentEvent {
   @Prop({ type: String, default: null })
   plan!: string | null;
 
+  /** Coin package bought, for coin purchases. */
+  @Prop({ type: SchemaTypes.ObjectId, default: null })
+  packageId!: string | null;
+
+  /** Coins this payment credited. */
+  @Prop({ type: Number, default: null })
+  coins!: number | null;
+
   /** Provider-side transaction id, for reconciliation against their dashboard. */
   @Prop({ type: String, default: null })
   providerTxId!: string | null;

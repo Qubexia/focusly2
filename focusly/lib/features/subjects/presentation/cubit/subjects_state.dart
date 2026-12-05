@@ -1,6 +1,6 @@
 part of 'subjects_cubit.dart';
 
-enum SubjectsFeedbackType { none, success, error, premiumGate }
+enum SubjectsFeedbackType { none, success, error }
 
 class SubjectsState extends Equatable {
   const SubjectsState({

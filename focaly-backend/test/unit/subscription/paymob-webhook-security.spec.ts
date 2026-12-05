@@ -1,5 +1,10 @@
 import { UnauthorizedException } from '@nestjs/common';
 
+import { CoinPackagesRepository } from '../../../src/modules/coins/coin-packages.repository';
+import { CoinsService } from '../../../src/modules/coins/coins.service';
+import { PaymentEventsRepository } from '../../../src/modules/subscription/payment-events.repository';
+import { PaymobCheckoutAttemptsRepository } from '../../../src/modules/subscription/paymob-checkout-attempts.repository';
+import { PaymobFulfillmentService } from '../../../src/modules/subscription/paymob-fulfillment.service';
 import {
   computeTransactionProcessedHmac,
   verifyTransactionProcessedHmac,
@@ -7,6 +12,7 @@ import {
 import { PaymobReconciliationService } from '../../../src/modules/subscription/paymob-reconciliation.service';
 import { PaymobController } from '../../../src/modules/subscription/paymob.controller';
 import { PaymobService } from '../../../src/modules/subscription/paymob.service';
+import { PaymobCheckoutAttemptDocument } from '../../../src/modules/subscription/schemas/paymob-checkout-attempt.schema';
 import { SubscriptionsService } from '../../../src/modules/subscription/subscriptions.service';
 
 const HMAC_SECRET = 'test-hmac-secret';
@@ -52,17 +58,60 @@ function transactionFor(userId: string, amountCents: number): Record<string, unk
   };
 }
 
+const PACKAGE_ID = '665f1c2e9b1e8a0012345678';
+const PACKAGE_CENTS = 5_000;
+const PACKAGE_COINS = 100;
+
+/** A coin-package checkout, as recorded when the user started paying. */
+function coinAttempt(userId: string): PaymobCheckoutAttemptDocument {
+  return {
+    _id: 'attempt-1',
+    userId,
+    specialReference: `zakerly-user-${userId}-abc`,
+    plan: null,
+    packageId: PACKAGE_ID,
+    coins: PACKAGE_COINS,
+    amountCents: PACKAGE_CENTS,
+    currency: 'EGP',
+    status: 'pending',
+    createdAt: new Date('2026-07-28T00:00:00Z'),
+  } as unknown as PaymobCheckoutAttemptDocument;
+}
+
 describe('Paymob webhook security', () => {
   let applyEvent: jest.Mock;
+  let credit: jest.Mock;
+  let findByReference: jest.Mock;
   let controller: PaymobController;
 
   beforeEach(() => {
     applyEvent = jest.fn(() => Promise.resolve({ outcome: 'applied' }));
-    controller = new PaymobController(
-      paymobServiceStub(),
+    credit = jest.fn(() => Promise.resolve({ applied: true, balance: 120, transactionId: 'ct-1' }));
+    // No checkout on record → a checkout from before coins (premium path).
+    findByReference = jest.fn(() => Promise.resolve(null));
+
+    const paymobService = paymobServiceStub();
+    const fulfillment = new PaymobFulfillmentService(
+      paymobService,
+      {
+        findByReference,
+        settle: jest.fn(() => Promise.resolve(null)),
+      } as unknown as PaymobCheckoutAttemptsRepository,
+      {
+        insertIdempotent: jest.fn(() => Promise.resolve({ event: { _id: 'pe-1' }, isNew: true })),
+        markProcessed: jest.fn(),
+        markDuplicate: jest.fn(),
+      } as unknown as PaymentEventsRepository,
+      { credit } as unknown as CoinsService,
       { applyEvent } as unknown as SubscriptionsService,
+    );
+
+    controller = new PaymobController(
+      paymobService,
+      fulfillment,
       // Reconciliation is a separate path; the webhook must not lean on it.
       {} as unknown as PaymobReconciliationService,
+      {} as unknown as CoinPackagesRepository,
     );
   });
 
@@ -129,6 +178,51 @@ describe('Paymob webhook security', () => {
 
     expect(result).toMatchObject({ received: true, outcome: 'applied' });
     expect(applyEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it('credits the coins recorded at checkout, ignoring coins claimed in extras', async () => {
+    const userId = '507f1f77bcf86cd799439011';
+    findByReference.mockResolvedValue(coinAttempt(userId));
+    const transaction = { ...transactionFor(userId, PACKAGE_CENTS), extras: { coins: 999_999 } };
+    const hmac = computeTransactionProcessedHmac(transaction, HMAC_SECRET);
+
+    const result = await controller.handleWebhook(requestFor(transaction), hmac);
+
+    expect(result).toMatchObject({ received: true, outcome: 'applied' });
+    expect(credit).toHaveBeenCalledTimes(1);
+    expect(credit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId,
+        amount: PACKAGE_COINS,
+        type: 'purchase',
+        idempotencyKey: 'purchase:paymob:987654',
+      }),
+    );
+    expect(applyEvent).not.toHaveBeenCalled();
+  });
+
+  it('credits nothing when less than the package price was paid', async () => {
+    const userId = '507f1f77bcf86cd799439011';
+    findByReference.mockResolvedValue(coinAttempt(userId));
+    const transaction = transactionFor(userId, PACKAGE_CENTS - 1);
+    const hmac = computeTransactionProcessedHmac(transaction, HMAC_SECRET);
+
+    const result = await controller.handleWebhook(requestFor(transaction), hmac);
+
+    expect(result).toMatchObject({ outcome: 'ignored', reason: 'amount_mismatch' });
+    expect(credit).not.toHaveBeenCalled();
+  });
+
+  it('credits nothing when the checkout belongs to a different account', async () => {
+    const payer = '507f1f77bcf86cd799439011';
+    findByReference.mockResolvedValue(coinAttempt('507f1f77bcf86cd799439099'));
+    const transaction = transactionFor(payer, PACKAGE_CENTS);
+    const hmac = computeTransactionProcessedHmac(transaction, HMAC_SECRET);
+
+    const result = await controller.handleWebhook(requestFor(transaction), hmac);
+
+    expect(result).toMatchObject({ outcome: 'ignored', reason: 'reference_user_mismatch' });
+    expect(credit).not.toHaveBeenCalled();
   });
 });
 
