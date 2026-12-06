@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:zakerly/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_select_field.dart';
 import '../../../subjects/data/models/subject_model.dart';
 import '../../../subjects/data/repositories/subjects_repository.dart';
 import '../../data/models/planned_item_model.dart';
@@ -309,24 +310,24 @@ class _CreatePlannedItemSheetState extends State<CreatePlannedItemSheet> {
               const SizedBox(height: 16),
               _SectionLabel(label: l10n.plannerRecurrence),
               const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                initialValue: _recurrence,
-                decoration: const InputDecoration(
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                ),
-                items: [
-                  DropdownMenuItem(
+              AppSelectField<String>(
+                value: _recurrence,
+                sheetTitle: l10n.plannerRecurrence,
+                options: [
+                  AppSelectOption(
                     value: 'once',
-                    child: Text(l10n.plannerRecurrenceOnce),
+                    label: l10n.plannerRecurrenceOnce,
+                    icon: Icons.looks_one_rounded,
                   ),
-                  DropdownMenuItem(
+                  AppSelectOption(
                     value: 'daily',
-                    child: Text(l10n.plannerRecurrenceDaily),
+                    label: l10n.plannerRecurrenceDaily,
+                    icon: Icons.today_rounded,
                   ),
-                  DropdownMenuItem(
+                  AppSelectOption(
                     value: 'weekly',
-                    child: Text(l10n.plannerRecurrenceWeekly),
+                    label: l10n.plannerRecurrenceWeekly,
+                    icon: Icons.date_range_rounded,
                   ),
                 ],
                 onChanged: (value) {
@@ -380,25 +381,21 @@ class _CreatePlannedItemSheetState extends State<CreatePlannedItemSheet> {
                 const SizedBox(height: 8),
                 _isLoadingSubjects
                     ? const Center(child: LinearProgressIndicator())
-                    : DropdownButtonFormField<String?>(
-                        initialValue: _selectedSubjectId,
-                        decoration: const InputDecoration(
-                          contentPadding:
-                              EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        ),
-                        hint: Text(l10n.plannerSubjectSelect),
-                        items: [
-                          DropdownMenuItem(
+                    : AppSelectField<String?>(
+                        value: _selectedSubjectId,
+                        hint: l10n.plannerSubjectSelect,
+                        sheetTitle: l10n.plannerSubject,
+                        options: [
+                          AppSelectOption(
                             value: null,
-                            child: Text(l10n.plannerSubjectGeneral),
+                            label: l10n.plannerSubjectGeneral,
+                            icon: Icons.all_inclusive_rounded,
                           ),
                           ..._subjects.map(
-                            (s) => DropdownMenuItem(
+                            (s) => AppSelectOption<String?>(
                               value: s.id,
-                              child: Text(
-                                s.name,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                              label: s.name,
+                              color: parseHexColor(s.color) ?? AppColors.primary,
                             ),
                           ),
                         ],
@@ -410,17 +407,14 @@ class _CreatePlannedItemSheetState extends State<CreatePlannedItemSheet> {
               const SizedBox(height: 24),
               _SectionLabel(label: l10n.plannerReminder),
               const SizedBox(height: 8),
-              DropdownButtonFormField<int?>(
-                initialValue: _reminderMinutesBefore,
-                decoration: const InputDecoration(
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  prefixIcon: Icon(Icons.notifications_active_rounded, size: 20),
-                ),
-                items: _reminderOptions
-                    .map((minutes) => DropdownMenuItem<int?>(
+              AppSelectField<int?>(
+                value: _reminderMinutesBefore,
+                sheetTitle: l10n.plannerReminder,
+                prefixIcon: Icons.notifications_active_rounded,
+                options: _reminderOptions
+                    .map((minutes) => AppSelectOption<int?>(
                           value: minutes,
-                          child: Text(_reminderLabel(l10n, minutes)),
+                          label: _reminderLabel(l10n, minutes),
                         ))
                     .toList(),
                 onChanged: (value) =>

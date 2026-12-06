@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:zakerly/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_select_field.dart';
 import '../../../subjects/data/models/subject_model.dart';
 import '../../../subjects/data/repositories/subjects_repository.dart';
 import '../../data/models/schedule_model.dart';
@@ -238,18 +239,16 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                   const SizedBox(height: 12),
                   _isLoadingSubjects
                       ? const Center(child: LinearProgressIndicator())
-                      : DropdownButtonFormField<String>(
-                          initialValue: _selectedSubjectId,
-                          decoration: const InputDecoration(
-                            contentPadding:
-                                EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          ),
-                          hint: Text(l10n.schedulesSelectSubjectHint),
-                          items: _subjects
-                              .map((s) => DropdownMenuItem(
+                      : AppSelectField<String>(
+                          value: _selectedSubjectId,
+                          hint: l10n.schedulesSelectSubjectHint,
+                          sheetTitle: l10n.schedulesSubjectLabel,
+                          options: _subjects
+                              .map((s) => AppSelectOption<String>(
                                     value: s.id,
-                                    child: Text(s.name,
-                                        overflow: TextOverflow.ellipsis),
+                                    label: s.name,
+                                    color: parseHexColor(s.color) ??
+                                        AppColors.primary,
                                   ))
                               .toList(),
                           onChanged: (val) =>
@@ -369,27 +368,22 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                 ),
                 if (_reminderEnabled) ...[
                   const SizedBox(height: 8),
-                  DropdownButtonFormField<int>(
-                    initialValue: _reminderOffset,
-                    decoration: const InputDecoration(
-                      contentPadding:
-                          EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    ),
-                    items: [
-                      DropdownMenuItem(
-                          value: 0,
-                          child: Text(l10n.schedulesReminderAtStart)),
-                      DropdownMenuItem(
+                  AppSelectField<int>(
+                    value: _reminderOffset,
+                    sheetTitle: l10n.schedulesRemindersLabel,
+                    prefixIcon: Icons.notifications_active_rounded,
+                    options: [
+                      AppSelectOption(
+                          value: 0, label: l10n.schedulesReminderAtStart),
+                      AppSelectOption(
                           value: 5,
-                          child: Text(l10n.schedulesReminderMinutesBefore(5))),
-                      DropdownMenuItem(
+                          label: l10n.schedulesReminderMinutesBefore(5)),
+                      AppSelectOption(
                           value: 15,
-                          child:
-                              Text(l10n.schedulesReminderMinutesBefore(15))),
-                      DropdownMenuItem(
+                          label: l10n.schedulesReminderMinutesBefore(15)),
+                      AppSelectOption(
                           value: 30,
-                          child:
-                              Text(l10n.schedulesReminderMinutesBefore(30))),
+                          label: l10n.schedulesReminderMinutesBefore(30)),
                     ],
                     onChanged: (val) => setState(() => _reminderOffset = val ?? 15),
                   ),

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:zakerly/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_select_field.dart';
 import '../../../coins/presentation/widgets/coin_widgets.dart';
 import '../cubit/ai_notes_cubit.dart';
 import '../widgets/ai_job_groups.dart';
@@ -147,20 +148,17 @@ class _AiNotesHubView extends StatelessWidget {
                                       ?.copyWith(height: 1.6),
                                 ),
                                 const SizedBox(height: 18),
-                                DropdownButtonFormField<String>(
-                                  initialValue: state.selectedSubjectId,
-                                  isExpanded: true,
-                                  decoration:
-                                      InputDecoration(labelText: l10n.aiSubjectLabel),
-                                  items: state.subjects
+                                AppSelectField<String>(
+                                  value: state.selectedSubjectId,
+                                  hint: l10n.aiSubjectLabel,
+                                  sheetTitle: l10n.aiSubjectLabel,
+                                  options: state.subjects
                                       .map(
-                                        (s) => DropdownMenuItem(
+                                        (s) => AppSelectOption<String>(
                                           value: s.id,
-                                          child: Text(
-                                            s.name,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
+                                          label: s.name,
+                                          color: parseHexColor(s.color) ??
+                                              AppColors.primary,
                                         ),
                                       )
                                       .toList(),
