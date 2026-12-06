@@ -35,10 +35,8 @@ export function LoginPage(): JSX.Element {
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-1">
-          <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-md bg-primary font-bold text-primary-foreground">
-            F
-          </div>
-          <CardTitle className="text-2xl">Focaly Admin</CardTitle>
+          <img src="/logo-mark.png" alt="" className="mb-2 h-12 w-12 rounded-lg bg-white p-1" />
+          <CardTitle className="text-2xl">Zakerly Admin</CardTitle>
           <CardDescription>Sign in with an administrator account</CardDescription>
         </CardHeader>
         <CardContent>
@@ -52,7 +50,7 @@ export function LoginPage(): JSX.Element {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@focaly.app"
+                placeholder="admin@zakerlyai.tech"
               />
             </div>
             <div className="space-y-2">
