@@ -719,7 +719,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSlide3Subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Snap your lecture notes and let AI generate summaries, flashcards, and practice questions.'**
+  /// **'Upload a lecture PDF and let AI turn it into a summary, flashcards, and practice questions.'**
   String get onboardingSlide3Subtitle;
 
   /// No description provided for @onboardingGetStarted.

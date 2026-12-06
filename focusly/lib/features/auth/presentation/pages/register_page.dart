@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zakerly/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/language_toggle.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event_state.dart';
 import '../widgets/auth_text_field.dart';
@@ -114,12 +115,20 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: const LanguageToggle(),
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
 
                       // Header
                       Text(
                             l10n.authRegisterTitle,
-                            style: Theme.of(context).textTheme.headlineLarge
+                            style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.w800,
                                   height: 1.2,
@@ -129,7 +138,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           .fadeIn(duration: 400.ms)
                           .slideY(begin: 0.2, end: 0, duration: 400.ms),
 
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
 
                       Text(
                         l10n.authRegisterSubtitle,
@@ -140,7 +149,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
                       ).animate(delay: 100.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 24),
 
                       // Name
                       AuthTextField(
@@ -244,7 +253,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         },
                       ).animate(delay: 350.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 24),
 
                       // Register Button
                       BlocBuilder<AuthBloc, AuthState>(
@@ -273,19 +282,19 @@ class _RegisterPageState extends State<RegisterPage> {
                         },
                       ).animate(delay: 400.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
 
                       const OrDivider()
                           .animate(delay: 450.ms)
                           .fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
 
                       const GoogleSignInButton()
                           .animate(delay: 500.ms)
                           .fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 20),
 
                       // Sign In Link
                       Row(
@@ -314,7 +323,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         ],
                       ).animate(delay: 550.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 40),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),

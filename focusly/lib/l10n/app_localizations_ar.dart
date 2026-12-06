@@ -343,7 +343,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingSlide3Subtitle =>
-      'صوّر ملاحظات محاضراتك ودع الذكاء الاصطناعي ينشئ ملخصات وبطاقات مراجعة وأسئلة تدريبية.';
+      'ارفع ملف المحاضرة PDF ودع الذكاء الاصطناعي يحوّله إلى ملخص وبطاقات مراجعة وأسئلة تدريبية.';
 
   @override
   String get onboardingGetStarted => 'لنبدأ';

@@ -8,10 +8,12 @@ import 'package:zakerly/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_logo.dart';
+import '../../../../core/widgets/language_toggle.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event_state.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/google_sign_in_button.dart';
+import '../widgets/or_divider.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -110,28 +112,36 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 40),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: const LanguageToggle(),
+                        ),
+                      ),
+
+                      const SizedBox(height: 4),
 
                       Center(
                         child: const AppLogo(
-                          width: 160,
-                          height: 160,
+                          width: 120,
+                          height: 120,
                         ).animate().scale(duration: 600.ms).fadeIn(),
                       ),
 
-                      const SizedBox(height: 40),
+                      const SizedBox(height: 20),
 
                       // Header
                       Text(
-                        l10n.authLoginTitle,
-                        style: Theme.of(context).textTheme.headlineLarge
+                        l10n.authLoginTitle.replaceAll('\n', ' '),
+                        style: Theme.of(context).textTheme.headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
                               height: 1.2,
                             ),
                       ).animate(delay: 100.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 6),
 
                       Text(
                         l10n.authLoginSubtitle,
@@ -142,7 +152,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ).animate(delay: 200.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 48),
+                      const SizedBox(height: 28),
 
                       // Email Field
                       AuthTextField(
@@ -164,7 +174,7 @@ class _LoginPageState extends State<LoginPage> {
                         },
                       ).animate(delay: 300.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
 
                       // Password Field
                       AuthTextField(
@@ -195,40 +205,55 @@ class _LoginPageState extends State<LoginPage> {
                         },
                       ).animate(delay: 350.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
 
-                      // Forgot Password Link
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () => context.push('/forgot-password'),
-                          child: Text(
-                            l10n.authForgotPasswordLink,
-                            style: TextStyle(
-                              color: isDark
-                                  ? AppColors.primaryLight
-                                  : AppColors.primary,
-                              fontWeight: FontWeight.w700,
+                      // Remember me and forgot password share one line
+                      Row(
+                        children: [
+                          SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: Checkbox(
+                              value: _rememberMe,
+                              onChanged: (value) =>
+                                  setState(() => _rememberMe = value ?? true),
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () =>
+                                  setState(() => _rememberMe = !_rememberMe),
+                              child: Text(
+                                l10n.authRememberMe,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => context.push('/forgot-password'),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              minimumSize: const Size(0, 36),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: Text(
+                              l10n.authForgotPasswordLink,
+                              style: TextStyle(
+                                color: isDark
+                                    ? AppColors.primaryLight
+                                    : AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
                       ).animate(delay: 400.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 8),
-
-                      CheckboxListTile(
-                        value: _rememberMe,
-                        onChanged: (value) =>
-                            setState(() => _rememberMe = value ?? true),
-                        contentPadding: EdgeInsets.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        title: Text(
-                          l10n.authRememberMe,
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ).animate(delay: 420.ms).fadeIn(duration: 400.ms),
-
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
 
                       // Login Button
                       BlocBuilder<AuthBloc, AuthState>(
@@ -236,7 +261,7 @@ class _LoginPageState extends State<LoginPage> {
                           final isLoading = state is AuthLoading;
                           return SizedBox(
                             width: double.infinity,
-                            height: 60,
+                            height: 56,
                             child: ElevatedButton(
                               onPressed: isLoading ? null : _submit,
                               child: isLoading
@@ -257,14 +282,18 @@ class _LoginPageState extends State<LoginPage> {
                         },
                       ).animate(delay: 450.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
+
+                      const OrDivider().animate(delay: 480.ms).fadeIn(duration: 400.ms),
+
+                      const SizedBox(height: 16),
 
                       // Google Sign-In
                       const GoogleSignInButton()
                           .animate(delay: 500.ms)
                           .fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 20),
 
                       // Sign Up Link
                       Row(
@@ -293,7 +322,7 @@ class _LoginPageState extends State<LoginPage> {
                         ],
                       ).animate(delay: 550.ms).fadeIn(duration: 400.ms),
 
-                      const SizedBox(height: 40),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),

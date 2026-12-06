@@ -15,22 +15,18 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   debugPrint('API_BASE_URL resolved to: ${ApiEndpoints.baseUrl}');
-  await ApiConnectivity.pingBackend();
-  try {
-    await PlatformConfigService().fetch();
-    debugPrint('Platform config loaded (premiumGating=${PlatformConfig.current.premiumGatingEnabled})');
-  } catch (e) {
-    debugPrint('Platform config fetch failed, using defaults: $e');
-  }
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // Everything here runs while the native launch screen is up, so keep it
+  // short: network calls run in parallel with Firebase and are capped, and
+  // the notification prompt waits until the app is on screen.
+  await Future.wait([
+    _loadPlatformConfig(),
+    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
+  ]);
 
   // Initialize Notifications
   final notificationService = NotificationService();
   await notificationService.init();
-  await notificationService.requestPermissions();
   notificationService.onTokenRefresh().listen((token) async {
     try {
       await AuthRemoteDataSource().updateFcmToken(fcmToken: token);
@@ -55,4 +51,21 @@ void main() async {
   );
 
   runApp(const ZakerlyApp());
+
+  // Ask after the first frame, over the app's own splash.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    notificationService.requestPermissions();
+  });
+}
+
+Future<void> _loadPlatformConfig() async {
+  try {
+    await Future.wait([
+      ApiConnectivity.pingBackend(timeout: const Duration(seconds: 3)),
+      PlatformConfigService().fetch(),
+    ]).timeout(const Duration(seconds: 4));
+    debugPrint('Platform config loaded (maintenance=${PlatformConfig.current.maintenanceMode})');
+  } catch (e) {
+    debugPrint('Platform config fetch failed, using defaults: $e');
+  }
 }

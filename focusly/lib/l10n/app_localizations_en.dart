@@ -339,7 +339,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide3Subtitle =>
-      'Snap your lecture notes and let AI generate summaries, flashcards, and practice questions.';
+      'Upload a lecture PDF and let AI turn it into a summary, flashcards, and practice questions.';
 
   @override
   String get onboardingGetStarted => 'Get Started';
