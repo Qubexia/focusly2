@@ -35,11 +35,16 @@ class CreateScheduleSheet extends StatefulWidget {
     required List<int> daysOfWeek,
     required int reminderMinutesBefore,
     required bool reminderEnabled,
-  }) onSave;
+  })
+  onSave;
 
   @override
   State<CreateScheduleSheet> createState() => _CreateScheduleSheetState();
 }
+
+/// Space between a section label and its field, and between sections.
+const double _labelGap = 8;
+const double _sectionGap = 18;
 
 class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
   final _formKey = GlobalKey<FormState>();
@@ -79,8 +84,10 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
     _titleController.text = initial.title;
     _selectedSubjectId = initial.subjectId.isEmpty ? null : initial.subjectId;
     _selectedDate = _dateOnly(initial.startAt);
-    _startTime =
-        TimeOfDay(hour: initial.startAt.hour, minute: initial.startAt.minute);
+    _startTime = TimeOfDay(
+      hour: initial.startAt.hour,
+      minute: initial.startAt.minute,
+    );
     final end = initial.endAt;
     if (end != null) {
       _endTime = TimeOfDay(hour: end.hour, minute: end.minute);
@@ -89,12 +96,12 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
       // Stored days use API weekdays (Sun=0..Sat=6); the picker uses Dart
       // weekdays (Mon=1..Sun=7).
       _selectedDays =
-          initial.daysOfWeek.map((d) => d == 0 ? 7 : d).toSet().toList()..sort();
+          initial.daysOfWeek.map((d) => d == 0 ? 7 : d).toSet().toList()
+            ..sort();
     }
     _reminderEnabled = initial.reminderEnabled;
-    _reminderOffset = _allowedReminderOffsets.contains(
-      initial.reminderMinutesBefore,
-    )
+    _reminderOffset =
+        _allowedReminderOffsets.contains(initial.reminderMinutesBefore)
         ? initial.reminderMinutesBefore
         : 15;
   }
@@ -107,8 +114,7 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
         setState(() {
           _subjects = subjects;
           _isLoadingSubjects = false;
-          final hasSelection =
-              subjects.any((s) => s.id == _selectedSubjectId);
+          final hasSelection = subjects.any((s) => s.id == _selectedSubjectId);
           if (!hasSelection && subjects.isNotEmpty) {
             _selectedSubjectId = subjects.first.id;
           }
@@ -144,13 +150,7 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
   }
 
   DateTime _combineDateAndTime(DateTime date, TimeOfDay time) {
-    return DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    );
+    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
   bool _isPastStartTime(TimeOfDay time) {
@@ -165,10 +165,7 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
 
   void _showValidationMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -189,7 +186,7 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
         ),
         padding: EdgeInsets.only(bottom: bottomInset),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           child: Form(
             key: _formKey,
             child: Column(
@@ -206,17 +203,18 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      _isEdit
-                          ? l10n.schedulesEditBlockTitle
-                          : l10n.schedulesCreateBlockTitle,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                    Expanded(
+                      child: Text(
+                        _isEdit
+                            ? l10n.schedulesEditBlockTitle
+                            : l10n.schedulesCreateBlockTitle,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
@@ -233,10 +231,10 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
                 if (widget.lockedSubjectId == null) ...[
                   _SectionLabel(label: l10n.schedulesSubjectLabel),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: _labelGap),
                   _isLoadingSubjects
                       ? const Center(child: LinearProgressIndicator())
                       : AppSelectField<String>(
@@ -244,48 +242,56 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                           hint: l10n.schedulesSelectSubjectHint,
                           sheetTitle: l10n.schedulesSubjectLabel,
                           options: _subjects
-                              .map((s) => AppSelectOption<String>(
-                                    value: s.id,
-                                    label: s.name,
-                                    color: parseHexColor(s.color) ??
-                                        AppColors.primary,
-                                  ))
+                              .map(
+                                (s) => AppSelectOption<String>(
+                                  value: s.id,
+                                  label: s.name,
+                                  color:
+                                      parseHexColor(s.color) ??
+                                      AppColors.primary,
+                                ),
+                              )
                               .toList(),
                           onChanged: (val) =>
                               setState(() => _selectedSubjectId = val),
                           validator: (val) =>
                               val == null ? l10n.schedulesFieldRequired : null,
                         ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: _sectionGap),
                 ],
                 _SectionLabel(label: l10n.schedulesBlockTitleLabel),
-                const SizedBox(height: 12),
+                const SizedBox(height: _labelGap),
                 TextFormField(
                   controller: _titleController,
                   decoration: InputDecoration(
                     hintText: l10n.schedulesBlockTitleHint,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                   ),
                   validator: (val) => (val == null || val.isEmpty)
                       ? l10n.schedulesFieldRequired
                       : null,
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: _sectionGap),
                 _SectionLabel(label: l10n.schedulesSelectedDayLabel),
-                const SizedBox(height: 12),
+                const SizedBox(height: _labelGap),
                 _PickerButton(
                   icon: Icons.event_rounded,
                   label: _formatDate(context, _selectedDate),
                   onTap: _pickDate,
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: _sectionGap),
                 _SectionLabel(label: l10n.schedulesTimeRangeLabel),
-                const SizedBox(height: 12),
+                const SizedBox(height: _labelGap),
                 Row(
                   children: [
                     Expanded(
                       child: _PickerButton(
-                        label: l10n
-                            .schedulesStartsAt(_startTime.format(context)),
+                        label: l10n.schedulesStartsAt(
+                          _startTime.format(context),
+                        ),
                         icon: Icons.login_rounded,
                         onTap: () async {
                           final time = await showTimePicker(
@@ -302,8 +308,12 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
 
                           setState(() {
                             _startTime = time;
-                            if (!_combineDateAndTime(_selectedDate, _endTime)
-                                .isAfter(_combineDateAndTime(_selectedDate, _startTime))) {
+                            if (!_combineDateAndTime(
+                              _selectedDate,
+                              _endTime,
+                            ).isAfter(
+                              _combineDateAndTime(_selectedDate, _startTime),
+                            )) {
                               _endTime = TimeOfDay(
                                 hour: (time.hour + 1) % 24,
                                 minute: time.minute,
@@ -313,11 +323,10 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                         },
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: _PickerButton(
-                        label:
-                            l10n.schedulesEndsAt(_endTime.format(context)),
+                        label: l10n.schedulesEndsAt(_endTime.format(context)),
                         icon: Icons.logout_rounded,
                         onTap: () async {
                           final time = await showTimePicker(
@@ -347,50 +356,48 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: _sectionGap),
                 _SectionLabel(label: l10n.schedulesDaysOfWeekLabel),
-                const SizedBox(height: 12),
-                _DaysPicker(
-                  selectedDays: _selectedDays,
-                  onToggle: _toggleDay,
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _SectionLabel(label: l10n.schedulesRemindersLabel),
-                    Switch.adaptive(
-                      value: _reminderEnabled,
-                      activeThumbColor: AppColors.primary,
-                      onChanged: (val) => setState(() => _reminderEnabled = val),
-                    ),
-                  ],
+                const SizedBox(height: _labelGap),
+                _DaysPicker(selectedDays: _selectedDays, onToggle: _toggleDay),
+                const SizedBox(height: _sectionGap),
+                _ReminderToggle(
+                  label: l10n.schedulesRemindersLabel,
+                  value: _reminderEnabled,
+                  onChanged: (val) => setState(() => _reminderEnabled = val),
                 ),
                 if (_reminderEnabled) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   AppSelectField<int>(
                     value: _reminderOffset,
                     sheetTitle: l10n.schedulesRemindersLabel,
                     prefixIcon: Icons.notifications_active_rounded,
                     options: [
                       AppSelectOption(
-                          value: 0, label: l10n.schedulesReminderAtStart),
+                        value: 0,
+                        label: l10n.schedulesReminderAtStart,
+                      ),
                       AppSelectOption(
-                          value: 5,
-                          label: l10n.schedulesReminderMinutesBefore(5)),
+                        value: 5,
+                        label: l10n.schedulesReminderMinutesBefore(5),
+                      ),
                       AppSelectOption(
-                          value: 15,
-                          label: l10n.schedulesReminderMinutesBefore(15)),
+                        value: 15,
+                        label: l10n.schedulesReminderMinutesBefore(15),
+                      ),
                       AppSelectOption(
-                          value: 30,
-                          label: l10n.schedulesReminderMinutesBefore(30)),
+                        value: 30,
+                        label: l10n.schedulesReminderMinutesBefore(30),
+                      ),
                     ],
-                    onChanged: (val) => setState(() => _reminderOffset = val ?? 15),
+                    onChanged: (val) =>
+                        setState(() => _reminderOffset = val ?? 15),
                   ),
                 ],
-                const SizedBox(height: 40),
+                const SizedBox(height: 28),
                 SizedBox(
                   width: double.infinity,
+                  height: 54,
                   child: ElevatedButton(
                     onPressed: widget.isSaving ? null : _submit,
                     child: widget.isSaving
@@ -398,10 +405,15 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                             height: 20,
                             width: 20,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white))
-                        : Text(_isEdit
-                            ? l10n.commonSave
-                            : l10n.schedulesCreateButton),
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            _isEdit
+                                ? l10n.commonSave
+                                : l10n.schedulesCreateButton,
+                          ),
                   ),
                 ),
               ],
@@ -426,7 +438,9 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
   }
 
   void _submit() {
-    if (!_formKey.currentState!.validate() || _selectedSubjectId == null) return;
+    if (!_formKey.currentState!.validate() || _selectedSubjectId == null) {
+      return;
+    }
 
     final l10n = AppLocalizations.of(context);
     final today = _dateOnly(DateTime.now());
@@ -441,9 +455,7 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
     final end = _combineDateAndTime(selectedDay, _endTime);
 
     if (_isSameDay(selectedDay, today) && start.isBefore(DateTime.now())) {
-      _showValidationMessage(
-        l10n.schedulesStartTimePastError,
-      );
+      _showValidationMessage(l10n.schedulesStartTimePastError);
       return;
     }
 
@@ -490,44 +502,112 @@ class _DaysPicker extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: List.generate(7, (index) {
         final day = index + 1;
         final isSelected = selectedDays.contains(day);
-        return GestureDetector(
-          onTap: () => onToggle(day),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? AppColors.primary
-                  : (isDark ? AppColors.surfaceDark : Colors.white),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isSelected
-                    ? AppColors.primary
-                    : (isDark ? AppColors.borderDark : AppColors.borderLight),
-              ),
-            ),
-            child: Center(
-              child: Text(
-                labels[index],
-                style: TextStyle(
+        return Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: GestureDetector(
+              onTap: () => onToggle(day),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                height: 42,
+                decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white
-                      : (isDark
-                          ? AppColors.textSecondaryDark
-                          : AppColors.textSecondaryLight),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
+                      ? AppColors.primary
+                      : (isDark ? AppColors.surfaceDark : Colors.white),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: isSelected
+                        ? AppColors.primary
+                        : (isDark
+                              ? AppColors.borderDark
+                              : AppColors.borderLight),
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    labels[index],
+                    style: TextStyle(
+                      color: isSelected
+                          ? Colors.white
+                          : (isDark
+                                ? AppColors.textSecondaryDark
+                                : AppColors.textSecondaryLight),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         );
       }),
+    );
+  }
+}
+
+/// Reminder on/off as a field-height row, so it lines up with the inputs.
+class _ReminderToggle extends StatelessWidget {
+  const _ReminderToggle({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: isDark ? AppColors.surfaceDark : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => onChanged(!value),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 14, end: 6),
+          child: SizedBox(
+            height: 52,
+            child: Row(
+              children: [
+                Icon(
+                  value
+                      ? Icons.notifications_active_rounded
+                      : Icons.notifications_off_outlined,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+                Switch.adaptive(
+                  value: value,
+                  activeThumbColor: AppColors.primary,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onChanged: onChanged,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -541,20 +621,22 @@ class _SectionLabel extends StatelessWidget {
     return Text(
       label,
       style: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w800,
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
         color: Theme.of(context).brightness == Brightness.dark
-            ? AppColors.textTertiaryDark
-            : AppColors.textTertiaryLight,
-        letterSpacing: 1.0,
+            ? AppColors.textSecondaryDark
+            : AppColors.textSecondaryLight,
       ),
     );
   }
 }
 
 class _PickerButton extends StatelessWidget {
-  const _PickerButton(
-      {required this.label, required this.icon, required this.onTap});
+  const _PickerButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
   final String label;
   final IconData icon;
   final VoidCallback onTap;
@@ -565,10 +647,11 @@ class _PickerButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: isDark ? AppColors.surfaceDark : Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isDark ? AppColors.borderDark : AppColors.borderLight,
           ),
@@ -580,7 +663,10 @@ class _PickerButton extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
