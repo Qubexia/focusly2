@@ -43,6 +43,10 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- zakerly:// links are routed by DeepLinkService (app_links). Flutter's
+                 built-in deep linking would also push the raw URI into GoRouter,
+                 which has no route for it and shows "Page Not Found". -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

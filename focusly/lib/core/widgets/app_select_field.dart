@@ -34,6 +34,9 @@ class AppSelectField<T> extends StatelessWidget {
     this.sheetTitle,
     this.prefixIcon,
     this.validator,
+    this.emptyTitle,
+    this.emptyActionLabel,
+    this.onEmptyAction,
   });
 
   final T? value;
@@ -45,6 +48,13 @@ class AppSelectField<T> extends StatelessWidget {
   final String? sheetTitle;
   final IconData? prefixIcon;
   final FormFieldValidator<T>? validator;
+
+  /// Shown in the sheet when [options] is empty (e.g. "No subjects yet").
+  final String? emptyTitle;
+
+  /// Optional button under [emptyTitle]; the sheet closes before it runs.
+  final String? emptyActionLabel;
+  final VoidCallback? onEmptyAction;
 
   AppSelectOption<T>? _selected(T? v) {
     for (final o in options) {
@@ -84,8 +94,10 @@ class AppSelectField<T> extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: hint,
                 errorText: field.errorText,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 prefixIcon: _leading(selected, prefixIcon, isDark),
                 suffixIcon: Icon(
                   Icons.keyboard_arrow_down_rounded,
@@ -99,8 +111,9 @@ class AppSelectField<T> extends StatelessWidget {
                       selected.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyLarge
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     )
                   : null,
             ),
@@ -150,9 +163,21 @@ class AppSelectField<T> extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
                     child: Text(
                       sheetTitle ?? hint!,
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
+                  ),
+                if (options.isEmpty && emptyTitle != null)
+                  _EmptyOptions(
+                    title: emptyTitle!,
+                    actionLabel: emptyActionLabel,
+                    onAction: onEmptyAction == null
+                        ? null
+                        : () {
+                            Navigator.of(sheetContext).pop();
+                            onEmptyAction!();
+                          },
                   ),
                 Flexible(
                   child: ListView.separated(
@@ -163,8 +188,9 @@ class AppSelectField<T> extends StatelessWidget {
                     itemBuilder: (_, i) {
                       final o = options[i];
                       final isSelected = o.value == current;
-                      final accent =
-                          isDark ? AppColors.primaryLight : AppColors.primary;
+                      final accent = isDark
+                          ? AppColors.primaryLight
+                          : AppColors.primary;
                       return Material(
                         color: isSelected
                             ? accent.withValues(alpha: isDark ? 0.16 : 0.08)
@@ -175,8 +201,8 @@ class AppSelectField<T> extends StatelessWidget {
                             color: isSelected
                                 ? accent
                                 : (isDark
-                                    ? AppColors.borderDark
-                                    : AppColors.borderLight),
+                                      ? AppColors.borderDark
+                                      : AppColors.borderLight),
                             width: isSelected ? 1.5 : 1,
                           ),
                         ),
@@ -185,7 +211,9 @@ class AppSelectField<T> extends StatelessWidget {
                           onTap: () => Navigator.of(sheetContext).pop(o),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 14),
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
                             child: Row(
                               children: [
                                 if (o.icon != null) ...[
@@ -210,8 +238,11 @@ class AppSelectField<T> extends StatelessWidget {
                                 AnimatedOpacity(
                                   opacity: isSelected ? 1 : 0,
                                   duration: const Duration(milliseconds: 150),
-                                  child: Icon(Icons.check_circle_rounded,
-                                      color: accent, size: 22),
+                                  child: Icon(
+                                    Icons.check_circle_rounded,
+                                    color: accent,
+                                    size: 22,
+                                  ),
                                 ),
                               ],
                             ),
@@ -226,6 +257,55 @@ class AppSelectField<T> extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _EmptyOptions extends StatelessWidget {
+  const _EmptyOptions({required this.title, this.actionLabel, this.onAction});
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.inbox_outlined,
+            size: 44,
+            color: isDark
+                ? AppColors.textTertiaryDark
+                : AppColors.textTertiaryLight,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton.icon(
+                onPressed: onAction,
+                icon: const Icon(Icons.add_rounded),
+                label: Text(actionLabel!),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

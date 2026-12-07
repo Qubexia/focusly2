@@ -7,6 +7,9 @@ import 'package:zakerly/l10n/app_localizations.dart';
 
 import '../../../../core/services/payment_flow_guard.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../auth/data/repositories/auth_repository_impl.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event_state.dart';
 import '../../data/models/coin_models.dart';
 import '../cubit/coins_cubit.dart';
 import '../widgets/coin_widgets.dart';
@@ -59,6 +62,46 @@ class _CoinStorePageState extends State<CoinStorePage> {
     _snack(credited ? l10n.coinsPurchaseCredited : l10n.coinsPurchaseProcessing);
   }
 
+  /// Purchases need a verified email; offer to send the link right here.
+  Future<void> _askToVerifyEmail() async {
+    final l10n = AppLocalizations.of(context);
+    final authState = context.read<AuthBloc>().state;
+    final email =
+        authState is AuthAuthenticated ? authState.user.email : '';
+    final send = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.mark_email_unread_outlined,
+            size: 36, color: AppColors.primary),
+        title: Text(l10n.coinsVerifyEmailTitle, textAlign: TextAlign.center),
+        content: Text(
+          l10n.coinsVerifyEmailBody(email),
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.coinsVerifyEmailSend),
+          ),
+        ],
+      ),
+    );
+    if (send != true || !mounted) return;
+    try {
+      await AuthRepository().resendVerificationEmail();
+      if (!mounted) return;
+      _snack(l10n.profileVerificationEmailSent);
+    } catch (_) {
+      if (!mounted) return;
+      _snack(l10n.profileVerificationEmailError, isError: true);
+    }
+  }
+
   void _snack(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -86,6 +129,11 @@ class _CoinStorePageState extends State<CoinStorePage> {
           b.feedbackMessage != null &&
           (a.feedbackType != b.feedbackType || a.feedbackMessage != b.feedbackMessage),
       listener: (context, state) {
+        if (state.feedbackType == CoinsFeedbackType.verifyEmail) {
+          context.read<CoinsCubit>().clearFeedback();
+          unawaited(_askToVerifyEmail());
+          return;
+        }
         _snack(state.feedbackMessage!, isError: state.feedbackType == CoinsFeedbackType.error);
         context.read<CoinsCubit>().clearFeedback();
       },

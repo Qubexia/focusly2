@@ -1027,6 +1027,16 @@ class _AnalysisOptionControls extends StatelessWidget {
   }
 }
 
+/// Language names stay in their own script; the rest follow the app language.
+String _labelFor(AppLocalizations l10n, _AnalysisOption option) =>
+    switch (option.value) {
+      'auto' => l10n.subjectsAnalysisLanguageAuto,
+      'short' => l10n.subjectsLengthShort,
+      'medium' => l10n.subjectsLengthMedium,
+      'long' => l10n.subjectsLengthDetailed,
+      _ => option.label,
+    };
+
 class _ChipRow extends StatelessWidget {
   const _ChipRow({
     required this.options,
@@ -1048,7 +1058,7 @@ class _ChipRow extends StatelessWidget {
       children: options.map((option) {
         final isSelected = option.value == selected;
         return ChoiceChip(
-          label: Text(option.label),
+          label: Text(_labelFor(AppLocalizations.of(context), option)),
           selected: isSelected,
           showCheckmark: false,
           onSelected: (_) => onSelected(option.value),

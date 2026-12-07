@@ -19,13 +19,55 @@ import '../../../streaks/presentation/widgets/streak_detail_sheet.dart';
 import '../../../subjects/data/models/subject_model.dart';
 import '../cubit/home_cubit.dart';
 
-class HomeView extends StatelessWidget {
+class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
   @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+/// Home stays alive in the shell's IndexedStack, so it reloads whenever the
+/// user comes back to it (another tab, or a pushed page such as Subjects).
+/// Otherwise a subject or schedule added elsewhere would not show up here.
+class _HomeViewState extends State<HomeView> {
+  final HomeCubit _cubit = HomeCubit()..loadHome();
+  GoRouter? _router;
+  bool _wasOnHome = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final router = GoRouter.of(context);
+    if (!identical(router, _router)) {
+      _router?.routerDelegate.removeListener(_onRouteChanged);
+      _router = router..routerDelegate.addListener(_onRouteChanged);
+    }
+  }
+
+  bool _isHomeTab(Uri uri) =>
+      uri.path == '/home' && (uri.queryParameters['tab'] ?? '0') == '0';
+
+  void _onRouteChanged() {
+    final router = _router;
+    if (router == null || !mounted) return;
+    final onHome = _isHomeTab(router.routerDelegate.currentConfiguration.uri);
+    if (onHome && !_wasOnHome && !_cubit.isClosed) {
+      _cubit.loadHome();
+    }
+    _wasOnHome = onHome;
+  }
+
+  @override
+  void dispose() {
+    _router?.routerDelegate.removeListener(_onRouteChanged);
+    _cubit.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => HomeCubit()..loadHome(),
+    return BlocProvider.value(
+      value: _cubit,
       child: const _HomeContent(),
     );
   }

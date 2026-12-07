@@ -2858,6 +2858,30 @@ abstract class AppLocalizations {
   /// **'Summary length'**
   String get subjectsSummaryLengthLabel;
 
+  /// No description provided for @subjectsAnalysisLanguageAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get subjectsAnalysisLanguageAuto;
+
+  /// No description provided for @subjectsLengthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get subjectsLengthShort;
+
+  /// No description provided for @subjectsLengthMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get subjectsLengthMedium;
+
+  /// No description provided for @subjectsLengthDetailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed'**
+  String get subjectsLengthDetailed;
+
   /// No description provided for @subjectsAnalyzePdfTitle.
   ///
   /// In en, this message translates to:
@@ -3409,6 +3433,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete the payment in your browser, then come back to the app.'**
   String get coinsCompletePaymentInBrowser;
+
+  /// No description provided for @coinsVerifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email first'**
+  String get coinsVerifyEmailTitle;
+
+  /// No description provided for @coinsVerifyEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep payments safe, confirm your email before buying coins. We\'ll send a verification link to {email}.'**
+  String coinsVerifyEmailBody(String email);
+
+  /// No description provided for @coinsVerifyEmailSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send verification link'**
+  String get coinsVerifyEmailSend;
 
   /// No description provided for @coinsHistoryTitle.
   ///

@@ -1628,6 +1628,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subjectsSummaryLengthLabel => 'طول الملخّص';
 
   @override
+  String get subjectsAnalysisLanguageAuto => 'تلقائي';
+
+  @override
+  String get subjectsLengthShort => 'قصير';
+
+  @override
+  String get subjectsLengthMedium => 'متوسط';
+
+  @override
+  String get subjectsLengthDetailed => 'مفصّل';
+
+  @override
   String get subjectsAnalyzePdfTitle => 'تحليل ملف PDF';
 
   @override
@@ -1952,6 +1964,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get coinsCompletePaymentInBrowser =>
       'أكمل الدفع في المتصفح ثم ارجع للتطبيق.';
+
+  @override
+  String get coinsVerifyEmailTitle => 'أكّد بريدك الإلكتروني أولًا';
+
+  @override
+  String coinsVerifyEmailBody(String email) {
+    return 'لحماية عمليات الدفع، أكّد بريدك الإلكتروني قبل شراء الكوينز. سنرسل رابط التأكيد إلى $email.';
+  }
+
+  @override
+  String get coinsVerifyEmailSend => 'إرسال رابط التأكيد';
 
   @override
   String get coinsHistoryTitle => 'سجل الكوينز';

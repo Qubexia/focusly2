@@ -152,6 +152,9 @@ class _AiNotesHubView extends StatelessWidget {
                                   value: state.selectedSubjectId,
                                   hint: l10n.aiSubjectLabel,
                                   sheetTitle: l10n.aiSubjectLabel,
+                                  emptyTitle: l10n.subjectsEmptyTitle,
+                                  emptyActionLabel: l10n.subjectsCreateSubject,
+                                  onEmptyAction: () => context.push('/subjects'),
                                   options: state.subjects
                                       .map(
                                         (s) => AppSelectOption<String>(

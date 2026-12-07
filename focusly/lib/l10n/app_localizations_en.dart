@@ -1591,6 +1591,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subjectsSummaryLengthLabel => 'Summary length';
 
   @override
+  String get subjectsAnalysisLanguageAuto => 'Auto';
+
+  @override
+  String get subjectsLengthShort => 'Short';
+
+  @override
+  String get subjectsLengthMedium => 'Medium';
+
+  @override
+  String get subjectsLengthDetailed => 'Detailed';
+
+  @override
   String get subjectsAnalyzePdfTitle => 'Analyze PDF';
 
   @override
@@ -1908,6 +1920,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coinsCompletePaymentInBrowser =>
       'Complete the payment in your browser, then come back to the app.';
+
+  @override
+  String get coinsVerifyEmailTitle => 'Verify your email first';
+
+  @override
+  String coinsVerifyEmailBody(String email) {
+    return 'To keep payments safe, confirm your email before buying coins. We\'ll send a verification link to $email.';
+  }
+
+  @override
+  String get coinsVerifyEmailSend => 'Send verification link';
 
   @override
   String get coinsHistoryTitle => 'Coin history';

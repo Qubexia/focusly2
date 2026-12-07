@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zakerly/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_select_field.dart';
@@ -241,6 +242,14 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                           value: _selectedSubjectId,
                           hint: l10n.schedulesSelectSubjectHint,
                           sheetTitle: l10n.schedulesSubjectLabel,
+                          emptyTitle: l10n.subjectsEmptyTitle,
+                          emptyActionLabel: l10n.subjectsCreateSubject,
+                          onEmptyAction: () {
+                            // Leave this sheet; subjects are created on their page.
+                            final router = GoRouter.of(context);
+                            Navigator.pop(context);
+                            router.push('/subjects');
+                          },
                           options: _subjects
                               .map(
                                 (s) => AppSelectOption<String>(
