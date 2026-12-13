@@ -1,3 +1,5 @@
+import 'ai_models.dart';
+
 class AiArtifactModel {
   const AiArtifactModel({
     required this.id,
@@ -47,6 +49,38 @@ class AiArtifactModel {
       return raw.whereType<Map<String, dynamic>>().toList();
     }
     return const [];
+  }
+
+  /// Title of a quiz / exam / explanation / solution.
+  String get title => (content['title'] ?? '').toString();
+
+  /// Markdown body of an explanation or solution.
+  String get markdown => (content['markdown'] ?? '').toString();
+
+  /// The question the student typed for explain/solve, if any.
+  String get askedQuestion => (content['question'] ?? '').toString();
+
+  /// True when the answer hit the length limit.
+  bool get truncated => content['truncated'] == true;
+
+  List<QuizQuestionModel> get quizQuestions {
+    final raw = content['questions'];
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(QuizQuestionModel.fromJson)
+        .where((q) => q.question.isNotEmpty && q.options.length >= 2)
+        .toList();
+  }
+
+  List<ExamQuestionModel> get examQuestions {
+    final raw = content['questions'];
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(ExamQuestionModel.fromJson)
+        .where((q) => q.question.isNotEmpty)
+        .toList();
   }
 
   static String _id(dynamic value) => value?.toString() ?? '';

@@ -8,12 +8,14 @@ import { AiRateLimiterService } from '../../../src/modules/ai/ai-rate-limiter.se
 import { AiSettingsService } from '../../../src/modules/ai/ai-settings.service';
 import { AiWorkerService } from '../../../src/modules/ai/ai-worker.service';
 import { AiController } from '../../../src/modules/ai/ai.controller';
+import { QuizAttemptsRepository } from '../../../src/modules/ai/quiz/quiz-attempts.repository';
 import { CoinsService } from '../../../src/modules/coins/coins.service';
 import { DEFAULT_AI_FEATURE_COSTS } from '../../../src/modules/platform-settings/ai-feature-costs';
 import { PlatformSettingsService } from '../../../src/modules/platform-settings/platform-settings.service';
 
 const OWNER = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 const ATTACKER = 'bbbbbbbbbbbbbbbbbbbbbbbb';
+const JOB_ID = 'cccccccccccccccccccccccc';
 
 const user = (id: string): CurrentUserPayload =>
   ({ id, email: 'x@example.com', role: 'user' }) as CurrentUserPayload;
@@ -24,8 +26,9 @@ describe('AI job ownership', () => {
     create: jest.Mock;
     deleteById: jest.Mock;
     updateStatus: jest.Mock;
+    setCoinTx: jest.Mock;
   };
-  let filesService: { isOwnedBy: jest.Mock };
+  let filesService: { info: jest.Mock };
   let coins: { spend: jest.Mock; refundSpend: jest.Mock };
   let worker: { enqueueJob: jest.Mock };
   let controller: AiController;
@@ -39,6 +42,7 @@ describe('AI job ownership', () => {
       create: jest.fn(() => Promise.resolve({ _id: 'job-1' })),
       deleteById: jest.fn(() => Promise.resolve(undefined)),
       updateStatus: jest.fn(() => Promise.resolve(null)),
+      setCoinTx: jest.fn(() => Promise.resolve(undefined)),
     };
     coins = {
       spend: jest.fn(() => Promise.resolve({ applied: true, balance: 15, transactionId: 'ct-1' })),
@@ -46,7 +50,9 @@ describe('AI job ownership', () => {
     };
     worker = { enqueueJob: jest.fn(() => Promise.resolve(undefined)) };
     filesService = {
-      isOwnedBy: jest.fn((_fileId: string, userId: string) => Promise.resolve(userId === OWNER)),
+      info: jest.fn((_fileId: string, userId: string) =>
+        Promise.resolve(userId === OWNER ? { contentType: 'application/pdf', length: 1000 } : null),
+      ),
     };
 
     controller = new AiController(
@@ -65,17 +71,18 @@ describe('AI job ownership', () => {
       {
         resolve: jest.fn(() => Promise.resolve({ aiFeatureCosts: DEFAULT_AI_FEATURE_COSTS })),
       } as unknown as PlatformSettingsService,
+      { deleteByJob: jest.fn() } as unknown as QuizAttemptsRepository,
     );
   });
 
   it("does not return another user's job", async () => {
-    await expect(controller.getJob(user(ATTACKER), 'job-1')).rejects.toBeInstanceOf(
+    await expect(controller.getJob(user(ATTACKER), JOB_ID)).rejects.toBeInstanceOf(
       NotFoundException,
     );
   });
 
   it("returns the owner's own job", async () => {
-    await expect(controller.getJob(user(OWNER), 'job-1')).resolves.toMatchObject({ userId: OWNER });
+    await expect(controller.getJob(user(OWNER), JOB_ID)).resolves.toMatchObject({ userId: OWNER });
   });
 
   it("refuses a job that references another user's S3 image key", async () => {
@@ -111,7 +118,12 @@ describe('AI job ownership', () => {
 
 describe('AI job charging', () => {
   const OWNER_PDF = '64b7f0c2c1a2b3d4e5f60718';
-  let jobsRepo: { create: jest.Mock; deleteById: jest.Mock; updateStatus: jest.Mock };
+  let jobsRepo: {
+    create: jest.Mock;
+    deleteById: jest.Mock;
+    updateStatus: jest.Mock;
+    setCoinTx: jest.Mock;
+  };
   let coins: { spend: jest.Mock; refundSpend: jest.Mock };
   let worker: { enqueueJob: jest.Mock };
   let limiter: { check: jest.Mock; increment: jest.Mock };
@@ -122,6 +134,7 @@ describe('AI job charging', () => {
       create: jest.fn(() => Promise.resolve({ _id: 'job-1' })),
       deleteById: jest.fn(() => Promise.resolve(undefined)),
       updateStatus: jest.fn(() => Promise.resolve(null)),
+      setCoinTx: jest.fn(() => Promise.resolve(undefined)),
     };
     coins = {
       spend: jest.fn(() => Promise.resolve({ applied: true, balance: 15, transactionId: 'ct-1' })),
@@ -141,13 +154,16 @@ describe('AI job charging', () => {
       {
         resolve: jest.fn(() => Promise.resolve({ enabled: true, apiKey: 'sk-test' })),
       } as unknown as AiSettingsService,
-      { isOwnedBy: jest.fn(() => Promise.resolve(true)) } as unknown as AiFilesService,
+      {
+        info: jest.fn(() => Promise.resolve({ contentType: 'application/pdf', length: 1000 })),
+      } as unknown as AiFilesService,
       coins as unknown as CoinsService,
       {
         resolve: jest.fn(() =>
           Promise.resolve({ aiFeatureCosts: { ...DEFAULT_AI_FEATURE_COSTS, study_pack: 7 } }),
         ),
       } as unknown as PlatformSettingsService,
+      { deleteByJob: jest.fn() } as unknown as QuizAttemptsRepository,
     );
   });
 
@@ -166,7 +182,13 @@ describe('AI job charging', () => {
     });
     expect(jobsRepo.create).toHaveBeenCalledWith(expect.objectContaining({ coinCost: 7 }));
     expect(worker.enqueueJob).toHaveBeenCalledTimes(1);
-    expect(result).toEqual({ jobId: 'job-1', status: 'queued', coinCost: 7, balance: 15 });
+    expect(result).toEqual({
+      jobId: 'job-1',
+      type: 'study_pack',
+      status: 'queued',
+      coinCost: 7,
+      balance: 15,
+    });
   });
 
   it('drops the job and queues nothing when the user cannot pay', async () => {

@@ -149,8 +149,8 @@
   "splashTagline": "Study smarter. Stay focused.",
   "aiNotesTitle": "AI Notes",
   "aiStudyPack": "Study Pack",
-  "aiNotesStudio": "AI Notes Studio",
-  "aiNotesStudioSubtitle": "Review and manage your AI study packs",
+  "aiNotesStudio": "AI Studio",
+  "aiNotesStudioSubtitle": "Summaries, exams, quizzes and explanations from your own notes",
   "aiSubjectName": "Subject: {subject}",
   "@aiSubjectName": {
     "placeholders": {
@@ -159,7 +159,7 @@
       }
     }
   },
-  "aiPacksCount": "{count, plural, =1{{count} pack} other{{count} packs}}",
+  "aiPacksCount": "{count, plural, =1{1 result} other{{count} results}}",
   "@aiPacksCount": {
     "placeholders": {
       "count": {
@@ -169,14 +169,14 @@
   },
   "aiYourSubject": "Your subject",
   "aiSubjectLabel": "Subject",
-  "aiBrowsePacksTitle": "Browse your study packs",
+  "aiBrowsePacksTitle": "Show results for",
   "aiBrowsePacksSubtitle": "Choose a subject to review AI summaries, flashcards, and quiz questions generated from your materials.",
   "aiRecentPacksTitle": "Recent study packs",
   "aiRecentPacksSubtitle": "Open any pack to review the summary, flashcards, and practice questions. Swipe or tap delete to remove one.",
   "aiNoSubjectsMessage": "Create a subject first, then generate AI notes for it.",
   "aiGoToSubjects": "Go to Subjects",
-  "aiNoNotesYet": "No AI notes yet",
-  "aiNoNotesYetHint": "Upload a PDF from a subject page to generate your first study pack.",
+  "aiNoNotesYet": "Nothing here yet",
+  "aiNoNotesYetHint": "Pick an action above and add your notes, a PDF or a lesson recording.",
   "aiDeletePackTitle": "Delete study pack?",
   "aiDeletePackMessage": "This will permanently remove the summary, flashcards, and quiz questions for this pack.",
   "aiDeletePackTooltip": "Delete study pack",
@@ -965,7 +965,9 @@
   "coinsVerifyEmailBody": "To keep payments safe, confirm your email before buying coins. We'll send a verification link to {email}.",
   "@coinsVerifyEmailBody": {
     "placeholders": {
-      "email": {"type": "String"}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "coinsVerifyEmailSend": "Send verification link",
@@ -991,6 +993,169 @@
   "@coinsWalletTileSubtitle": {
     "placeholders": {
       "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "aiBrandName": "Zakerly",
+  "aiHubActionsTitle": "What do you want to do?",
+  "aiTypeStudyPackTitle": "Summarize for me",
+  "aiTypeStudyPackSubtitle": "Summary, flashcards and practice questions",
+  "aiTypeExamTitle": "Exam questions",
+  "aiTypeExamSubtitle": "Questions like a real exam, with model answers",
+  "aiTypeQuizTitle": "Quiz me",
+  "aiTypeQuizSubtitle": "Multiple choice, graded instantly",
+  "aiTypeExplainTitle": "Explain it",
+  "aiTypeExplainSubtitle": "A simple explanation with examples",
+  "aiTypeSolveTitle": "Solve it",
+  "aiTypeSolveSubtitle": "Step-by-step solutions to your problems",
+  "aiRecentResultsTitle": "Recent results",
+  "aiRecentResultsSubtitle": "Everything you created for this subject. Swipe to delete.",
+  "aiCreateSubject": "Subject",
+  "aiCreateMaterial": "Your material",
+  "aiSourceCamera": "Camera",
+  "aiSourceGallery": "Photos",
+  "aiSourcePdf": "PDF",
+  "aiSourceAudio": "Audio",
+  "aiSourcesHint": "Add up to 10 files: photos of your notes, PDFs or a lesson recording (up to 20 MB).",
+  "aiReuseSource": "Using the same files as your earlier result.",
+  "aiQuestionLabelExplain": "What should I explain?",
+  "aiQuestionLabelSolve": "Write the problem",
+  "aiQuestionHintExplain": "e.g. Explain Newton's second law with an example",
+  "aiQuestionHintSolve": "e.g. Solve 2x + 5 = 17",
+  "aiQuestionOptionalWithFile": "Optional if you attach a photo or file.",
+  "aiFocusLabel": "Anything to focus on? (optional)",
+  "aiFocusHint": "e.g. Only chapter 2",
+  "aiOptionLanguage": "Language",
+  "aiLangAuto": "Same as material",
+  "aiLangArabic": "العربية",
+  "aiLangEnglish": "English",
+  "aiLangFrench": "Français",
+  "aiOptionDetail": "Summary length",
+  "aiOptionCount": "Number of questions",
+  "aiAudioSurchargeNote": "incl. +{cost} for audio",
+  "@aiAudioSurchargeNote": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "aiGenerateNow": "Generate now",
+  "aiCreateUploading": "Uploading file {current} of {total}…",
+  "@aiCreateUploading": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiWorkingStudyPack": "Summarizing your material…",
+  "aiWorkingExam": "Writing exam questions…",
+  "aiWorkingQuiz": "Preparing your quiz…",
+  "aiWorkingExplain": "Preparing a simple explanation…",
+  "aiWorkingSolve": "Solving step by step…",
+  "aiCreateLeaveHint": "This usually takes less than a minute. You can leave — the result will appear in your recent results.",
+  "aiErrorJobFailed": "We couldn't finish this one. Your coins were refunded.",
+  "aiErrorTimedOut": "This is taking longer than usual. Check your recent results in a few minutes.",
+  "aiErrorFileTooLarge": "This file is too large. Audio up to 20 MB, photos up to 12 MB, PDF up to 25 MB.",
+  "aiErrorUnsupportedFile": "This file type isn't supported. Use PDF, a photo (JPG, PNG) or audio (MP3, M4A, WAV, OGG).",
+  "aiErrorNoSource": "Add at least one file first.",
+  "aiErrorNoSourceOrQuestion": "Attach a file or write your question.",
+  "aiErrorUnavailable": "AI is unavailable right now. Please try again later.",
+  "aiErrorConnection": "Connection problem. Check your internet and try again.",
+  "aiTryAgain": "Try again",
+  "aiQuizProgress": "Question {current} of {total}",
+  "@aiQuizProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiQuizAnsweredCount": "{answered}/{total} answered",
+  "@aiQuizAnsweredCount": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiQuizPrevious": "Previous",
+  "aiQuizNext": "Next",
+  "aiQuizSubmit": "Finish & grade",
+  "aiQuizUnansweredTitle": "Some questions are unanswered",
+  "aiQuizUnansweredBody": "{count, plural, =1{You left 1 question unanswered. Submit anyway?} other{You left {count} questions unanswered. Submit anyway?}}",
+  "@aiQuizUnansweredBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiQuizKeepAnswering": "Keep answering",
+  "aiQuizSubmitFailed": "Couldn't grade your answers. Check your connection and try again.",
+  "aiQuizEmpty": "No questions here.",
+  "aiQuizResultTitle": "Your result",
+  "aiQuizScore": "{score} / {total}",
+  "@aiQuizScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiQuizResultExcellent": "Excellent! You really know this material.",
+  "aiQuizResultGood": "Good job! Review the questions you missed.",
+  "aiQuizResultKeepGoing": "Keep going! Read the explanations, then try again.",
+  "aiQuizCorrect": "Correct",
+  "aiQuizWrong": "Wrong",
+  "aiQuizSkipped": "Skipped",
+  "aiQuizReview": "Review your answers",
+  "aiQuizNotAnswered": "You didn't answer this one.",
+  "aiQuizRetry": "Try again",
+  "aiQuizDone": "Done",
+  "aiQuizMeOnThis": "Quiz me on this",
+  "aiExamShowAnswers": "Show all answers",
+  "aiExamHideAnswers": "Hide answers",
+  "aiExamShowAnswer": "Show answer",
+  "aiExamHideAnswer": "Hide",
+  "aiExamModelAnswer": "Model answer",
+  "aiExamTypeMcq": "Multiple choice",
+  "aiExamTypeTrueFalse": "True or false",
+  "aiExamTypeShort": "Short answer",
+  "aiExamTypeEssay": "Essay",
+  "aiYourQuestion": "Your question",
+  "aiCopyText": "Copy",
+  "aiCopied": "Copied",
+  "aiAnswerTruncated": "The answer was long, so it may end early.",
+  "aiDownloadPdf": "Download PDF",
+  "aiPdfFailed": "Couldn't create the PDF. Please try again.",
+  "aiPdfSummary": "Summary",
+  "aiPdfFlashcards": "Flashcards",
+  "aiPdfQuestions": "Questions",
+  "aiPdfAnswer": "Answer",
+  "aiPdfAnswerKey": "Answer key",
+  "aiPdfExplanation": "Why",
+  "aiPdfPage": "Page {page} of {total}",
+  "@aiPdfPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }

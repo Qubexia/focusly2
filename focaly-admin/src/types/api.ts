@@ -206,8 +206,12 @@ export interface AiSettings {
   model: string;
   temperature: number;
   systemPrompt: string | null;
+  promptOverrides: Partial<Record<AiJobType, string>>;
+  audioMaxMb: number;
   updatedAt: string | null;
 }
+
+export type AiJobType = 'study_pack' | 'exam_questions' | 'quiz' | 'explain' | 'solve';
 
 export interface UpdateAiSettingsPayload {
   enabled?: boolean;
@@ -216,6 +220,8 @@ export interface UpdateAiSettingsPayload {
   model?: string;
   temperature?: number;
   systemPrompt?: string;
+  promptOverrides?: Partial<Record<AiJobType, string>>;
+  audioMaxMb?: number;
 }
 
 export interface Pricing {

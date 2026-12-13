@@ -51,10 +51,12 @@ class UploadService {
   }
 
   /// Uploads a file straight to the backend (stored in MongoDB/GridFS) and
-  /// returns its file id. Used for AI PDF analysis — no S3/AWS involved.
+  /// returns its file id. Used for AI sources (PDF, photos, lesson audio) —
+  /// no S3/AWS involved.
   Future<String> uploadAiFile({
     required File file,
     String? mimeType,
+    void Function(int sent, int total)? onProgress,
   }) async {
     final resolvedMime = mimeType ?? _guessMime(file.path);
     final fileName = file.path.split(RegExp(r'[\\/]+')).last;
@@ -71,9 +73,10 @@ class UploadService {
       ApiEndpoints.aiFiles,
       data: formData,
       options: Options(
-        sendTimeout: const Duration(minutes: 2),
+        sendTimeout: const Duration(minutes: 5),
         receiveTimeout: const Duration(minutes: 2),
       ),
+      onSendProgress: onProgress,
     );
 
     final data = response.data as Map<String, dynamic>;
@@ -86,6 +89,15 @@ class UploadService {
     if (lower.endsWith('.png')) return 'image/png';
     if (lower.endsWith('.webp')) return 'image/webp';
     if (lower.endsWith('.heic')) return 'image/heic';
+    if (lower.endsWith('.heif')) return 'image/heif';
+    if (lower.endsWith('.mp3')) return 'audio/mpeg';
+    if (lower.endsWith('.m4a') || lower.endsWith('.mp4')) return 'audio/mp4';
+    if (lower.endsWith('.aac')) return 'audio/aac';
+    if (lower.endsWith('.wav')) return 'audio/wav';
+    if (lower.endsWith('.ogg') || lower.endsWith('.oga') || lower.endsWith('.opus')) {
+      return 'audio/ogg';
+    }
+    if (lower.endsWith('.flac')) return 'audio/flac';
     return 'image/jpeg';
   }
 }

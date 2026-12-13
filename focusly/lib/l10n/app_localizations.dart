@@ -749,13 +749,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiNotesStudio.
   ///
   /// In en, this message translates to:
-  /// **'AI Notes Studio'**
+  /// **'AI Studio'**
   String get aiNotesStudio;
 
   /// No description provided for @aiNotesStudioSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Review and manage your AI study packs'**
+  /// **'Summaries, exams, quizzes and explanations from your own notes'**
   String get aiNotesStudioSubtitle;
 
   /// No description provided for @aiSubjectName.
@@ -767,7 +767,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiPacksCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} pack} other{{count} packs}}'**
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
   String aiPacksCount(int count);
 
   /// No description provided for @aiYourSubject.
@@ -785,7 +785,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiBrowsePacksTitle.
   ///
   /// In en, this message translates to:
-  /// **'Browse your study packs'**
+  /// **'Show results for'**
   String get aiBrowsePacksTitle;
 
   /// No description provided for @aiBrowsePacksSubtitle.
@@ -821,13 +821,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiNoNotesYet.
   ///
   /// In en, this message translates to:
-  /// **'No AI notes yet'**
+  /// **'Nothing here yet'**
   String get aiNoNotesYet;
 
   /// No description provided for @aiNoNotesYetHint.
   ///
   /// In en, this message translates to:
-  /// **'Upload a PDF from a subject page to generate your first study pack.'**
+  /// **'Pick an action above and add your notes, a PDF or a lesson recording.'**
   String get aiNoNotesYetHint;
 
   /// No description provided for @aiDeletePackTitle.
@@ -3523,6 +3523,600 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{balance} coins · Buy more or see history'**
   String coinsWalletTileSubtitle(int balance);
+
+  /// No description provided for @aiBrandName.
+  ///
+  /// In en, this message translates to:
+  /// **'Zakerly'**
+  String get aiBrandName;
+
+  /// No description provided for @aiHubActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to do?'**
+  String get aiHubActionsTitle;
+
+  /// No description provided for @aiTypeStudyPackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize for me'**
+  String get aiTypeStudyPackTitle;
+
+  /// No description provided for @aiTypeStudyPackSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary, flashcards and practice questions'**
+  String get aiTypeStudyPackSubtitle;
+
+  /// No description provided for @aiTypeExamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam questions'**
+  String get aiTypeExamTitle;
+
+  /// No description provided for @aiTypeExamSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions like a real exam, with model answers'**
+  String get aiTypeExamSubtitle;
+
+  /// No description provided for @aiTypeQuizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz me'**
+  String get aiTypeQuizTitle;
+
+  /// No description provided for @aiTypeQuizSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice, graded instantly'**
+  String get aiTypeQuizSubtitle;
+
+  /// No description provided for @aiTypeExplainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain it'**
+  String get aiTypeExplainTitle;
+
+  /// No description provided for @aiTypeExplainSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A simple explanation with examples'**
+  String get aiTypeExplainSubtitle;
+
+  /// No description provided for @aiTypeSolveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve it'**
+  String get aiTypeSolveTitle;
+
+  /// No description provided for @aiTypeSolveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Step-by-step solutions to your problems'**
+  String get aiTypeSolveSubtitle;
+
+  /// No description provided for @aiRecentResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent results'**
+  String get aiRecentResultsTitle;
+
+  /// No description provided for @aiRecentResultsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you created for this subject. Swipe to delete.'**
+  String get aiRecentResultsSubtitle;
+
+  /// No description provided for @aiCreateSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get aiCreateSubject;
+
+  /// No description provided for @aiCreateMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Your material'**
+  String get aiCreateMaterial;
+
+  /// No description provided for @aiSourceCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get aiSourceCamera;
+
+  /// No description provided for @aiSourceGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get aiSourceGallery;
+
+  /// No description provided for @aiSourcePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get aiSourcePdf;
+
+  /// No description provided for @aiSourceAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get aiSourceAudio;
+
+  /// No description provided for @aiSourcesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add up to 10 files: photos of your notes, PDFs or a lesson recording (up to 20 MB).'**
+  String get aiSourcesHint;
+
+  /// No description provided for @aiReuseSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Using the same files as your earlier result.'**
+  String get aiReuseSource;
+
+  /// No description provided for @aiQuestionLabelExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I explain?'**
+  String get aiQuestionLabelExplain;
+
+  /// No description provided for @aiQuestionLabelSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the problem'**
+  String get aiQuestionLabelSolve;
+
+  /// No description provided for @aiQuestionHintExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Explain Newton\'s second law with an example'**
+  String get aiQuestionHintExplain;
+
+  /// No description provided for @aiQuestionHintSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Solve 2x + 5 = 17'**
+  String get aiQuestionHintSolve;
+
+  /// No description provided for @aiQuestionOptionalWithFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional if you attach a photo or file.'**
+  String get aiQuestionOptionalWithFile;
+
+  /// No description provided for @aiFocusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to focus on? (optional)'**
+  String get aiFocusLabel;
+
+  /// No description provided for @aiFocusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Only chapter 2'**
+  String get aiFocusHint;
+
+  /// No description provided for @aiOptionLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get aiOptionLanguage;
+
+  /// No description provided for @aiLangAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as material'**
+  String get aiLangAuto;
+
+  /// No description provided for @aiLangArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get aiLangArabic;
+
+  /// No description provided for @aiLangEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get aiLangEnglish;
+
+  /// No description provided for @aiLangFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'Français'**
+  String get aiLangFrench;
+
+  /// No description provided for @aiOptionDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary length'**
+  String get aiOptionDetail;
+
+  /// No description provided for @aiOptionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of questions'**
+  String get aiOptionCount;
+
+  /// No description provided for @aiAudioSurchargeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'incl. +{cost} for audio'**
+  String aiAudioSurchargeNote(int cost);
+
+  /// No description provided for @aiGenerateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate now'**
+  String get aiGenerateNow;
+
+  /// No description provided for @aiCreateUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading file {current} of {total}…'**
+  String aiCreateUploading(int current, int total);
+
+  /// No description provided for @aiWorkingStudyPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing your material…'**
+  String get aiWorkingStudyPack;
+
+  /// No description provided for @aiWorkingExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing exam questions…'**
+  String get aiWorkingExam;
+
+  /// No description provided for @aiWorkingQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your quiz…'**
+  String get aiWorkingQuiz;
+
+  /// No description provided for @aiWorkingExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing a simple explanation…'**
+  String get aiWorkingExplain;
+
+  /// No description provided for @aiWorkingSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Solving step by step…'**
+  String get aiWorkingSolve;
+
+  /// No description provided for @aiCreateLeaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually takes less than a minute. You can leave — the result will appear in your recent results.'**
+  String get aiCreateLeaveHint;
+
+  /// No description provided for @aiErrorJobFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t finish this one. Your coins were refunded.'**
+  String get aiErrorJobFailed;
+
+  /// No description provided for @aiErrorTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'This is taking longer than usual. Check your recent results in a few minutes.'**
+  String get aiErrorTimedOut;
+
+  /// No description provided for @aiErrorFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large. Audio up to 20 MB, photos up to 12 MB, PDF up to 25 MB.'**
+  String get aiErrorFileTooLarge;
+
+  /// No description provided for @aiErrorUnsupportedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type isn\'t supported. Use PDF, a photo (JPG, PNG) or audio (MP3, M4A, WAV, OGG).'**
+  String get aiErrorUnsupportedFile;
+
+  /// No description provided for @aiErrorNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one file first.'**
+  String get aiErrorNoSource;
+
+  /// No description provided for @aiErrorNoSourceOrQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a file or write your question.'**
+  String get aiErrorNoSourceOrQuestion;
+
+  /// No description provided for @aiErrorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is unavailable right now. Please try again later.'**
+  String get aiErrorUnavailable;
+
+  /// No description provided for @aiErrorConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection problem. Check your internet and try again.'**
+  String get aiErrorConnection;
+
+  /// No description provided for @aiTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get aiTryAgain;
+
+  /// No description provided for @aiQuizProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String aiQuizProgress(int current, int total);
+
+  /// No description provided for @aiQuizAnsweredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{answered}/{total} answered'**
+  String aiQuizAnsweredCount(int answered, int total);
+
+  /// No description provided for @aiQuizPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get aiQuizPrevious;
+
+  /// No description provided for @aiQuizNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get aiQuizNext;
+
+  /// No description provided for @aiQuizSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish & grade'**
+  String get aiQuizSubmit;
+
+  /// No description provided for @aiQuizUnansweredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some questions are unanswered'**
+  String get aiQuizUnansweredTitle;
+
+  /// No description provided for @aiQuizUnansweredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You left 1 question unanswered. Submit anyway?} other{You left {count} questions unanswered. Submit anyway?}}'**
+  String aiQuizUnansweredBody(int count);
+
+  /// No description provided for @aiQuizKeepAnswering.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep answering'**
+  String get aiQuizKeepAnswering;
+
+  /// No description provided for @aiQuizSubmitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t grade your answers. Check your connection and try again.'**
+  String get aiQuizSubmitFailed;
+
+  /// No description provided for @aiQuizEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions here.'**
+  String get aiQuizEmpty;
+
+  /// No description provided for @aiQuizResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result'**
+  String get aiQuizResultTitle;
+
+  /// No description provided for @aiQuizScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} / {total}'**
+  String aiQuizScore(int score, int total);
+
+  /// No description provided for @aiQuizResultExcellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent! You really know this material.'**
+  String get aiQuizResultExcellent;
+
+  /// No description provided for @aiQuizResultGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good job! Review the questions you missed.'**
+  String get aiQuizResultGood;
+
+  /// No description provided for @aiQuizResultKeepGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going! Read the explanations, then try again.'**
+  String get aiQuizResultKeepGoing;
+
+  /// No description provided for @aiQuizCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get aiQuizCorrect;
+
+  /// No description provided for @aiQuizWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get aiQuizWrong;
+
+  /// No description provided for @aiQuizSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get aiQuizSkipped;
+
+  /// No description provided for @aiQuizReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your answers'**
+  String get aiQuizReview;
+
+  /// No description provided for @aiQuizNotAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'You didn\'t answer this one.'**
+  String get aiQuizNotAnswered;
+
+  /// No description provided for @aiQuizRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get aiQuizRetry;
+
+  /// No description provided for @aiQuizDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get aiQuizDone;
+
+  /// No description provided for @aiQuizMeOnThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz me on this'**
+  String get aiQuizMeOnThis;
+
+  /// No description provided for @aiExamShowAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all answers'**
+  String get aiExamShowAnswers;
+
+  /// No description provided for @aiExamHideAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide answers'**
+  String get aiExamHideAnswers;
+
+  /// No description provided for @aiExamShowAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show answer'**
+  String get aiExamShowAnswer;
+
+  /// No description provided for @aiExamHideAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get aiExamHideAnswer;
+
+  /// No description provided for @aiExamModelAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Model answer'**
+  String get aiExamModelAnswer;
+
+  /// No description provided for @aiExamTypeMcq.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice'**
+  String get aiExamTypeMcq;
+
+  /// No description provided for @aiExamTypeTrueFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'True or false'**
+  String get aiExamTypeTrueFalse;
+
+  /// No description provided for @aiExamTypeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short answer'**
+  String get aiExamTypeShort;
+
+  /// No description provided for @aiExamTypeEssay.
+  ///
+  /// In en, this message translates to:
+  /// **'Essay'**
+  String get aiExamTypeEssay;
+
+  /// No description provided for @aiYourQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question'**
+  String get aiYourQuestion;
+
+  /// No description provided for @aiCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get aiCopyText;
+
+  /// No description provided for @aiCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get aiCopied;
+
+  /// No description provided for @aiAnswerTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer was long, so it may end early.'**
+  String get aiAnswerTruncated;
+
+  /// No description provided for @aiDownloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get aiDownloadPdf;
+
+  /// No description provided for @aiPdfFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the PDF. Please try again.'**
+  String get aiPdfFailed;
+
+  /// No description provided for @aiPdfSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get aiPdfSummary;
+
+  /// No description provided for @aiPdfFlashcards.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashcards'**
+  String get aiPdfFlashcards;
+
+  /// No description provided for @aiPdfQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get aiPdfQuestions;
+
+  /// No description provided for @aiPdfAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get aiPdfAnswer;
+
+  /// No description provided for @aiPdfAnswerKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer key'**
+  String get aiPdfAnswerKey;
+
+  /// No description provided for @aiPdfExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Why'**
+  String get aiPdfExplanation;
+
+  /// No description provided for @aiPdfPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String aiPdfPage(int page, int total);
 }
 
 class _AppLocalizationsDelegate

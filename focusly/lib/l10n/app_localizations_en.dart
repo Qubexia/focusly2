@@ -354,10 +354,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiStudyPack => 'Study Pack';
 
   @override
-  String get aiNotesStudio => 'AI Notes Studio';
+  String get aiNotesStudio => 'AI Studio';
 
   @override
-  String get aiNotesStudioSubtitle => 'Review and manage your AI study packs';
+  String get aiNotesStudioSubtitle =>
+      'Summaries, exams, quizzes and explanations from your own notes';
 
   @override
   String aiSubjectName(String subject) {
@@ -369,8 +370,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count packs',
-      one: '$count pack',
+      other: '$count results',
+      one: '1 result',
     );
     return '$_temp0';
   }
@@ -382,7 +383,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSubjectLabel => 'Subject';
 
   @override
-  String get aiBrowsePacksTitle => 'Browse your study packs';
+  String get aiBrowsePacksTitle => 'Show results for';
 
   @override
   String get aiBrowsePacksSubtitle =>
@@ -403,11 +404,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiGoToSubjects => 'Go to Subjects';
 
   @override
-  String get aiNoNotesYet => 'No AI notes yet';
+  String get aiNoNotesYet => 'Nothing here yet';
 
   @override
   String get aiNoNotesYetHint =>
-      'Upload a PDF from a subject page to generate your first study pack.';
+      'Pick an action above and add your notes, a PDF or a lesson recording.';
 
   @override
   String get aiDeletePackTitle => 'Delete study pack?';
@@ -1970,5 +1971,339 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String coinsWalletTileSubtitle(int balance) {
     return '$balance coins · Buy more or see history';
+  }
+
+  @override
+  String get aiBrandName => 'Zakerly';
+
+  @override
+  String get aiHubActionsTitle => 'What do you want to do?';
+
+  @override
+  String get aiTypeStudyPackTitle => 'Summarize for me';
+
+  @override
+  String get aiTypeStudyPackSubtitle =>
+      'Summary, flashcards and practice questions';
+
+  @override
+  String get aiTypeExamTitle => 'Exam questions';
+
+  @override
+  String get aiTypeExamSubtitle =>
+      'Questions like a real exam, with model answers';
+
+  @override
+  String get aiTypeQuizTitle => 'Quiz me';
+
+  @override
+  String get aiTypeQuizSubtitle => 'Multiple choice, graded instantly';
+
+  @override
+  String get aiTypeExplainTitle => 'Explain it';
+
+  @override
+  String get aiTypeExplainSubtitle => 'A simple explanation with examples';
+
+  @override
+  String get aiTypeSolveTitle => 'Solve it';
+
+  @override
+  String get aiTypeSolveSubtitle => 'Step-by-step solutions to your problems';
+
+  @override
+  String get aiRecentResultsTitle => 'Recent results';
+
+  @override
+  String get aiRecentResultsSubtitle =>
+      'Everything you created for this subject. Swipe to delete.';
+
+  @override
+  String get aiCreateSubject => 'Subject';
+
+  @override
+  String get aiCreateMaterial => 'Your material';
+
+  @override
+  String get aiSourceCamera => 'Camera';
+
+  @override
+  String get aiSourceGallery => 'Photos';
+
+  @override
+  String get aiSourcePdf => 'PDF';
+
+  @override
+  String get aiSourceAudio => 'Audio';
+
+  @override
+  String get aiSourcesHint =>
+      'Add up to 10 files: photos of your notes, PDFs or a lesson recording (up to 20 MB).';
+
+  @override
+  String get aiReuseSource => 'Using the same files as your earlier result.';
+
+  @override
+  String get aiQuestionLabelExplain => 'What should I explain?';
+
+  @override
+  String get aiQuestionLabelSolve => 'Write the problem';
+
+  @override
+  String get aiQuestionHintExplain =>
+      'e.g. Explain Newton\'s second law with an example';
+
+  @override
+  String get aiQuestionHintSolve => 'e.g. Solve 2x + 5 = 17';
+
+  @override
+  String get aiQuestionOptionalWithFile =>
+      'Optional if you attach a photo or file.';
+
+  @override
+  String get aiFocusLabel => 'Anything to focus on? (optional)';
+
+  @override
+  String get aiFocusHint => 'e.g. Only chapter 2';
+
+  @override
+  String get aiOptionLanguage => 'Language';
+
+  @override
+  String get aiLangAuto => 'Same as material';
+
+  @override
+  String get aiLangArabic => 'العربية';
+
+  @override
+  String get aiLangEnglish => 'English';
+
+  @override
+  String get aiLangFrench => 'Français';
+
+  @override
+  String get aiOptionDetail => 'Summary length';
+
+  @override
+  String get aiOptionCount => 'Number of questions';
+
+  @override
+  String aiAudioSurchargeNote(int cost) {
+    return 'incl. +$cost for audio';
+  }
+
+  @override
+  String get aiGenerateNow => 'Generate now';
+
+  @override
+  String aiCreateUploading(int current, int total) {
+    return 'Uploading file $current of $total…';
+  }
+
+  @override
+  String get aiWorkingStudyPack => 'Summarizing your material…';
+
+  @override
+  String get aiWorkingExam => 'Writing exam questions…';
+
+  @override
+  String get aiWorkingQuiz => 'Preparing your quiz…';
+
+  @override
+  String get aiWorkingExplain => 'Preparing a simple explanation…';
+
+  @override
+  String get aiWorkingSolve => 'Solving step by step…';
+
+  @override
+  String get aiCreateLeaveHint =>
+      'This usually takes less than a minute. You can leave — the result will appear in your recent results.';
+
+  @override
+  String get aiErrorJobFailed =>
+      'We couldn\'t finish this one. Your coins were refunded.';
+
+  @override
+  String get aiErrorTimedOut =>
+      'This is taking longer than usual. Check your recent results in a few minutes.';
+
+  @override
+  String get aiErrorFileTooLarge =>
+      'This file is too large. Audio up to 20 MB, photos up to 12 MB, PDF up to 25 MB.';
+
+  @override
+  String get aiErrorUnsupportedFile =>
+      'This file type isn\'t supported. Use PDF, a photo (JPG, PNG) or audio (MP3, M4A, WAV, OGG).';
+
+  @override
+  String get aiErrorNoSource => 'Add at least one file first.';
+
+  @override
+  String get aiErrorNoSourceOrQuestion =>
+      'Attach a file or write your question.';
+
+  @override
+  String get aiErrorUnavailable =>
+      'AI is unavailable right now. Please try again later.';
+
+  @override
+  String get aiErrorConnection =>
+      'Connection problem. Check your internet and try again.';
+
+  @override
+  String get aiTryAgain => 'Try again';
+
+  @override
+  String aiQuizProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String aiQuizAnsweredCount(int answered, int total) {
+    return '$answered/$total answered';
+  }
+
+  @override
+  String get aiQuizPrevious => 'Previous';
+
+  @override
+  String get aiQuizNext => 'Next';
+
+  @override
+  String get aiQuizSubmit => 'Finish & grade';
+
+  @override
+  String get aiQuizUnansweredTitle => 'Some questions are unanswered';
+
+  @override
+  String aiQuizUnansweredBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You left $count questions unanswered. Submit anyway?',
+      one: 'You left 1 question unanswered. Submit anyway?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiQuizKeepAnswering => 'Keep answering';
+
+  @override
+  String get aiQuizSubmitFailed =>
+      'Couldn\'t grade your answers. Check your connection and try again.';
+
+  @override
+  String get aiQuizEmpty => 'No questions here.';
+
+  @override
+  String get aiQuizResultTitle => 'Your result';
+
+  @override
+  String aiQuizScore(int score, int total) {
+    return '$score / $total';
+  }
+
+  @override
+  String get aiQuizResultExcellent =>
+      'Excellent! You really know this material.';
+
+  @override
+  String get aiQuizResultGood => 'Good job! Review the questions you missed.';
+
+  @override
+  String get aiQuizResultKeepGoing =>
+      'Keep going! Read the explanations, then try again.';
+
+  @override
+  String get aiQuizCorrect => 'Correct';
+
+  @override
+  String get aiQuizWrong => 'Wrong';
+
+  @override
+  String get aiQuizSkipped => 'Skipped';
+
+  @override
+  String get aiQuizReview => 'Review your answers';
+
+  @override
+  String get aiQuizNotAnswered => 'You didn\'t answer this one.';
+
+  @override
+  String get aiQuizRetry => 'Try again';
+
+  @override
+  String get aiQuizDone => 'Done';
+
+  @override
+  String get aiQuizMeOnThis => 'Quiz me on this';
+
+  @override
+  String get aiExamShowAnswers => 'Show all answers';
+
+  @override
+  String get aiExamHideAnswers => 'Hide answers';
+
+  @override
+  String get aiExamShowAnswer => 'Show answer';
+
+  @override
+  String get aiExamHideAnswer => 'Hide';
+
+  @override
+  String get aiExamModelAnswer => 'Model answer';
+
+  @override
+  String get aiExamTypeMcq => 'Multiple choice';
+
+  @override
+  String get aiExamTypeTrueFalse => 'True or false';
+
+  @override
+  String get aiExamTypeShort => 'Short answer';
+
+  @override
+  String get aiExamTypeEssay => 'Essay';
+
+  @override
+  String get aiYourQuestion => 'Your question';
+
+  @override
+  String get aiCopyText => 'Copy';
+
+  @override
+  String get aiCopied => 'Copied';
+
+  @override
+  String get aiAnswerTruncated => 'The answer was long, so it may end early.';
+
+  @override
+  String get aiDownloadPdf => 'Download PDF';
+
+  @override
+  String get aiPdfFailed => 'Couldn\'t create the PDF. Please try again.';
+
+  @override
+  String get aiPdfSummary => 'Summary';
+
+  @override
+  String get aiPdfFlashcards => 'Flashcards';
+
+  @override
+  String get aiPdfQuestions => 'Questions';
+
+  @override
+  String get aiPdfAnswer => 'Answer';
+
+  @override
+  String get aiPdfAnswerKey => 'Answer key';
+
+  @override
+  String get aiPdfExplanation => 'Why';
+
+  @override
+  String aiPdfPage(int page, int total) {
+    return 'Page $page of $total';
   }
 }

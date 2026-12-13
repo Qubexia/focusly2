@@ -1,4 +1,5 @@
 import '../../data/models/ai_artifact_model.dart';
+import '../../data/models/ai_models.dart';
 
 class AiJobGroup {
   const AiJobGroup({
@@ -11,23 +12,44 @@ class AiJobGroup {
   final List<AiArtifactModel> artifacts;
   final DateTime? createdAt;
 
+  AiJobType get type => AiJobType.ofArtifacts(artifacts);
+
   AiArtifactModel? get summary {
     for (final a in artifacts) {
       if (a.kind == 'summary') return a;
     }
-    return artifacts.isNotEmpty ? artifacts.first : null;
+    return null;
   }
 
+  /// Title the model gave a quiz / exam / explanation / solution.
+  String get title {
+    for (final a in artifacts) {
+      if (a.title.isNotEmpty) return a.title;
+    }
+    return '';
+  }
+
+  /// A line or two to show in the list.
   String get preview {
-    final text = summary?.summaryText ?? '';
-    if (text.isNotEmpty) return text;
-    final cardCount = artifacts
-        .where((a) => a.kind == 'flashcards')
-        .fold<int>(0, (n, a) => n + a.flashcards.length);
-    final qCount = artifacts
-        .where((a) => a.kind == 'questions')
-        .fold<int>(0, (n, a) => n + a.questions.length);
-    return '$cardCount flashcards · $qCount questions';
+    switch (type) {
+      case AiJobType.studyPack:
+        return summary?.summaryText.trim() ?? '';
+      case AiJobType.quiz:
+        final questions = artifacts.first.quizQuestions;
+        return questions.isEmpty ? '' : questions.first.question;
+      case AiJobType.examQuestions:
+        final questions = artifacts.first.examQuestions;
+        return questions.isEmpty ? '' : questions.first.question;
+      case AiJobType.explain:
+      case AiJobType.solve:
+        final artifact = artifacts.first;
+        if (artifact.askedQuestion.isNotEmpty) return artifact.askedQuestion;
+        return artifact.markdown
+            .replaceAll(RegExp(r'[#*_`>$\\]'), '')
+            .split('\n')
+            .map((l) => l.trim())
+            .firstWhere((l) => l.length > 10, orElse: () => '');
+    }
   }
 }
 

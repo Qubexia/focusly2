@@ -57,6 +57,11 @@ dependencies:
   paymob: ^1.2.0
   wakelock_plus: ^1.2.8
   flutter_timezone: ^5.1.0
+  flutter_markdown_plus: ^1.1.0
+  markdown: ^7.4.0
+  flutter_math_fork: ^0.7.4
+  pdf: ^3.12.0
+  printing: ^5.14.3
 
 dev_dependencies:
   flutter_test:
@@ -71,6 +76,13 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+  fonts:
+    # Bundled for PDF export so it never depends on a network font.
+    - family: ZakerlyPdf
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
 
 flutter_launcher_icons:
   android: "launcher_icon"

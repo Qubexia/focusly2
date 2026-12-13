@@ -176,6 +176,10 @@ class ApiEndpoints {
   static const String aiArtifacts = '/v1/ai/artifacts';
   static String aiArtifactsJobById(String jobId) => '$aiArtifacts/jobs/$jobId';
   static const String aiFiles = '/v1/ai/files';
+  static const String aiJobs = '/v1/ai/jobs';
+  static String aiJobById(String id) => '$aiJobs/$id';
+  static String aiQuizAttempts(String artifactId) =>
+      '/v1/ai/quizzes/$artifactId/attempts';
 
   // Auth sessions
   static String authSessionById(String id) => '$sessions/$id';

@@ -6,6 +6,7 @@ import 'package:zakerly/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/subject_style.dart';
+import '../../../ai/data/models/ai_artifact_model.dart';
 import '../../../ai/presentation/pages/ai_artifact_viewer_page.dart';
 import '../../../coins/data/models/coin_models.dart';
 import '../../../coins/presentation/cubit/coins_cubit.dart';
@@ -263,7 +264,7 @@ class _SubjectDetailView extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
-    final artifacts = await cubit.loadChapterArtifacts(chapter.id);
+    final artifacts = _studyPackOnly(await cubit.loadChapterArtifacts(chapter.id));
     if (!context.mounted) return;
 
     if (artifacts.isEmpty) {
@@ -278,7 +279,10 @@ class _SubjectDetailView extends StatelessWidget {
 
     await navigator.push(
       MaterialPageRoute<void>(
-        builder: (_) => AiArtifactViewerPage(artifacts: artifacts),
+        builder: (_) => AiArtifactViewerPage(
+          artifacts: artifacts,
+          subjectName: cubit.state.subject?.name,
+        ),
       ),
     );
   }
@@ -289,7 +293,7 @@ class _SubjectDetailView extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
-    final artifacts = await cubit.loadSubjectArtifacts();
+    final artifacts = _studyPackOnly(await cubit.loadSubjectArtifacts());
     if (!context.mounted) return;
 
     if (artifacts.isEmpty) {
@@ -304,7 +308,10 @@ class _SubjectDetailView extends StatelessWidget {
 
     await navigator.push(
       MaterialPageRoute<void>(
-        builder: (_) => AiArtifactViewerPage(artifacts: artifacts),
+        builder: (_) => AiArtifactViewerPage(
+          artifacts: artifacts,
+          subjectName: cubit.state.subject?.name,
+        ),
       ),
     );
   }
@@ -1629,3 +1636,9 @@ class _GoalDaysPicker extends StatelessWidget {
   }
 }
 
+/// The study-pack viewer shows summary / flashcards / questions only; quizzes,
+/// exams and explanations live in the AI hub.
+List<AiArtifactModel> _studyPackOnly(List<AiArtifactModel> artifacts) {
+  const kinds = {'summary', 'flashcards', 'questions'};
+  return artifacts.where((a) => kinds.contains(a.kind)).toList();
+}

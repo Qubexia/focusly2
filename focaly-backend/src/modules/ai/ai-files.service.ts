@@ -5,7 +5,7 @@ import mongoose, { Connection } from 'mongoose';
 const BUCKET_NAME = 'ai_files';
 
 /**
- * Stores AI source files (PDFs) directly in MongoDB via GridFS so the async
+ * Stores AI source files (PDFs, images, audio) directly in MongoDB via GridFS so the async
  * worker can read them back without any external object storage (no AWS/S3).
  */
 @Injectable()
@@ -31,7 +31,7 @@ export class AiFilesService {
     return new Promise((resolve, reject) => {
       const upload = bucket.openUploadStream(args.filename, {
         contentType: args.contentType,
-        metadata: { userId: args.userId },
+        metadata: { userId: args.userId, contentType: args.contentType },
       });
       upload.on('error', reject);
       upload.on('finish', () => resolve(upload.id.toString()));
@@ -50,6 +50,27 @@ export class AiFilesService {
       .toArray();
 
     return file?.metadata?.userId === userId;
+  }
+
+  /** Content type and size of a file the user owns, or null. */
+  async info(
+    fileId: string,
+    userId: string,
+  ): Promise<{ contentType: string; length: number } | null> {
+    if (!mongoose.isValidObjectId(fileId)) {
+      return null;
+    }
+    const [file] = await this.bucket()
+      .find({ _id: new mongoose.mongo.ObjectId(fileId) }, { limit: 1 })
+      .toArray();
+    if (!file || file.metadata?.userId !== userId) {
+      return null;
+    }
+    const contentType =
+      (file.metadata?.contentType as string | undefined) ??
+      (file as unknown as { contentType?: string }).contentType ??
+      'application/pdf';
+    return { contentType, length: file.length };
   }
 
   /**

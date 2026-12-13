@@ -6,9 +6,14 @@ import 'package:zakerly/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_select_field.dart';
+import '../../../coins/presentation/cubit/coins_cubit.dart';
 import '../../../coins/presentation/widgets/coin_widgets.dart';
+import '../../data/models/ai_models.dart';
 import '../cubit/ai_notes_cubit.dart';
 import '../widgets/ai_job_groups.dart';
+import '../widgets/ai_type_style.dart';
+import 'ai_create_page.dart';
+import 'ai_result_navigation.dart';
 
 class AiNotesHubPage extends StatelessWidget {
   const AiNotesHubPage({super.key});
@@ -53,6 +58,40 @@ class _AiNotesHubView extends StatelessWidget {
 
     if (confirmed == true && context.mounted) {
       await context.read<AiNotesCubit>().deleteJobPack(group.jobId);
+    }
+  }
+
+  Future<void> _openCreate(
+    BuildContext context,
+    AiJobType type,
+    String? subjectId,
+  ) async {
+    final cubit = context.read<AiNotesCubit>();
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AiCreatePage(type: type, subjectId: subjectId),
+      ),
+    );
+    if (subjectId != null) await cubit.loadArtifacts(subjectId);
+  }
+
+  List<String> _pillsFor(AppLocalizations l10n, AiJobGroup group) {
+    switch (group.type) {
+      case AiJobType.studyPack:
+        final cards = group.artifacts
+            .where((a) => a.kind == 'flashcards')
+            .fold<int>(0, (n, a) => n + a.flashcards.length);
+        final questions = group.artifacts
+            .where((a) => a.kind == 'questions')
+            .fold<int>(0, (n, a) => n + a.questions.length);
+        return [l10n.aiCardsCount(cards), l10n.aiQuestionsCount(questions)];
+      case AiJobType.quiz:
+        return [l10n.aiQuestionsCount(group.artifacts.first.quizQuestions.length)];
+      case AiJobType.examQuestions:
+        return [l10n.aiQuestionsCount(group.artifacts.first.examQuestions.length)];
+      case AiJobType.explain:
+      case AiJobType.solve:
+        return const [];
     }
   }
 
@@ -128,26 +167,33 @@ class _AiNotesHubView extends StatelessWidget {
                                 selectedSubject?.name ?? l10n.aiYourSubject,
                             packsCount: jobGroups.length,
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 22),
+                          Text(
+                            l10n.aiHubActionsTitle,
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                          const SizedBox(height: 12),
+                          _ActionsGrid(
+                            onTap: (type) => _openCreate(
+                              context,
+                              type,
+                              state.selectedSubjectId,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
                           _GlassCard(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   l10n.aiBrowsePacksTitle,
-                                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                         fontWeight: FontWeight.w800,
                                       ),
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  l10n.aiBrowsePacksSubtitle,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.copyWith(height: 1.6),
-                                ),
-                                const SizedBox(height: 18),
+                                const SizedBox(height: 12),
                                 AppSelectField<String>(
                                   value: state.selectedSubjectId,
                                   hint: l10n.aiSubjectLabel,
@@ -176,14 +222,14 @@ class _AiNotesHubView extends StatelessWidget {
                           ),
                           const SizedBox(height: 24),
                           Text(
-                            l10n.aiRecentPacksTitle,
+                            l10n.aiRecentResultsTitle,
                             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           Text(
-                            l10n.aiRecentPacksSubtitle,
+                            l10n.aiRecentResultsSubtitle,
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium
@@ -206,8 +252,8 @@ class _AiNotesHubView extends StatelessWidget {
                                     return false;
                                   },
                                   background: Container(
-                                    alignment: Alignment.centerRight,
-                                    padding: const EdgeInsets.only(right: 24),
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    padding: const EdgeInsetsDirectional.only(end: 24),
                                     decoration: BoxDecoration(
                                       color: AppColors.error.withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(26),
@@ -218,30 +264,30 @@ class _AiNotesHubView extends StatelessWidget {
                                     ),
                                   ),
                                   child: _PackListCard(
-                                    title: group.createdAt != null
+                                    type: group.type,
+                                    title: group.title.isNotEmpty
+                                        ? group.title
+                                        : group.type.title(l10n),
+                                    date: group.createdAt != null
                                         ? dateFormat.format(group.createdAt!)
-                                        : l10n.aiStudyPack,
+                                        : '',
                                     preview: group.preview,
-                                    flashcardsCount: group.artifacts
-                                        .where((artifact) => artifact.kind == 'flashcards')
-                                        .fold<int>(
-                                          0,
-                                          (total, artifact) =>
-                                              total + artifact.flashcards.length,
-                                        ),
-                                    questionsCount: group.artifacts
-                                        .where((artifact) => artifact.kind == 'questions')
-                                        .fold<int>(
-                                          0,
-                                          (total, artifact) =>
-                                              total + artifact.questions.length,
-                                        ),
-                                    isRtl: _looksArabic(group.preview),
+                                    pills: _pillsFor(l10n, group),
+                                    isRtl: _looksArabic('${group.title} ${group.preview}'),
                                     isDeleting: state.deletingJobId == group.jobId,
-                                    onTap: () => context.push(
-                                      '/ai-notes/viewer',
-                                      extra: group.artifacts,
-                                    ),
+                                    onTap: () async {
+                                      await openAiResult(
+                                        context,
+                                        group.artifacts,
+                                        subjectName: selectedSubject?.name as String?,
+                                      );
+                                      if (context.mounted &&
+                                          state.selectedSubjectId != null) {
+                                        await context
+                                            .read<AiNotesCubit>()
+                                            .loadArtifacts(state.selectedSubjectId!);
+                                      }
+                                    },
                                     onDelete: () => _confirmDeletePack(context, group),
                                   ),
                                 ),
@@ -419,20 +465,22 @@ class _GlassCard extends StatelessWidget {
 
 class _PackListCard extends StatelessWidget {
   const _PackListCard({
+    required this.type,
     required this.title,
+    required this.date,
     required this.preview,
-    required this.flashcardsCount,
-    required this.questionsCount,
+    required this.pills,
     required this.isRtl,
     required this.isDeleting,
     required this.onTap,
     required this.onDelete,
   });
 
+  final AiJobType type;
   final String title;
+  final String date;
   final String preview;
-  final int flashcardsCount;
-  final int questionsCount;
+  final List<String> pills;
   final bool isRtl;
   final bool isDeleting;
   final VoidCallback onTap;
@@ -441,16 +489,18 @@ class _PackListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final style = AiTypeStyle.of(type);
+    final theme = Theme.of(context);
     return InkWell(
       onTap: isDeleting ? null : onTap,
       borderRadius: BorderRadius.circular(26),
       child: Ink(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.86),
+          color: theme.colorScheme.surface.withValues(alpha: 0.86),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(
-            color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
+            color: theme.dividerColor.withValues(alpha: 0.5),
           ),
         ),
         child: Column(
@@ -462,21 +512,33 @@ class _PackListCard extends StatelessWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
+                    gradient: LinearGradient(colors: style.gradient),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Icon(
-                    Icons.auto_stories_rounded,
-                    color: Colors.white,
-                  ),
+                  child: Icon(style.icon, color: Colors.white),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        type.title(l10n),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: style.color,
                           fontWeight: FontWeight.w800,
                         ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (isDeleting)
@@ -494,30 +556,222 @@ class _PackListCard extends StatelessWidget {
                       color: AppColors.error,
                     ),
                   ),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
               ],
             ),
-            const SizedBox(height: 14),
-            Directionality(
-              textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
-              child: Text(
-                preview,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                textAlign: isRtl ? TextAlign.right : TextAlign.left,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6),
+            if (preview.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Directionality(
+                textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+                child: Text(
+                  preview,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.start,
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
+            ],
+            const SizedBox(height: 12),
             Wrap(
               spacing: 10,
               runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                _InfoPill(label: l10n.aiCardsCount(flashcardsCount)),
-                _InfoPill(label: l10n.aiQuestionsCount(questionsCount)),
+                for (final pill in pills) _InfoPill(label: pill),
+                if (date.isNotEmpty)
+                  Text(date, style: theme.textTheme.bodySmall),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The five AI actions with their current coin price.
+class _ActionsGrid extends StatelessWidget {
+  const _ActionsGrid({required this.onTap});
+
+  final ValueChanged<AiJobType> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CoinsCubit, CoinsState>(
+      buildWhen: (a, b) => a.wallet?.costs != b.wallet?.costs,
+      builder: (context, coins) {
+        final wallet = coins.wallet;
+        Widget tile(AiJobType type, {bool wide = false}) => _ActionTile(
+              type: type,
+              cost: wallet?.costOf(type.key),
+              wide: wide,
+              onTap: () => onTap(type),
+            );
+        return Column(
+          children: [
+            tile(AiJobType.studyPack, wide: true),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: tile(AiJobType.examQuestions)),
+                const SizedBox(width: 12),
+                Expanded(child: tile(AiJobType.quiz)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: tile(AiJobType.explain)),
+                const SizedBox(width: 12),
+                Expanded(child: tile(AiJobType.solve)),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.type,
+    required this.cost,
+    required this.onTap,
+    this.wide = false,
+  });
+
+  final AiJobType type;
+  final int? cost;
+  final bool wide;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final style = AiTypeStyle.of(type);
+    final costChip = cost == null
+        ? const SizedBox.shrink()
+        : Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.22),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CoinIcon(size: 14),
+                const SizedBox(width: 4),
+                Text(
+                  cost == 0 ? l10n.coinsFree : '$cost',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          );
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Ink(
+          height: wide ? 108 : 132,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: style.gradient,
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+            ),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: style.color.withValues(alpha: 0.22),
+                blurRadius: 16,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: wide
+              ? Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(style.icon, color: Colors.white, size: 30),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            type.title(l10n),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            type.subtitle(l10n),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.9),
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    costChip,
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(style.icon, color: Colors.white, size: 30),
+                        const Spacer(),
+                        costChip,
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(
+                      type.title(l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      type.subtitle(l10n),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
