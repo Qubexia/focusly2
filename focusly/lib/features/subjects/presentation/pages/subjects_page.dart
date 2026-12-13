@@ -355,6 +355,8 @@ class _SubjectsView extends StatelessWidget {
     final draft = await showModalBottomSheet<_SubjectDraft>(
       context: context,
       isScrollControlled: true,
+      // A tall form must stop below the status bar.
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => _SubjectEditorSheet(
         subject: subject,
