@@ -2,7 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model, UpdateQuery } from 'mongoose';
 
-import { Subject, SubjectDocument } from './schemas/subject.schema';
+import { Subject, SubjectDocument, SubjectKind } from './schemas/subject.schema';
+
+export type SubjectKindFilter = SubjectKind | 'all';
 
 export interface CreateSubjectInput {
   userId: string;
@@ -10,6 +12,8 @@ export interface CreateSubjectInput {
   color?: string | null;
   icon?: string | null;
   dailyTargetMinutes?: number;
+  kind?: SubjectKind;
+  description?: string | null;
 }
 
 @Injectable()
@@ -32,11 +36,18 @@ export class SubjectsRepository {
     return this.subjectModel.findById(id).exec();
   }
 
-  findAllByUser(userId: string, includeArchived = false): Promise<SubjectDocument[]> {
+  findAllByUser(
+    userId: string,
+    includeArchived = false,
+    kind: SubjectKindFilter = 'academic',
+  ): Promise<SubjectDocument[]> {
     const filter: FilterQuery<SubjectDocument> = { userId };
     if (!includeArchived) {
       filter.isArchived = false;
     }
+    // Subjects created before `kind` existed have no value and are academic.
+    if (kind === 'academic') filter.kind = { $ne: 'skill' };
+    if (kind === 'skill') filter.kind = 'skill';
     return this.subjectModel.find(filter).sort({ createdAt: -1 }).exec();
   }
 

@@ -1167,5 +1167,63 @@
         "type": "int"
       }
     }
+  },
+  "homeSkillsBannerTitle": "Learn a new skill",
+  "homeSkillsBannerSubtitle": "Build your own course and track every lesson.",
+  "skillsTitle": "My skills",
+  "skillsNewSkill": "New skill",
+  "skillsHeroTitle": "Learn something new",
+  "skillsHeroSubtitle": "Turn any skill into a course with lessons, a schedule and AI help.",
+  "skillsActiveCount": "{count, plural, =0{No skills yet} =1{1 skill} other{{count} skills}}",
+  "@skillsActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsEmptyTitle": "No skills yet",
+  "skillsEmptyDescription": "Add something you want to learn, like guitar, drawing or coding, then split it into lessons.",
+  "skillsCreateSkill": "Add skill",
+  "skillsEditSkill": "Edit skill",
+  "skillsEditorSubtitle": "Name the skill, describe your goal and pick a look.",
+  "skillsNameLabel": "Skill name",
+  "skillsNameHint": "e.g. Guitar",
+  "skillsDescriptionLabel": "Your goal (optional)",
+  "skillsDescriptionHint": "Play five songs by the summer",
+  "skillsCreateSuccess": "Skill added.",
+  "skillsArchiveTitle": "Archive skill?",
+  "skillsArchiveMessage": "“{name}” will be removed from your skills.",
+  "@skillsArchiveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsIntroTitle": "Learn a new skill",
+  "skillsIntroBody": "Pick anything you want to learn and build a course around it.",
+  "skillsIntroLessons": "Split it into lessons and tick them off one by one.",
+  "skillsIntroSchedule": "Plan study sessions and get reminders.",
+  "skillsIntroAi": "Use AI Studio to summarise, explain and quiz yourself.",
+  "skillsIntroPoints": "Earn points for every lesson and session you finish.",
+  "skillsIntroStart": "Get started",
+  "skillsLessonsHeader": "Lessons",
+  "skillsLessonsSubtitle": "Break the skill into small lessons and tick each one off.",
+  "skillsAddLesson": "Add lesson",
+  "skillsAddFirstLesson": "Add your first lesson",
+  "skillsNoLessonsTitle": "No lessons yet",
+  "skillsNoLessonsDescription": "Add the first lesson you want to learn.",
+  "skillsLessonTitleLabel": "Lesson title",
+  "skillsLessonsDone": "Lessons done",
+  "skillsAiToolsTitle": "Learn with AI",
+  "skillsAiToolsSubtitle": "Pick a tool to use with this skill.",
+  "pointsEarnedToast": "{points, plural, =1{You earned 1 point} other{You earned {points} points}}",
+  "@pointsEarnedToast": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -26,6 +26,8 @@ export function PlatformSettingsPage(): JSX.Element {
   const updateMut = useUpdatePlatformSettings();
 
   const [welcomeCoins, setWelcomeCoins] = useState('20');
+  const [pointsPerSession, setPointsPerSession] = useState('10');
+  const [pointsPerChapter, setPointsPerChapter] = useState('20');
   const [costs, setCosts] = useState<Record<AiFeature, string>>(
     () => Object.fromEntries(AI_FEATURES.map((f) => [f, '0'])) as Record<AiFeature, string>,
   );
@@ -37,6 +39,8 @@ export function PlatformSettingsPage(): JSX.Element {
   useEffect(() => {
     if (data) {
       setWelcomeCoins(String(data.welcomeCoins));
+      setPointsPerSession(String(data.pointsPerSession ?? 10));
+      setPointsPerChapter(String(data.pointsPerChapter ?? 20));
       setCosts(
         Object.fromEntries(
           AI_FEATURES.map((f) => [f, String(data.aiFeatureCosts[f])]),
@@ -70,9 +74,22 @@ export function PlatformSettingsPage(): JSX.Element {
       toast.error('Welcome coins must be a whole number ≥ 0');
       return;
     }
+    const sessionPts = pointsPerSession.trim() === '' ? NaN : Number(pointsPerSession);
+    const chapterPts = pointsPerChapter.trim() === '' ? NaN : Number(pointsPerChapter);
+    for (const [label, value] of [
+      ['Points per study session', sessionPts],
+      ['Points per lesson', chapterPts],
+    ] as const) {
+      if (!Number.isInteger(value) || value < 0 || value > 10000) {
+        toast.error(`${label} must be a whole number between 0 and 10000`);
+        return;
+      }
+    }
     updateMut.mutate(
       {
         welcomeCoins: welcome,
+        pointsPerSession: sessionPts,
+        pointsPerChapter: chapterPts,
         aiFeatureCosts,
         aiHourlyLimit: Number(aiHourlyLimit),
         maintenanceMode: maintenanceMode === 'true',
@@ -94,7 +111,7 @@ export function PlatformSettingsPage(): JSX.Element {
           <Settings2 className="h-6 w-6" /> Platform Settings
         </h1>
         <p className="text-sm text-muted-foreground">
-          Coin prices of AI features, the welcome gift, AI rate limits and maintenance mode.
+          Coin prices of AI features, the welcome gift, study points, AI rate limits and maintenance mode.
         </p>
       </div>
 
@@ -210,6 +227,48 @@ export function PlatformSettingsPage(): JSX.Element {
                     </p>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-sm font-semibold">Study points</h3>
+                <p className="text-xs text-muted-foreground">
+                  Points users earn for studying. Each session day and each lesson pays out once;
+                  0 turns that reward off.
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="pointsPerSession">Points per study session</Label>
+                  <Input
+                    id="pointsPerSession"
+                    type="number"
+                    min={0}
+                    max={10000}
+                    step={1}
+                    value={pointsPerSession}
+                    onChange={(e) => setPointsPerSession(e.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    When a scheduled session is completed.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="pointsPerChapter">Points per lesson / chapter</Label>
+                  <Input
+                    id="pointsPerChapter"
+                    type="number"
+                    min={0}
+                    max={10000}
+                    step={1}
+                    value={pointsPerChapter}
+                    onChange={(e) => setPointsPerChapter(e.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    The first time a lesson or chapter is ticked off.
+                  </p>
+                </div>
               </div>
             </div>
 

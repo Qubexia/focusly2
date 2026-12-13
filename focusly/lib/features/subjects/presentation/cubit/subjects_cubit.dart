@@ -9,16 +9,21 @@ import '../../data/repositories/subjects_repository.dart';
 part 'subjects_state.dart';
 
 class SubjectsCubit extends Cubit<SubjectsState> {
-  SubjectsCubit({SubjectsRepository? repository})
+  SubjectsCubit({SubjectsRepository? repository, this.kind = 'academic'})
     : _repository = repository ?? SubjectsRepository(),
       super(const SubjectsState());
 
   final SubjectsRepository _repository;
 
+  /// 'academic' for school subjects, 'skill' for self-learning courses.
+  final String kind;
+
+  bool get isSkills => kind == 'skill';
+
   Future<void> loadSubjects() async {
     emit(state.copyWith(isLoading: true, clearFeedback: true));
     try {
-      final subjects = await _repository.getSubjects();
+      final subjects = await _repository.getSubjects(kind: kind);
       emit(
         state.copyWith(
           isLoading: false,
@@ -54,6 +59,7 @@ class SubjectsCubit extends Cubit<SubjectsState> {
     required int dailyTargetMinutes,
     String? goalType,
     List<int>? goalDays,
+    String? description,
   }) async {
     emit(state.copyWith(isSaving: true, clearFeedback: true));
     try {
@@ -64,13 +70,17 @@ class SubjectsCubit extends Cubit<SubjectsState> {
         dailyTargetMinutes: dailyTargetMinutes,
         goalType: goalType,
         goalDays: goalDays,
+        kind: isSkills ? 'skill' : null,
+        description: description,
       );
       emit(
         state.copyWith(
           isSaving: false,
           subjects: [created, ...state.subjects],
           feedbackType: SubjectsFeedbackType.success,
-          feedbackMessage: AppL10n.current.subjectsCreateSuccess,
+          feedbackMessage: isSkills
+              ? AppL10n.current.skillsCreateSuccess
+              : AppL10n.current.subjectsCreateSuccess,
         ),
       );
       return true;
@@ -103,6 +113,7 @@ class SubjectsCubit extends Cubit<SubjectsState> {
     required int dailyTargetMinutes,
     String? goalType,
     List<int>? goalDays,
+    String? description,
   }) async {
     emit(state.copyWith(isSaving: true, clearFeedback: true));
     try {
@@ -114,6 +125,7 @@ class SubjectsCubit extends Cubit<SubjectsState> {
         dailyTargetMinutes: dailyTargetMinutes,
         goalType: goalType,
         goalDays: goalDays,
+        description: description,
       );
 
       final nextSubjects = state.subjects

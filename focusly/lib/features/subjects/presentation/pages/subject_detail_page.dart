@@ -7,7 +7,10 @@ import 'package:zakerly/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/subject_style.dart';
 import '../../../ai/data/models/ai_artifact_model.dart';
+import '../../../ai/data/models/ai_models.dart';
+import '../../../ai/presentation/pages/ai_create_page.dart';
 import '../../../ai/presentation/pages/ai_artifact_viewer_page.dart';
+import '../../../ai/presentation/widgets/ai_type_style.dart';
 import '../../../coins/data/models/coin_models.dart';
 import '../../../coins/presentation/cubit/coins_cubit.dart';
 import '../../../coins/presentation/widgets/coin_widgets.dart';
@@ -79,6 +82,7 @@ class _SubjectDetailView extends StatelessWidget {
         final subject = state.subject;
         final progress = state.progress;
         final isDark = Theme.of(context).brightness == Brightness.dark;
+        final isSkill = subject?.isSkill ?? false;
 
         return Scaffold(
           appBar: AppBar(
@@ -100,7 +104,9 @@ class _SubjectDetailView extends StatelessWidget {
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   icon: const Icon(Icons.add_rounded),
-                  label: Text(l10n.subjectsAddChapter),
+                  label: Text(
+                    isSkill ? l10n.skillsAddLesson : l10n.subjectsAddChapter,
+                  ),
                 ),
           body: state.isLoading && subject == null
               ? const Center(child: CircularProgressIndicator())
@@ -129,12 +135,15 @@ class _SubjectDetailView extends StatelessWidget {
                               chaptersTotal: progress?.chaptersTotal ?? 0,
                             ),
                             const SizedBox(height: 16),
-                            _SubjectAiCard(
-                              isAnalyzing: state.isAnalyzingSubject,
-                              onUpload: () =>
-                                  _pickAndAnalyzeSubjectPdf(context),
-                              onView: () => _openSubjectMaterials(context),
-                            ),
+                            if (isSkill)
+                              _SkillAiToolsCard(subjectId: subject.id)
+                            else
+                              _SubjectAiCard(
+                                isAnalyzing: state.isAnalyzingSubject,
+                                onUpload: () =>
+                                    _pickAndAnalyzeSubjectPdf(context),
+                                onView: () => _openSubjectMaterials(context),
+                              ),
                             const SizedBox(height: 24),
                             SubjectPlannerSection(
                               subjectId: subject.id,
@@ -151,7 +160,9 @@ class _SubjectDetailView extends StatelessWidget {
                             ),
                             const SizedBox(height: 24),
                             Text(
-                              l10n.subjectsChaptersHeader,
+                              isSkill
+                                  ? l10n.skillsLessonsHeader
+                                  : l10n.subjectsChaptersHeader,
                               style: Theme.of(context)
                                   .textTheme
                                   .titleLarge
@@ -159,7 +170,9 @@ class _SubjectDetailView extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              l10n.subjectsChaptersSubtitle,
+                              isSkill
+                                  ? l10n.skillsLessonsSubtitle
+                                  : l10n.subjectsChaptersSubtitle,
                               style: Theme.of(context)
                                   .textTheme
                                   .bodySmall
@@ -173,6 +186,7 @@ class _SubjectDetailView extends StatelessWidget {
                           ],
                           if (state.chapters.isEmpty)
                             _SubjectEmptyChapters(
+                              isSkill: isSkill,
                               onPressed: () => _openChapterEditor(context),
                             )
                           else
@@ -215,12 +229,14 @@ class _SubjectDetailView extends StatelessWidget {
     ChapterModel? chapter,
   }) async {
     // New chapters can attach a PDF for AI analysis; editing only renames.
+    final isSkill =
+        context.read<SubjectDetailCubit>().state.subject?.isSkill ?? false;
     if (chapter == null) {
       final draft = await showModalBottomSheet<_ChapterDraft>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (sheetContext) => const _ChapterCreateSheet(),
+        builder: (sheetContext) => _ChapterCreateSheet(isSkill: isSkill),
       );
 
       if (draft == null || !context.mounted) return;
@@ -241,7 +257,9 @@ class _SubjectDetailView extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => _TextEditorSheet(
         title: l10n.subjectsEditChapter,
-        hintText: l10n.subjectsChapterTitleLabel,
+        hintText: isSkill
+            ? l10n.skillsLessonTitleLabel
+            : l10n.subjectsChapterTitleLabel,
         initialValue: chapter.title,
         submitLabel: l10n.subjectsSaveChanges,
       ),
@@ -361,6 +379,7 @@ class _SubjectDetailView extends StatelessWidget {
           dailyTargetMinutes: draft.dailyTargetMinutes,
           goalType: draft.goalType,
           goalDays: draft.goalDays,
+          description: draft.description,
         );
   }
 }
@@ -423,6 +442,14 @@ class _SubjectOverviewCard extends StatelessWidget {
                           ),
                     ),
                     const SizedBox(height: 4),
+                    if (subject.isSkill &&
+                        (subject.description ?? '').isNotEmpty) ...[
+                      Text(
+                        subject.description!,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 4),
+                    ],
                     Text(
                       subject.goalType == 'weekly'
                           ? l10n.subjectsMinutesPlannedWeekly(
@@ -455,7 +482,9 @@ class _SubjectOverviewCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _OverviewStat(
-                  label: l10n.subjectsChaptersDone,
+                  label: subject.isSkill
+                      ? l10n.skillsLessonsDone
+                      : l10n.subjectsChaptersDone,
                   value: '$chaptersCompleted/$chaptersTotal',
                   color: AppColors.secondary,
                 ),
@@ -525,9 +554,10 @@ class _OverviewStat extends StatelessWidget {
 }
 
 class _SubjectEmptyChapters extends StatelessWidget {
-  const _SubjectEmptyChapters({required this.onPressed});
+  const _SubjectEmptyChapters({required this.onPressed, this.isSkill = false});
 
   final VoidCallback onPressed;
+  final bool isSkill;
 
   @override
   Widget build(BuildContext context) {
@@ -560,14 +590,16 @@ class _SubjectEmptyChapters extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            l10n.subjectsNoChaptersTitle,
+            isSkill ? l10n.skillsNoLessonsTitle : l10n.subjectsNoChaptersTitle,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.subjectsNoChaptersDescription,
+            isSkill
+                ? l10n.skillsNoLessonsDescription
+                : l10n.subjectsNoChaptersDescription,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: isDark
@@ -580,7 +612,11 @@ class _SubjectEmptyChapters extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: onPressed,
-              child: Text(l10n.subjectsAddFirstChapter),
+              child: Text(
+                isSkill
+                    ? l10n.skillsAddFirstLesson
+                    : l10n.subjectsAddFirstChapter,
+              ),
             ),
           ),
         ],
@@ -683,6 +719,113 @@ class _ChapterTile extends StatelessWidget {
         ),
       ),
     ),
+    );
+  }
+}
+
+/// AI Studio entry for a skill course: every AI tool, opened for this skill.
+class _SkillAiToolsCard extends StatelessWidget {
+  const _SkillAiToolsCard({required this.subjectId});
+
+  final String subjectId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.surfaceDark : Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome_rounded, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Text(
+                l10n.skillsAiToolsTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.skillsAiToolsSubtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: isDark
+                  ? AppColors.textSecondaryDark
+                  : AppColors.textSecondaryLight,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final type in AiJobType.values)
+                _SkillAiToolChip(
+                  type: type,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          AiCreatePage(type: type, subjectId: subjectId),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkillAiToolChip extends StatelessWidget {
+  const _SkillAiToolChip({required this.type, required this.onTap});
+
+  final AiJobType type;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = AiTypeStyle.of(type);
+
+    return Material(
+      color: style.color.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(style.icon, color: style.color, size: 18),
+              const SizedBox(width: 6),
+              Text(
+                type.title(l10n),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: style.color,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -806,7 +949,9 @@ class _ChapterDraft {
 }
 
 class _ChapterCreateSheet extends StatefulWidget {
-  const _ChapterCreateSheet();
+  const _ChapterCreateSheet({this.isSkill = false});
+
+  final bool isSkill;
 
   @override
   State<_ChapterCreateSheet> createState() => _ChapterCreateSheetState();
@@ -869,7 +1014,9 @@ class _ChapterCreateSheetState extends State<_ChapterCreateSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.subjectsAddChapter,
+                  widget.isSkill
+                      ? l10n.skillsAddLesson
+                      : l10n.subjectsAddChapter,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -878,7 +1025,9 @@ class _ChapterCreateSheetState extends State<_ChapterCreateSheet> {
                 TextFormField(
                   controller: _controller,
                   decoration: InputDecoration(
-                    labelText: l10n.subjectsChapterTitleLabel,
+                    labelText: widget.isSkill
+                        ? l10n.skillsLessonTitleLabel
+                        : l10n.subjectsChapterTitleLabel,
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -943,7 +1092,11 @@ class _ChapterCreateSheetState extends State<_ChapterCreateSheet> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: _submit,
-                    child: Text(l10n.subjectsAddChapter),
+                    child: Text(
+                      widget.isSkill
+                          ? l10n.skillsAddLesson
+                          : l10n.subjectsAddChapter,
+                    ),
                   ),
                 ),
               ],
@@ -1287,6 +1440,7 @@ class _SubjectEditorSheet extends StatefulWidget {
 
 class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
   late final TextEditingController _nameController;
+  late final TextEditingController _descriptionController;
   late double _dailyTargetMinutes;
   late String _selectedColorHex;
   late String _selectedIconKey;
@@ -1298,6 +1452,9 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.subject.name);
+    _descriptionController = TextEditingController(
+      text: widget.subject.description ?? '',
+    );
     _dailyTargetMinutes = widget.subject.dailyTargetMinutes.toDouble();
     _selectedColorHex =
         widget.subject.color ?? SubjectPalette.options.first.hex;
@@ -1345,7 +1502,9 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  l10n.subjectsEditSubject,
+                  widget.subject.isSkill
+                      ? l10n.skillsEditSkill
+                      : l10n.subjectsEditSubject,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -1363,7 +1522,9 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
                 TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(
-                    labelText: l10n.subjectsSubjectNameLabel,
+                    labelText: widget.subject.isSkill
+                        ? l10n.skillsNameLabel
+                        : l10n.subjectsSubjectNameLabel,
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -1372,6 +1533,20 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
                     return null;
                   },
                 ),
+                if (widget.subject.isSkill) ...[
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _descriptionController,
+                    minLines: 2,
+                    maxLines: 4,
+                    maxLength: 1000,
+                    decoration: InputDecoration(
+                      labelText: l10n.skillsDescriptionLabel,
+                      hintText: l10n.skillsDescriptionHint,
+                      alignLabelWithHint: true,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
                 Text(
                   l10n.subjectsColorLabel,
@@ -1486,6 +1661,9 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
         dailyTargetMinutes: _dailyTargetMinutes.round(),
         goalType: _goalType,
         goalDays: (_goalDays.toList()..sort()),
+        description: widget.subject.isSkill
+            ? _descriptionController.text.trim()
+            : null,
       ),
     );
   }
@@ -1499,6 +1677,7 @@ class _SubjectDraft {
     required this.dailyTargetMinutes,
     required this.goalType,
     required this.goalDays,
+    this.description,
   });
 
   final String name;
@@ -1507,6 +1686,7 @@ class _SubjectDraft {
   final int dailyTargetMinutes;
   final String goalType; // 'daily' | 'weekly'
   final List<int> goalDays;
+  final String? description;
 }
 
 class _GoalTypeToggle extends StatelessWidget {

@@ -88,14 +88,18 @@ class SchedulesRemoteDataSource {
   }
 
   /// Marks a single occurrence (by local 'YYYY-MM-DD' date) of a schedule done.
-  Future<void> completeSchedule({
+  /// Returns the points the server awarded (0 if the day was already done).
+  Future<int> completeSchedule({
     required String id,
     required String date,
   }) async {
-    await _dio.post(
+    final response = await _dio.post(
       ApiEndpoints.scheduleComplete(id),
       data: {'date': date},
     );
+    final data = response.data;
+    final points = data is Map ? data['pointsEarned'] : null;
+    return points is num ? points.toInt() : 0;
   }
 
   /// Returns completed occurrences in a date range as `scheduleId|date` keys.

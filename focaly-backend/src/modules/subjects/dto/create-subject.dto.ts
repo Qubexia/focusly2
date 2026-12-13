@@ -1,5 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import {
+  IsArray,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class CreateSubjectDto {
   @ApiProperty({ example: 'Physics 101' })
@@ -35,4 +45,15 @@ export class CreateSubjectDto {
   @Min(0, { each: true })
   @Max(6, { each: true })
   goalDays?: number[];
+
+  @ApiPropertyOptional({ example: 'skill', enum: ['academic', 'skill'] })
+  @IsOptional()
+  @IsIn(['academic', 'skill'])
+  kind?: 'academic' | 'skill';
+
+  @ApiPropertyOptional({ example: 'Learn to read music and play simple songs.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  description?: string;
 }

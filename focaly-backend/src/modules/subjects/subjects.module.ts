@@ -3,6 +3,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { PlatformSettingsModule } from '../platform-settings/platform-settings.module';
+import { PointsModule } from '../points/points.module';
 import { UsersModule } from '../users/users.module';
 
 import { ChaptersRepository } from './chapters.repository';
@@ -22,6 +23,7 @@ import { SubjectsService } from './subjects.service';
     ]),
     CqrsModule,
     PlatformSettingsModule,
+    PointsModule,
     UsersModule,
   ],
   controllers: [SubjectsController],

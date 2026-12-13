@@ -23,6 +23,11 @@ export class Chapter {
   @Prop({ type: Date, default: null })
   completedAt!: Date | null;
 
+  // Set the first time the chapter is completed so un-ticking and re-ticking
+  // it never awards points twice.
+  @Prop({ type: Boolean, default: false })
+  pointsAwarded!: boolean;
+
   createdAt!: Date;
   updatedAt!: Date;
 }

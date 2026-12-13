@@ -9,8 +9,16 @@ class SubjectsRepository {
   SubjectsRepository({SubjectsRemoteDataSource? remoteDataSource})
     : _remoteDataSource = remoteDataSource ?? SubjectsRemoteDataSource();
 
-  Future<List<SubjectModel>> getSubjects({bool includeArchived = false}) {
-    return _remoteDataSource.getSubjects(includeArchived: includeArchived);
+  /// [kind] is 'academic' (default), 'skill' or 'all'. Pickers that list
+  /// every subject the user studies (AI, schedules, focus timer) pass 'all'.
+  Future<List<SubjectModel>> getSubjects({
+    bool includeArchived = false,
+    String kind = 'academic',
+  }) {
+    return _remoteDataSource.getSubjects(
+      includeArchived: includeArchived,
+      kind: kind,
+    );
   }
 
   Future<SubjectModel> createSubject({
@@ -20,6 +28,8 @@ class SubjectsRepository {
     required int dailyTargetMinutes,
     String? goalType,
     List<int>? goalDays,
+    String? kind,
+    String? description,
   }) {
     return _remoteDataSource.createSubject(
       name: name,
@@ -28,6 +38,8 @@ class SubjectsRepository {
       dailyTargetMinutes: dailyTargetMinutes,
       goalType: goalType,
       goalDays: goalDays,
+      kind: kind,
+      description: description,
     );
   }
 
@@ -39,6 +51,7 @@ class SubjectsRepository {
     required int dailyTargetMinutes,
     String? goalType,
     List<int>? goalDays,
+    String? description,
   }) {
     return _remoteDataSource.updateSubject(
       id: id,
@@ -48,6 +61,7 @@ class SubjectsRepository {
       dailyTargetMinutes: dailyTargetMinutes,
       goalType: goalType,
       goalDays: goalDays,
+      description: description,
     );
   }
 

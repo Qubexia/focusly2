@@ -1,13 +1,17 @@
 import { NotFoundException } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 
+import { PointsService } from '../../../src/modules/points/points.service';
 import { StudySchedulesRepository } from '../../../src/modules/study-schedules/study-schedules.repository';
 import { StudySchedulesService } from '../../../src/modules/study-schedules/study-schedules.service';
+import { SubjectsRepository } from '../../../src/modules/subjects/subjects.repository';
 
 describe('StudySchedulesService completions', () => {
   let service: StudySchedulesService;
   let repo: jest.Mocked<StudySchedulesRepository>;
   let eventBus: jest.Mocked<EventBus>;
+  let subjects: jest.Mocked<SubjectsRepository>;
+  let points: jest.Mocked<PointsService>;
 
   const ownedSchedule = { _id: 'sched-1', userId: { toString: () => 'user-1' } };
 
@@ -17,20 +21,34 @@ describe('StudySchedulesService completions', () => {
       upsertCompletion: jest.fn(),
       findCompletionsByUserInRange: jest.fn(),
       deleteCompletionsBySchedule: jest.fn(),
+      create: jest.fn(),
     } as unknown as jest.Mocked<StudySchedulesRepository>;
     eventBus = { publish: jest.fn() } as unknown as jest.Mocked<EventBus>;
-    service = new StudySchedulesService(repo, eventBus);
+    subjects = { findActiveById: jest.fn() } as unknown as jest.Mocked<SubjectsRepository>;
+    points = { award: jest.fn().mockResolvedValue(10) } as unknown as jest.Mocked<PointsService>;
+    service = new StudySchedulesService(repo, eventBus, subjects, points);
   });
 
   describe('complete', () => {
-    it('upserts a completion for an owned schedule', async () => {
+    it('upserts a completion for an owned schedule and awards session points', async () => {
       repo.findById.mockResolvedValue(ownedSchedule as never);
-      repo.upsertCompletion.mockResolvedValue({} as never);
+      repo.upsertCompletion.mockResolvedValue(true);
 
       const result = await service.complete('user-1', 'sched-1', '2026-06-20');
 
       expect(repo.upsertCompletion).toHaveBeenCalledWith('user-1', 'sched-1', '2026-06-20');
-      expect(result).toEqual({ scheduleId: 'sched-1', date: '2026-06-20' });
+      expect(points.award).toHaveBeenCalledWith('user-1', 'session');
+      expect(result).toEqual({ scheduleId: 'sched-1', date: '2026-06-20', pointsEarned: 10 });
+    });
+
+    it('awards nothing when the day was already completed', async () => {
+      repo.findById.mockResolvedValue(ownedSchedule as never);
+      repo.upsertCompletion.mockResolvedValue(false);
+
+      const result = await service.complete('user-1', 'sched-1', '2026-06-20');
+
+      expect(points.award).not.toHaveBeenCalled();
+      expect(result.pointsEarned).toBe(0);
     });
 
     it("rejects completing another user's schedule", async () => {
@@ -43,6 +61,23 @@ describe('StudySchedulesService completions', () => {
         NotFoundException,
       );
       expect(repo.upsertCompletion).not.toHaveBeenCalled();
+      expect(points.award).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('create', () => {
+    it("refuses to schedule another user's subject", async () => {
+      subjects.findActiveById.mockResolvedValue(null);
+
+      await expect(
+        service.create('user-1', 'subj-x', {
+          title: 'Study',
+          startAt: '2026-06-20T10:00:00.000Z',
+          daysOfWeek: [1],
+        }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(subjects.findActiveById).toHaveBeenCalledWith('user-1', 'subj-x');
+      expect(repo.create).not.toHaveBeenCalled();
     });
   });
 

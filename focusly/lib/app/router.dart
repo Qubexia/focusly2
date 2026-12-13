@@ -107,6 +107,10 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const SubjectsPage(),
     ),
     GoRoute(
+      path: '/skills',
+      builder: (context, state) => const SubjectsPage(kind: 'skill'),
+    ),
+    GoRoute(
       path: '/subjects/:id',
       builder: (context, state) =>
           SubjectDetailPage(subjectId: state.pathParameters['id']!),

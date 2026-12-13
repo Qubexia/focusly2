@@ -6,6 +6,10 @@ class ChapterModel {
   final bool completed;
   final DateTime? completedAt;
 
+  /// Points the server awarded for the request that returned this chapter
+  /// (non-zero only the first time it is completed).
+  final int pointsEarned;
+
   const ChapterModel({
     required this.id,
     required this.subjectId,
@@ -13,6 +17,7 @@ class ChapterModel {
     required this.order,
     required this.completed,
     this.completedAt,
+    this.pointsEarned = 0,
   });
 
   factory ChapterModel.fromJson(Map<String, dynamic> json) {
@@ -23,6 +28,7 @@ class ChapterModel {
       order: _asInt(json['order'], fallback: 0),
       completed: (json['completed'] ?? false) as bool,
       completedAt: _parseDate(json['completedAt']),
+      pointsEarned: _asInt(json['pointsEarned'], fallback: 0),
     );
   }
 

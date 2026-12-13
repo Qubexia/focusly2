@@ -110,7 +110,7 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
   Future<void> _loadSubjects() async {
     try {
       final repo = SubjectsRepository();
-      final subjects = await repo.getSubjects();
+      final subjects = await repo.getSubjects(kind: 'all');
       if (mounted) {
         setState(() {
           _subjects = subjects;

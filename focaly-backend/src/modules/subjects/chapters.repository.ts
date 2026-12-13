@@ -32,6 +32,21 @@ export class ChaptersRepository {
     return this.chapterModel.findOne({ _id: chapterId, subjectId }).exec();
   }
 
+  /**
+   * Atomically flips pointsAwarded on a completed chapter. Returns true only
+   * for the single call that made the flip, so points are awarded once even
+   * if the chapter is toggled repeatedly or two requests race.
+   */
+  async claimPoints(chapterId: string): Promise<boolean> {
+    const res = await this.chapterModel
+      .updateOne(
+        { _id: chapterId, completed: true, pointsAwarded: { $ne: true } },
+        { $set: { pointsAwarded: true } },
+      )
+      .exec();
+    return res.modifiedCount === 1;
+  }
+
   updateById(
     chapterId: string,
     update: Partial<Pick<Chapter, 'title' | 'order' | 'completed' | 'completedAt'>>,

@@ -240,6 +240,8 @@ export interface PlatformSettings {
   maintenanceMessage: string | null;
   aiFeatureCosts: AiFeatureCosts;
   welcomeCoins: number;
+  pointsPerSession: number;
+  pointsPerChapter: number;
   pricing: Pricing;
   updatedAt: string | null;
 }
@@ -256,6 +258,8 @@ export interface UpdatePlatformSettingsPayload {
   currency?: string | null;
   aiFeatureCosts?: Partial<AiFeatureCosts>;
   welcomeCoins?: number;
+  pointsPerSession?: number;
+  pointsPerChapter?: number;
 }
 
 export interface AiTestResult {

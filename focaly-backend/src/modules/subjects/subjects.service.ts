@@ -6,7 +6,7 @@ import { UsersRepository } from '../users/users.repository';
 
 import { ChaptersRepository } from './chapters.repository';
 import { CreateSubjectDto, UpdateSubjectDto } from './dto';
-import { SubjectsRepository } from './subjects.repository';
+import { SubjectKindFilter, SubjectsRepository } from './subjects.repository';
 
 @Injectable()
 export class SubjectsService {
@@ -26,11 +26,15 @@ export class SubjectsService {
       });
     }
 
-    return this.subjectsRepository.create({ userId, ...dto });
+    return this.subjectsRepository.create({
+      userId,
+      ...dto,
+      description: dto.description?.trim() || null,
+    });
   }
 
-  async findAll(userId: string, includeArchived = false) {
-    return this.subjectsRepository.findAllByUser(userId, includeArchived);
+  async findAll(userId: string, includeArchived = false, kind: SubjectKindFilter = 'academic') {
+    return this.subjectsRepository.findAllByUser(userId, includeArchived, kind);
   }
 
   async findOne(userId: string, id: string) {
@@ -62,6 +66,8 @@ export class SubjectsService {
         ...(dto.goalType !== undefined && { goalType: dto.goalType }),
         ...(dto.goalDays !== undefined && { goalDays: dto.goalDays }),
         ...(dto.isArchived !== undefined && { isArchived: dto.isArchived }),
+        ...(dto.kind !== undefined && { kind: dto.kind }),
+        ...(dto.description !== undefined && { description: dto.description.trim() || null }),
       },
     });
     if (!updated) {
@@ -86,7 +92,8 @@ export class SubjectsService {
     await this.subjectsRepository.softDelete(id);
   }
 
-  async getProgress(subjectId: string) {
+  async getProgress(userId: string, subjectId: string) {
+    await this.findOne(userId, subjectId);
     const stats = await this.chaptersRepository.getStats(subjectId);
     return {
       progressPercent: stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0,

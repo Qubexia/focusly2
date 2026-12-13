@@ -2347,4 +2347,145 @@ class AppLocalizationsAr extends AppLocalizations {
   String aiPdfPage(int page, int total) {
     return 'صفحة $page من $total';
   }
+
+  @override
+  String get homeSkillsBannerTitle => 'تعلّم مهارة جديدة';
+
+  @override
+  String get homeSkillsBannerSubtitle => 'اصنع دورتك الخاصة وتابع كل درس فيها.';
+
+  @override
+  String get skillsTitle => 'مهاراتي';
+
+  @override
+  String get skillsNewSkill => 'مهارة جديدة';
+
+  @override
+  String get skillsHeroTitle => 'تعلّم شيئًا جديدًا';
+
+  @override
+  String get skillsHeroSubtitle =>
+      'حوّل أي مهارة إلى دورة لها دروس وجدول ومساعدة بالذكاء الاصطناعي.';
+
+  @override
+  String skillsActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهارة',
+      many: '$count مهارة',
+      few: '$count مهارات',
+      two: 'مهارتان',
+      one: 'مهارة واحدة',
+      zero: 'لا مهارات بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skillsEmptyTitle => 'لا توجد مهارات بعد';
+
+  @override
+  String get skillsEmptyDescription =>
+      'أضف شيئًا تريد تعلّمه مثل الجيتار أو الرسم أو البرمجة، ثم قسّمه إلى دروس.';
+
+  @override
+  String get skillsCreateSkill => 'إضافة مهارة';
+
+  @override
+  String get skillsEditSkill => 'تعديل المهارة';
+
+  @override
+  String get skillsEditorSubtitle => 'سمِّ المهارة وصِف هدفك واختر شكلها.';
+
+  @override
+  String get skillsNameLabel => 'اسم المهارة';
+
+  @override
+  String get skillsNameHint => 'مثال: الجيتار';
+
+  @override
+  String get skillsDescriptionLabel => 'هدفك (اختياري)';
+
+  @override
+  String get skillsDescriptionHint => 'أن أعزف خمس أغانٍ قبل الصيف';
+
+  @override
+  String get skillsCreateSuccess => 'تمت إضافة المهارة.';
+
+  @override
+  String get skillsArchiveTitle => 'أرشفة المهارة؟';
+
+  @override
+  String skillsArchiveMessage(String name) {
+    return 'ستتم إزالة «$name» من قائمة مهاراتك.';
+  }
+
+  @override
+  String get skillsIntroTitle => 'تعلّم مهارة جديدة';
+
+  @override
+  String get skillsIntroBody =>
+      'اختر أي شيء تريد تعلّمه وابنِ حوله دورتك الخاصة.';
+
+  @override
+  String get skillsIntroLessons => 'قسّمها إلى دروس وأنجزها درسًا تلو الآخر.';
+
+  @override
+  String get skillsIntroSchedule => 'خطّط لجلسات التعلّم واحصل على تذكيرات.';
+
+  @override
+  String get skillsIntroAi =>
+      'استخدم استوديو الذكاء الاصطناعي للتلخيص والشرح واختبار نفسك.';
+
+  @override
+  String get skillsIntroPoints => 'اكسب نقاطًا مع كل درس وجلسة تُنهيها.';
+
+  @override
+  String get skillsIntroStart => 'ابدأ الآن';
+
+  @override
+  String get skillsLessonsHeader => 'الدروس';
+
+  @override
+  String get skillsLessonsSubtitle =>
+      'قسّم المهارة إلى دروس صغيرة وأنجزها واحدًا تلو الآخر.';
+
+  @override
+  String get skillsAddLesson => 'إضافة درس';
+
+  @override
+  String get skillsAddFirstLesson => 'أضف درسك الأول';
+
+  @override
+  String get skillsNoLessonsTitle => 'لا توجد دروس بعد';
+
+  @override
+  String get skillsNoLessonsDescription => 'أضف أول درس تريد تعلّمه.';
+
+  @override
+  String get skillsLessonTitleLabel => 'عنوان الدرس';
+
+  @override
+  String get skillsLessonsDone => 'الدروس المنجزة';
+
+  @override
+  String get skillsAiToolsTitle => 'تعلّم بالذكاء الاصطناعي';
+
+  @override
+  String get skillsAiToolsSubtitle => 'اختر أداة لتستخدمها مع هذه المهارة.';
+
+  @override
+  String pointsEarnedToast(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'حصلت على $points نقطة',
+      many: 'حصلت على $points نقطة',
+      few: 'حصلت على $points نقاط',
+      two: 'حصلت على نقطتين',
+      one: 'حصلت على نقطة واحدة',
+    );
+    return '$_temp0';
+  }
 }

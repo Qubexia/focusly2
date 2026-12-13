@@ -37,8 +37,12 @@ export class SubjectsController {
   async findAll(
     @CurrentUser() user: CurrentUserPayload,
     @Query('includeArchived') includeArchived?: string,
+    @Query('kind') kind?: string,
   ) {
-    return this.subjectsService.findAll(user.id, includeArchived === 'true');
+    // Default stays academic-only so older app builds never see skill courses
+    // mixed into their subject lists.
+    const kindFilter = kind === 'skill' || kind === 'all' ? kind : 'academic';
+    return this.subjectsService.findAll(user.id, includeArchived === 'true', kindFilter);
   }
 
   @Get(':id')
@@ -62,8 +66,8 @@ export class SubjectsController {
   }
 
   @Get(':id/progress')
-  async progress(@Param('id') id: string) {
-    return this.subjectsService.getProgress(id);
+  async progress(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.subjectsService.getProgress(user.id, id);
   }
 
   @Post(':id/chapters')
@@ -76,8 +80,8 @@ export class SubjectsController {
   }
 
   @Get(':id/chapters')
-  async listChapters(@Param('id') subjectId: string) {
-    return this.chaptersService.findAll(subjectId);
+  async listChapters(@CurrentUser() user: CurrentUserPayload, @Param('id') subjectId: string) {
+    return this.chaptersService.findAll(user.id, subjectId);
   }
 
   @Patch(':id/chapters/:chId')

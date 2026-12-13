@@ -60,7 +60,7 @@ describe('Subjects progress recompute (integration)', () => {
       $set: { completed: true, completedAt: new Date() },
     });
 
-    const progress = await subjectsService.getProgress(subject.id);
+    const progress = await subjectsService.getProgress('user-1', subject.id);
     expect(progress.progressPercent).toBe(50);
     expect(progress.chaptersTotal).toBe(2);
     expect(progress.chaptersCompleted).toBe(1);

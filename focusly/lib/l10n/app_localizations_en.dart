@@ -2311,4 +2311,144 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiPdfPage(int page, int total) {
     return 'Page $page of $total';
   }
+
+  @override
+  String get homeSkillsBannerTitle => 'Learn a new skill';
+
+  @override
+  String get homeSkillsBannerSubtitle =>
+      'Build your own course and track every lesson.';
+
+  @override
+  String get skillsTitle => 'My skills';
+
+  @override
+  String get skillsNewSkill => 'New skill';
+
+  @override
+  String get skillsHeroTitle => 'Learn something new';
+
+  @override
+  String get skillsHeroSubtitle =>
+      'Turn any skill into a course with lessons, a schedule and AI help.';
+
+  @override
+  String skillsActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count skills',
+      one: '1 skill',
+      zero: 'No skills yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skillsEmptyTitle => 'No skills yet';
+
+  @override
+  String get skillsEmptyDescription =>
+      'Add something you want to learn, like guitar, drawing or coding, then split it into lessons.';
+
+  @override
+  String get skillsCreateSkill => 'Add skill';
+
+  @override
+  String get skillsEditSkill => 'Edit skill';
+
+  @override
+  String get skillsEditorSubtitle =>
+      'Name the skill, describe your goal and pick a look.';
+
+  @override
+  String get skillsNameLabel => 'Skill name';
+
+  @override
+  String get skillsNameHint => 'e.g. Guitar';
+
+  @override
+  String get skillsDescriptionLabel => 'Your goal (optional)';
+
+  @override
+  String get skillsDescriptionHint => 'Play five songs by the summer';
+
+  @override
+  String get skillsCreateSuccess => 'Skill added.';
+
+  @override
+  String get skillsArchiveTitle => 'Archive skill?';
+
+  @override
+  String skillsArchiveMessage(String name) {
+    return '“$name” will be removed from your skills.';
+  }
+
+  @override
+  String get skillsIntroTitle => 'Learn a new skill';
+
+  @override
+  String get skillsIntroBody =>
+      'Pick anything you want to learn and build a course around it.';
+
+  @override
+  String get skillsIntroLessons =>
+      'Split it into lessons and tick them off one by one.';
+
+  @override
+  String get skillsIntroSchedule => 'Plan study sessions and get reminders.';
+
+  @override
+  String get skillsIntroAi =>
+      'Use AI Studio to summarise, explain and quiz yourself.';
+
+  @override
+  String get skillsIntroPoints =>
+      'Earn points for every lesson and session you finish.';
+
+  @override
+  String get skillsIntroStart => 'Get started';
+
+  @override
+  String get skillsLessonsHeader => 'Lessons';
+
+  @override
+  String get skillsLessonsSubtitle =>
+      'Break the skill into small lessons and tick each one off.';
+
+  @override
+  String get skillsAddLesson => 'Add lesson';
+
+  @override
+  String get skillsAddFirstLesson => 'Add your first lesson';
+
+  @override
+  String get skillsNoLessonsTitle => 'No lessons yet';
+
+  @override
+  String get skillsNoLessonsDescription =>
+      'Add the first lesson you want to learn.';
+
+  @override
+  String get skillsLessonTitleLabel => 'Lesson title';
+
+  @override
+  String get skillsLessonsDone => 'Lessons done';
+
+  @override
+  String get skillsAiToolsTitle => 'Learn with AI';
+
+  @override
+  String get skillsAiToolsSubtitle => 'Pick a tool to use with this skill.';
+
+  @override
+  String pointsEarnedToast(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'You earned $points points',
+      one: 'You earned 1 point',
+    );
+    return '$_temp0';
+  }
 }

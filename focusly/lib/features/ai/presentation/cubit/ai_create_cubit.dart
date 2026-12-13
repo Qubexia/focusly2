@@ -145,7 +145,7 @@ class AiCreateCubit extends Cubit<AiCreateState> {
 
   Future<void> loadSubjects() async {
     try {
-      final subjects = await _subjects.getSubjects();
+      final subjects = await _subjects.getSubjects(kind: 'all');
       final keep = subjects.any((s) => s.id == state.subjectId);
       emit(state.copyWith(
         subjects: subjects,

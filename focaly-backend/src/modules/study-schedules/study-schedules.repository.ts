@@ -60,18 +60,27 @@ export class StudySchedulesRepository {
     await this.model.deleteOne({ _id: id }).exec();
   }
 
-  upsertCompletion(
-    userId: string,
-    scheduleId: string,
-    date: string,
-  ): Promise<ScheduleCompletionDocument | null> {
-    return this.completionModel
-      .findOneAndUpdate(
-        { userId, scheduleId, date },
-        { $setOnInsert: { userId, scheduleId, date } },
-        { new: true, upsert: true },
-      )
-      .exec();
+  /**
+   * Records a completion for that day. Returns true only when this call
+   * created the record (false if the day was already marked done), which is
+   * what makes the session reward idempotent.
+   */
+  async upsertCompletion(userId: string, scheduleId: string, date: string): Promise<boolean> {
+    try {
+      const res = await this.completionModel
+        .updateOne(
+          { userId, scheduleId, date },
+          { $setOnInsert: { userId, scheduleId, date } },
+          { upsert: true },
+        )
+        .exec();
+      return res.upsertedCount === 1;
+    } catch (err) {
+      // Two concurrent upserts: the loser hits the unique index. The day is
+      // done either way; only the winner counts as the new completion.
+      if ((err as { code?: number }).code === 11000) return false;
+      throw err;
+    }
   }
 
   findCompletionsByUserInRange(

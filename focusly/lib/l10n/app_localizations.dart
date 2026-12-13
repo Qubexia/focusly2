@@ -4123,6 +4123,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {page} of {total}'**
   String aiPdfPage(int page, int total);
+
+  /// No description provided for @homeSkillsBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn a new skill'**
+  String get homeSkillsBannerTitle;
+
+  /// No description provided for @homeSkillsBannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your own course and track every lesson.'**
+  String get homeSkillsBannerSubtitle;
+
+  /// No description provided for @skillsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My skills'**
+  String get skillsTitle;
+
+  /// No description provided for @skillsNewSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'New skill'**
+  String get skillsNewSkill;
+
+  /// No description provided for @skillsHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn something new'**
+  String get skillsHeroTitle;
+
+  /// No description provided for @skillsHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn any skill into a course with lessons, a schedule and AI help.'**
+  String get skillsHeroSubtitle;
+
+  /// No description provided for @skillsActiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No skills yet} =1{1 skill} other{{count} skills}}'**
+  String skillsActiveCount(int count);
+
+  /// No description provided for @skillsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No skills yet'**
+  String get skillsEmptyTitle;
+
+  /// No description provided for @skillsEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add something you want to learn, like guitar, drawing or coding, then split it into lessons.'**
+  String get skillsEmptyDescription;
+
+  /// No description provided for @skillsCreateSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Add skill'**
+  String get skillsCreateSkill;
+
+  /// No description provided for @skillsEditSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit skill'**
+  String get skillsEditSkill;
+
+  /// No description provided for @skillsEditorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the skill, describe your goal and pick a look.'**
+  String get skillsEditorSubtitle;
+
+  /// No description provided for @skillsNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill name'**
+  String get skillsNameLabel;
+
+  /// No description provided for @skillsNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Guitar'**
+  String get skillsNameHint;
+
+  /// No description provided for @skillsDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal (optional)'**
+  String get skillsDescriptionLabel;
+
+  /// No description provided for @skillsDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Play five songs by the summer'**
+  String get skillsDescriptionHint;
+
+  /// No description provided for @skillsCreateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill added.'**
+  String get skillsCreateSuccess;
+
+  /// No description provided for @skillsArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive skill?'**
+  String get skillsArchiveTitle;
+
+  /// No description provided for @skillsArchiveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be removed from your skills.'**
+  String skillsArchiveMessage(String name);
+
+  /// No description provided for @skillsIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn a new skill'**
+  String get skillsIntroTitle;
+
+  /// No description provided for @skillsIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick anything you want to learn and build a course around it.'**
+  String get skillsIntroBody;
+
+  /// No description provided for @skillsIntroLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Split it into lessons and tick them off one by one.'**
+  String get skillsIntroLessons;
+
+  /// No description provided for @skillsIntroSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan study sessions and get reminders.'**
+  String get skillsIntroSchedule;
+
+  /// No description provided for @skillsIntroAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Use AI Studio to summarise, explain and quiz yourself.'**
+  String get skillsIntroAi;
+
+  /// No description provided for @skillsIntroPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn points for every lesson and session you finish.'**
+  String get skillsIntroPoints;
+
+  /// No description provided for @skillsIntroStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get skillsIntroStart;
+
+  /// No description provided for @skillsLessonsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get skillsLessonsHeader;
+
+  /// No description provided for @skillsLessonsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Break the skill into small lessons and tick each one off.'**
+  String get skillsLessonsSubtitle;
+
+  /// No description provided for @skillsAddLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lesson'**
+  String get skillsAddLesson;
+
+  /// No description provided for @skillsAddFirstLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first lesson'**
+  String get skillsAddFirstLesson;
+
+  /// No description provided for @skillsNoLessonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons yet'**
+  String get skillsNoLessonsTitle;
+
+  /// No description provided for @skillsNoLessonsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the first lesson you want to learn.'**
+  String get skillsNoLessonsDescription;
+
+  /// No description provided for @skillsLessonTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson title'**
+  String get skillsLessonTitleLabel;
+
+  /// No description provided for @skillsLessonsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons done'**
+  String get skillsLessonsDone;
+
+  /// No description provided for @skillsAiToolsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn with AI'**
+  String get skillsAiToolsTitle;
+
+  /// No description provided for @skillsAiToolsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a tool to use with this skill.'**
+  String get skillsAiToolsSubtitle;
+
+  /// No description provided for @pointsEarnedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, =1{You earned 1 point} other{You earned {points} points}}'**
+  String pointsEarnedToast(int points);
 }
 
 class _AppLocalizationsDelegate
