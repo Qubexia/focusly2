@@ -43,7 +43,7 @@ export function contextBlock(ctx: PromptContext): string {
   if (ctx.hasSources) {
     lines.push(
       ctx.hasAudio
-        ? 'The attached files are the source material. Audio files are recorded lessons or lectures: listen to them carefully and use what is said as material. When you refer to a recording, call it "the lesson" (never a document, slide or board).'
+        ? 'The attached files are the source material. Audio files are recorded lessons or lectures: listen to them carefully and use what is said as material. When you refer to a recording, call it "the lesson" (never a document, slide or board); in Arabic write "هذا الدرس" (masculine), never "هذه الدرس".'
         : 'The attached files are the source material.',
     );
   }
