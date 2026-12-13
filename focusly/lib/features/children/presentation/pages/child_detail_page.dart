@@ -252,6 +252,10 @@ class _ChildDetailViewState extends State<_ChildDetailView>
                 ? null
                 : TabBar(
                     controller: _tabs,
+                    dividerColor:
+                        Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.borderDark
+                        : AppColors.borderLight,
                     tabs: [
                       Tab(text: l10n.childTabSubjects),
                       Tab(text: l10n.childTabSchedule),
@@ -1011,7 +1015,9 @@ class _WeekBars extends StatelessWidget {
                             width: 18,
                             height: 4,
                             decoration: BoxDecoration(
-                              color: theme.dividerColor,
+                              color: theme.brightness == Brightness.dark
+                                  ? AppColors.borderDark
+                                  : AppColors.borderLight,
                               borderRadius: BorderRadius.circular(4),
                             ),
                           )
