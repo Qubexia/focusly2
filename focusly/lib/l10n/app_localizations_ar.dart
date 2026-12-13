@@ -2488,4 +2488,227 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get homeChildrenBannerTitle => 'تابع أولادك';
+
+  @override
+  String get homeChildrenBannerSubtitle => 'مواد وجدول أسبوعي ومتابعة لكل طفل.';
+
+  @override
+  String get childrenTitle => 'أولادي';
+
+  @override
+  String get childrenHeroTitle => 'تابع مذاكرة أولادك';
+
+  @override
+  String get childrenHeroSubtitle =>
+      'أضف كل طفل بمواده وجدوله الأسبوعي، وتابع مدى التزامه به.';
+
+  @override
+  String childrenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طفل',
+      many: '$count طفلًا',
+      few: '$count أطفال',
+      two: 'طفلان',
+      one: 'طفل واحد',
+      zero: 'لا يوجد أطفال بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get childrenAdd => 'إضافة طفل';
+
+  @override
+  String get childrenEmptyTitle => 'لم تضف أي طفل بعد';
+
+  @override
+  String get childrenEmptyDescription =>
+      'أضف طفلك لتنظيم مواده ودروسه ووقت مذاكرته.';
+
+  @override
+  String get childrenLoadErrorTitle => 'تعذر تحميل الصفحة';
+
+  @override
+  String get childrenEditorAddTitle => 'إضافة طفل';
+
+  @override
+  String get childrenEditorEditTitle => 'تعديل بيانات الطفل';
+
+  @override
+  String get childrenNameLabel => 'الاسم';
+
+  @override
+  String get childrenNameHint => 'مثال: سارة';
+
+  @override
+  String get childrenNameRequired => 'اكتب اسم الطفل';
+
+  @override
+  String get childrenGradeLabel => 'الصف الدراسي (اختياري)';
+
+  @override
+  String get childrenGradeHint => 'مثال: الصف الرابع';
+
+  @override
+  String get childrenColorLabel => 'اللون';
+
+  @override
+  String childrenCreated(String name) {
+    return 'تمت إضافة $name';
+  }
+
+  @override
+  String get childrenUpdated => 'تم حفظ التعديلات';
+
+  @override
+  String childrenRemoveTitle(String name) {
+    return 'حذف $name؟';
+  }
+
+  @override
+  String get childrenRemoveMessage =>
+      'ستتم أرشفة المواد وإيقاف الجلسات وتذكيراتها.';
+
+  @override
+  String get childrenRemove => 'حذف';
+
+  @override
+  String childrenRemoved(String name) {
+    return 'تم حذف $name';
+  }
+
+  @override
+  String childrenSubjectsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مادة',
+      many: '$count مادة',
+      few: '$count مواد',
+      two: 'مادتان',
+      one: 'مادة واحدة',
+      zero: 'لا توجد مواد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get childTabSubjects => 'المواد';
+
+  @override
+  String get childTabSchedule => 'الجدول الأسبوعي';
+
+  @override
+  String get childTabProgress => 'المتابعة';
+
+  @override
+  String get childSubjectsEmptyTitle => 'لا توجد مواد بعد';
+
+  @override
+  String childSubjectsEmptyDescription(String name) {
+    return 'أضف مواد $name الدراسية لتنظيم مذاكرته.';
+  }
+
+  @override
+  String get childAddSubject => 'إضافة مادة';
+
+  @override
+  String get childSubjectNameLabel => 'اسم المادة';
+
+  @override
+  String get childSubjectNameHint => 'مثال: رياضيات';
+
+  @override
+  String get childSubjectAdded => 'تمت إضافة المادة';
+
+  @override
+  String get childScheduleEmptyTitle => 'الجدول فارغ';
+
+  @override
+  String get childScheduleEmptyDescription =>
+      'أضف جلسات المذاكرة والدروس لكل يوم في الأسبوع.';
+
+  @override
+  String get childScheduleNeedsSubject => 'أضف مادة أولًا، ثم ابدأ في الجدول.';
+
+  @override
+  String get childAddEntry => 'إضافة للجدول';
+
+  @override
+  String get childEntryStudy => 'مذاكرة';
+
+  @override
+  String get childEntryLesson => 'درس';
+
+  @override
+  String get childEntryTypeLabel => 'النوع';
+
+  @override
+  String get childEntryLocationLabel => 'المكان (اختياري)';
+
+  @override
+  String get childEntryLocationHint => 'مثال: السنتر، أونلاين';
+
+  @override
+  String get childEntryTeacherLabel => 'المدرس (اختياري)';
+
+  @override
+  String get childEntryTeacherHint => 'اسم المدرس';
+
+  @override
+  String get childEntryAdded => 'تمت الإضافة للجدول';
+
+  @override
+  String get childEntryUpdated => 'تم تعديل الجدول';
+
+  @override
+  String get childEntryDeleteTitle => 'حذف من الجدول؟';
+
+  @override
+  String childEntryDeleteMessage(String title) {
+    return 'سيتم حذف \"$title\" من كل الأسابيع.';
+  }
+
+  @override
+  String get childEntryDeleted => 'تم الحذف من الجدول';
+
+  @override
+  String get childFreeDay => 'يوم حر';
+
+  @override
+  String get childProgressWeekTitle => 'آخر ٧ أيام';
+
+  @override
+  String childProgressSummary(int completed, int expected) {
+    return 'تم إنجاز $completed من $expected';
+  }
+
+  @override
+  String get childProgressNoData => 'لم تكن هناك جلسات مستحقة في آخر ٧ أيام.';
+
+  @override
+  String get childProgressDone => 'تم';
+
+  @override
+  String get childProgressMissed => 'فاتت';
+
+  @override
+  String get childTodayTitle => 'اليوم';
+
+  @override
+  String get childTodayEmpty => 'لا يوجد شيء في جدول اليوم.';
+
+  @override
+  String get childMarkDone => 'تم';
+
+  @override
+  String get childMarkedDone => 'تم تسجيل الإنجاز';
+
+  @override
+  String get childMarkDoneNotYet => 'يمكنك تسجيله بعد أن يبدأ.';
 }

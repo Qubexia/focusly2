@@ -8,18 +8,63 @@ import '../../../subjects/data/models/subject_model.dart';
 import '../../../subjects/data/repositories/subjects_repository.dart';
 import '../../data/models/schedule_model.dart';
 
+/// Everything entered in the sheet, for callers using [CreateScheduleSheet.onSubmit].
+class ScheduleSheetValues {
+  final String subjectId;
+  final String title;
+  final DateTime startAt;
+  final DateTime endAt;
+
+  /// Dart weekdays (Mon=1..Sun=7).
+  final List<int> daysOfWeek;
+  final int reminderMinutesBefore;
+  final bool reminderEnabled;
+
+  /// 'study' or 'lesson'.
+  final String entryType;
+  final String? location;
+  final String? teacherName;
+
+  const ScheduleSheetValues({
+    required this.subjectId,
+    required this.title,
+    required this.startAt,
+    required this.endAt,
+    required this.daysOfWeek,
+    required this.reminderMinutesBefore,
+    required this.reminderEnabled,
+    required this.entryType,
+    this.location,
+    this.teacherName,
+  });
+}
+
 class CreateScheduleSheet extends StatefulWidget {
   const CreateScheduleSheet({
     super.key,
     required this.selectedDate,
-    required this.onSave,
+    this.onSave,
+    this.onSubmit,
     this.isSaving = false,
     this.initialSchedule,
     this.lockedSubjectId,
-  });
+    this.subjects,
+    this.weeklyTimetable = false,
+  }) : assert(onSave != null || onSubmit != null);
 
   final DateTime selectedDate;
   final bool isSaving;
+
+  /// The subjects to choose from. When null they are loaded from the API.
+  final List<SubjectModel>? subjects;
+
+  /// Timetable mode (a child's week): asks for study vs lesson with place and
+  /// teacher, hides the date (a new entry starts at its next session) and
+  /// makes the title optional (it defaults to the subject name).
+  final bool weeklyTimetable;
+
+  /// Receives every field. Used instead of [onSave] when given.
+  final void Function(ScheduleSheetValues values)? onSubmit;
 
   /// When set, the sheet is scoped to this subject and hides the subject picker.
   final String? lockedSubjectId;
@@ -36,7 +81,7 @@ class CreateScheduleSheet extends StatefulWidget {
     required List<int> daysOfWeek,
     required int reminderMinutesBefore,
     required bool reminderEnabled,
-  })
+  })?
   onSave;
 
   @override
@@ -58,6 +103,9 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
   List<int> _selectedDays = [1, 2, 3, 4, 5]; // Mon-Fri by default
   bool _reminderEnabled = true;
   int _reminderOffset = 15;
+  String _entryType = 'study';
+  final _locationController = TextEditingController();
+  final _teacherController = TextEditingController();
 
   List<SubjectModel> _subjects = [];
   bool _isLoadingSubjects = true;
@@ -72,7 +120,14 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
     _selectedDate = _dateOnly(widget.selectedDate);
     _selectedSubjectId = widget.lockedSubjectId;
     _prefillFromInitial();
-    if (widget.lockedSubjectId == null) {
+    final given = widget.subjects;
+    if (given != null) {
+      _subjects = given;
+      _isLoadingSubjects = false;
+      if (!given.any((s) => s.id == _selectedSubjectId) && given.isNotEmpty) {
+        _selectedSubjectId = given.first.id;
+      }
+    } else if (widget.lockedSubjectId == null) {
       _loadSubjects();
     } else {
       _isLoadingSubjects = false;
@@ -101,6 +156,9 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
             ..sort();
     }
     _reminderEnabled = initial.reminderEnabled;
+    _entryType = initial.entryType;
+    _locationController.text = initial.location ?? '';
+    _teacherController.text = initial.teacherName ?? '';
     _reminderOffset =
         _allowedReminderOffsets.contains(initial.reminderMinutesBefore)
         ? initial.reminderMinutesBefore
@@ -131,6 +189,8 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
   @override
   void dispose() {
     _titleController.dispose();
+    _locationController.dispose();
+    _teacherController.dispose();
     super.dispose();
   }
 
@@ -155,6 +215,8 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
   }
 
   bool _isPastStartTime(TimeOfDay time) {
+    // In timetable mode the date follows the chosen days, so any time works.
+    if (widget.weeklyTimetable) return false;
     final now = DateTime.now();
     if (!_isSameDay(_selectedDate, now)) {
       return false;
@@ -268,30 +330,70 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                         ),
                   const SizedBox(height: _sectionGap),
                 ],
+                if (widget.weeklyTimetable) ...[
+                  _SectionLabel(label: l10n.childEntryTypeLabel),
+                  const SizedBox(height: _labelGap),
+                  _EntryTypeToggle(
+                    value: _entryType,
+                    onChanged: (type) => setState(() => _entryType = type),
+                  ),
+                  const SizedBox(height: _sectionGap),
+                ],
                 _SectionLabel(label: l10n.schedulesBlockTitleLabel),
                 const SizedBox(height: _labelGap),
                 TextFormField(
                   controller: _titleController,
                   decoration: InputDecoration(
-                    hintText: l10n.schedulesBlockTitleHint,
+                    hintText: widget.weeklyTimetable
+                        ? _selectedSubjectName ?? l10n.schedulesBlockTitleHint
+                        : l10n.schedulesBlockTitleHint,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 14,
                     ),
                   ),
-                  validator: (val) => (val == null || val.isEmpty)
+                  validator: (val) =>
+                      !widget.weeklyTimetable && (val == null || val.isEmpty)
                       ? l10n.schedulesFieldRequired
                       : null,
                 ),
                 const SizedBox(height: _sectionGap),
-                _SectionLabel(label: l10n.schedulesSelectedDayLabel),
-                const SizedBox(height: _labelGap),
-                _PickerButton(
-                  icon: Icons.event_rounded,
-                  label: _formatDate(context, _selectedDate),
-                  onTap: _pickDate,
-                ),
-                const SizedBox(height: _sectionGap),
+                if (widget.weeklyTimetable && _entryType == 'lesson') ...[
+                  _SectionLabel(label: l10n.childEntryLocationLabel),
+                  const SizedBox(height: _labelGap),
+                  TextFormField(
+                    controller: _locationController,
+                    maxLength: 120,
+                    decoration: InputDecoration(
+                      hintText: l10n.childEntryLocationHint,
+                      counterText: '',
+                      prefixIcon: const Icon(Icons.place_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: _sectionGap),
+                  _SectionLabel(label: l10n.childEntryTeacherLabel),
+                  const SizedBox(height: _labelGap),
+                  TextFormField(
+                    controller: _teacherController,
+                    maxLength: 80,
+                    decoration: InputDecoration(
+                      hintText: l10n.childEntryTeacherHint,
+                      counterText: '',
+                      prefixIcon: const Icon(Icons.person_outline_rounded),
+                    ),
+                  ),
+                  const SizedBox(height: _sectionGap),
+                ],
+                if (!widget.weeklyTimetable) ...[
+                  _SectionLabel(label: l10n.schedulesSelectedDayLabel),
+                  const SizedBox(height: _labelGap),
+                  _PickerButton(
+                    icon: Icons.event_rounded,
+                    label: _formatDate(context, _selectedDate),
+                    onTap: _pickDate,
+                  ),
+                  const SizedBox(height: _sectionGap),
+                ],
                 _SectionLabel(label: l10n.schedulesTimeRangeLabel),
                 const SizedBox(height: _labelGap),
                 Row(
@@ -446,8 +548,63 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
     setState(() => _selectedDate = _dateOnly(picked));
   }
 
+  String? get _selectedSubjectName {
+    for (final s in _subjects) {
+      if (s.id == _selectedSubjectId) return s.name;
+    }
+    return null;
+  }
+
+  /// Timetable mode: a new entry starts at its first upcoming session; an
+  /// edited one keeps its first day so its history stays.
+  DateTime _timetableStart() {
+    final initial = widget.initialSchedule;
+    if (initial != null) {
+      return _combineDateAndTime(_dateOnly(initial.startAt), _startTime);
+    }
+    final now = DateTime.now();
+    final today = _dateOnly(now);
+    for (var i = 0; i < 8; i++) {
+      final day = DateTime(today.year, today.month, today.day + i);
+      if (!_selectedDays.contains(day.weekday)) continue;
+      final start = _combineDateAndTime(day, _startTime);
+      if (start.isAfter(now)) return start;
+    }
+    return _combineDateAndTime(today, _startTime);
+  }
+
+  void _submitTimetable() {
+    final l10n = AppLocalizations.of(context);
+    final start = _timetableStart();
+    var end = _combineDateAndTime(_dateOnly(start), _endTime);
+    if (!end.isAfter(start)) {
+      _showValidationMessage(l10n.schedulesEndAfterStartError);
+      return;
+    }
+    final typed = _titleController.text.trim();
+    final isLesson = _entryType == 'lesson';
+    widget.onSubmit?.call(
+      ScheduleSheetValues(
+        subjectId: _selectedSubjectId!,
+        title: typed.isNotEmpty ? typed : (_selectedSubjectName ?? ''),
+        startAt: start,
+        endAt: end,
+        daysOfWeek: _selectedDays,
+        reminderMinutesBefore: _reminderOffset,
+        reminderEnabled: _reminderEnabled,
+        entryType: _entryType,
+        location: isLesson ? _locationController.text.trim() : null,
+        teacherName: isLesson ? _teacherController.text.trim() : null,
+      ),
+    );
+  }
+
   void _submit() {
     if (!_formKey.currentState!.validate() || _selectedSubjectId == null) {
+      return;
+    }
+    if (widget.weeklyTimetable) {
+      _submitTimetable();
       return;
     }
 
@@ -473,7 +630,23 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
       return;
     }
 
-    widget.onSave(
+    final onSubmit = widget.onSubmit;
+    if (onSubmit != null) {
+      onSubmit(
+        ScheduleSheetValues(
+          subjectId: _selectedSubjectId!,
+          title: _titleController.text.trim(),
+          startAt: start,
+          endAt: end,
+          daysOfWeek: _selectedDays,
+          reminderMinutesBefore: _reminderOffset,
+          reminderEnabled: _reminderEnabled,
+          entryType: _entryType,
+        ),
+      );
+      return;
+    }
+    widget.onSave?.call(
       subjectId: _selectedSubjectId!,
       title: _titleController.text.trim(),
       startAt: start,
@@ -491,6 +664,38 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
   String _formatDate(BuildContext context, DateTime date) {
     final locale = Localizations.localeOf(context).toString();
     return DateFormat.yMMMd(locale).format(date);
+  }
+}
+
+class _EntryTypeToggle extends StatelessWidget {
+  const _EntryTypeToggle({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SegmentedButton<String>(
+      showSelectedIcon: false,
+      style: SegmentedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+      ),
+      segments: [
+        ButtonSegment(
+          value: 'study',
+          icon: const Icon(Icons.menu_book_rounded),
+          label: Text(l10n.childEntryStudy),
+        ),
+        ButtonSegment(
+          value: 'lesson',
+          icon: const Icon(Icons.co_present_rounded),
+          label: Text(l10n.childEntryLesson),
+        ),
+      ],
+      selected: {value},
+      onSelectionChanged: (selection) => onChanged(selection.first),
+    );
   }
 }
 

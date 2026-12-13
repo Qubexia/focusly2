@@ -1225,5 +1225,125 @@
         "type": "int"
       }
     }
-  }
+  },
+  "homeChildrenBannerTitle": "Follow your children",
+  "homeChildrenBannerSubtitle": "Subjects, a weekly timetable and follow-up for each child.",
+  "childrenTitle": "My children",
+  "childrenHeroTitle": "Follow your children's studies",
+  "childrenHeroSubtitle": "Add each child with their subjects and weekly timetable, then see how well they keep it.",
+  "childrenCount": "{count, plural, =0{No children yet} =1{1 child} other{{count} children}}",
+  "@childrenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childrenAdd": "Add child",
+  "childrenEmptyTitle": "No children yet",
+  "childrenEmptyDescription": "Add your child to organize their subjects, lessons and study time.",
+  "childrenLoadErrorTitle": "Couldn't load this page",
+  "childrenEditorAddTitle": "Add a child",
+  "childrenEditorEditTitle": "Edit child",
+  "childrenNameLabel": "Name",
+  "childrenNameHint": "e.g. Sara",
+  "childrenNameRequired": "Enter the child's name",
+  "childrenGradeLabel": "Grade (optional)",
+  "childrenGradeHint": "e.g. Grade 4",
+  "childrenColorLabel": "Color",
+  "childrenCreated": "{name} was added",
+  "@childrenCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childrenUpdated": "Changes saved",
+  "childrenRemoveTitle": "Remove {name}?",
+  "@childrenRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childrenRemoveMessage": "Their subjects are archived and their sessions and reminders stop.",
+  "childrenRemove": "Remove",
+  "childrenRemoved": "{name} was removed",
+  "@childrenRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childrenSubjectsCount": "{count, plural, =0{No subjects} =1{1 subject} other{{count} subjects}}",
+  "@childrenSubjectsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childTabSubjects": "Subjects",
+  "childTabSchedule": "Timetable",
+  "childTabProgress": "Follow-up",
+  "childSubjectsEmptyTitle": "No subjects yet",
+  "childSubjectsEmptyDescription": "Add {name}'s school subjects to plan their study.",
+  "@childSubjectsEmptyDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childAddSubject": "Add subject",
+  "childSubjectNameLabel": "Subject name",
+  "childSubjectNameHint": "e.g. Math",
+  "childSubjectAdded": "Subject added",
+  "childScheduleEmptyTitle": "The timetable is empty",
+  "childScheduleEmptyDescription": "Add study sessions and lessons for each day of the week.",
+  "childScheduleNeedsSubject": "Add a subject first, then build the timetable.",
+  "childAddEntry": "Add to timetable",
+  "childEntryStudy": "Study",
+  "childEntryLesson": "Lesson",
+  "childEntryTypeLabel": "Type",
+  "childEntryLocationLabel": "Place (optional)",
+  "childEntryLocationHint": "e.g. Center, online",
+  "childEntryTeacherLabel": "Teacher (optional)",
+  "childEntryTeacherHint": "Teacher's name",
+  "childEntryAdded": "Added to the timetable",
+  "childEntryUpdated": "Timetable updated",
+  "childEntryDeleteTitle": "Delete from the timetable?",
+  "childEntryDeleteMessage": "\"{title}\" will be removed from every week.",
+  "@childEntryDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "childEntryDeleted": "Removed from the timetable",
+  "childFreeDay": "Free day",
+  "childProgressWeekTitle": "Last 7 days",
+  "childProgressSummary": "{completed} of {expected} sessions done",
+  "@childProgressSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "childProgressNoData": "No sessions were due in the last 7 days.",
+  "childProgressDone": "Done",
+  "childProgressMissed": "Missed",
+  "childTodayTitle": "Today",
+  "childTodayEmpty": "Nothing planned for today.",
+  "childMarkDone": "Mark done",
+  "childMarkedDone": "Marked as done",
+  "childMarkDoneNotYet": "You can mark it once it starts."
 }

@@ -6,7 +6,11 @@ import {
   ScheduleCompletion,
   ScheduleCompletionDocument,
 } from './schemas/schedule-completion.schema';
-import { StudySchedule, StudyScheduleDocument } from './schemas/study-schedule.schema';
+import {
+  ScheduleEntryType,
+  StudySchedule,
+  StudyScheduleDocument,
+} from './schemas/study-schedule.schema';
 
 export interface CreateStudyScheduleInput {
   userId: string;
@@ -18,6 +22,10 @@ export interface CreateStudyScheduleInput {
   rrule?: string | null;
   reminderMinutesBefore?: number;
   reminderEnabled?: boolean;
+  childId?: string | null;
+  entryType?: ScheduleEntryType;
+  location?: string | null;
+  teacherName?: string | null;
 }
 
 @Injectable()
@@ -37,15 +45,55 @@ export class StudySchedulesRepository {
     return this.model.findById(id).exec();
   }
 
-  findActiveByUserInRange(userId: string, from: Date, to: Date): Promise<StudyScheduleDocument[]> {
+  /** Ids of every active schedule that wants reminders. */
+  async activeReminderIds(): Promise<string[]> {
+    const docs = await this.model
+      .find({ isActive: true, reminderEnabled: true }, { _id: 1 })
+      .lean()
+      .exec();
+    return docs.map((d) => String(d._id));
+  }
+
+  /**
+   * Active schedules with sessions in the range. A schedule repeats weekly
+   * from its start with no end date (`endAt` is when a session ends, not when
+   * the repetition stops), so any schedule that started by `to` qualifies.
+   * Without [childId] only the user's own schedules are returned.
+   */
+  findActiveByUserInRange(
+    userId: string,
+    _from: Date,
+    to: Date,
+    childId: string | null = null,
+  ): Promise<StudyScheduleDocument[]> {
+    // `childId: null` also matches schedules created before the field existed.
     return this.model
-      .find({
-        userId,
-        isActive: true,
-        startAt: { $lte: to },
-        $or: [{ endAt: { $gte: from } }, { endAt: null }],
-      })
+      .find({ userId, childId, isActive: true, startAt: { $lte: to } })
       .sort({ startAt: 1 })
+      .exec();
+  }
+
+  /** Stops every schedule of a child; returns the ids it stopped. */
+  async deactivateByChild(userId: string, childId: string): Promise<string[]> {
+    const docs = await this.model
+      .find({ userId, childId, isActive: true }, { _id: 1 })
+      .lean()
+      .exec();
+    await this.model.updateMany({ userId, childId }, { $set: { isActive: false } }).exec();
+    return docs.map((d) => String(d._id));
+  }
+
+  completionsForSchedules(
+    scheduleIds: string[],
+    from: string,
+    to: string,
+  ): Promise<ScheduleCompletionDocument[]> {
+    if (scheduleIds.length === 0) return Promise.resolve([]);
+    return this.completionModel
+      .find({
+        scheduleId: { $in: scheduleIds.map(toObjectIdIfPossible) },
+        date: { $gte: from, $lte: to },
+      })
       .exec();
   }
 

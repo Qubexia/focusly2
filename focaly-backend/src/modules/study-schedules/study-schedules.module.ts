@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
+import { ChildrenCoreModule } from '../children/children-core.module';
 import { PointsModule } from '../points/points.module';
 import { SubjectsModule } from '../subjects/subjects.module';
 
@@ -18,6 +19,7 @@ import { StudySchedulesService } from './study-schedules.service';
     ]),
     PointsModule,
     SubjectsModule,
+    ChildrenCoreModule,
   ],
   controllers: [StudySchedulesController],
   providers: [StudySchedulesService, StudySchedulesRepository],

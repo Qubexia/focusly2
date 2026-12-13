@@ -169,6 +169,12 @@ class _ProfilePageState extends State<ProfilePage> {
                           onTap: () => context.push('/subjects'),
                         ),
                         _InfoActionTile(
+                          icon: Icons.family_restroom_rounded,
+                          title: l10n.childrenTitle,
+                          subtitle: l10n.homeChildrenBannerSubtitle,
+                          onTap: () => context.push('/children'),
+                        ),
+                        _InfoActionTile(
                           icon: Icons.auto_awesome_rounded,
                           title: l10n.profileAiNotes,
                           subtitle: l10n.profileAiNotesSubtitle,

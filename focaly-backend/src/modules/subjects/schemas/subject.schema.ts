@@ -45,6 +45,11 @@ export class Subject {
   @Prop({ type: String, default: null, trim: true, maxlength: 1000 })
   description!: string | null;
 
+  // Set when the subject belongs to one of the user's children ("follow your
+  // children"). The user's own lists only ever show subjects with no child.
+  @Prop({ type: SchemaTypes.ObjectId, default: null, index: true })
+  childId!: string | null;
+
   createdAt!: Date;
   updatedAt!: Date;
 }

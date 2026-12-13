@@ -13,6 +13,9 @@ class SubjectModel {
   final String kind;
   final String? description;
 
+  /// Set when the subject belongs to one of the parent's children.
+  final String? childId;
+
   bool get isSkill => kind == 'skill';
 
   const SubjectModel({
@@ -27,6 +30,7 @@ class SubjectModel {
     required this.isArchived,
     this.kind = 'academic',
     this.description,
+    this.childId,
   });
 
   factory SubjectModel.fromJson(Map<String, dynamic> json) {
@@ -42,6 +46,7 @@ class SubjectModel {
       isArchived: (json['isArchived'] ?? false) as bool,
       kind: json['kind'] == 'skill' ? 'skill' : 'academic',
       description: _nullableString(json['description']),
+      childId: _nullableString(json['childId']),
     );
   }
 

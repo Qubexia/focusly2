@@ -3,6 +3,7 @@ import {
   IsArray,
   IsIn,
   IsInt,
+  IsMongoId,
   IsNumber,
   IsOptional,
   IsString,
@@ -45,6 +46,11 @@ export class CreateSubjectDto {
   @Min(0, { each: true })
   @Max(6, { each: true })
   goalDays?: number[];
+
+  @ApiPropertyOptional({ description: 'Create the subject for one of your children.' })
+  @IsOptional()
+  @IsMongoId()
+  childId?: string;
 
   @ApiPropertyOptional({ example: 'skill', enum: ['academic', 'skill'] })
   @IsOptional()

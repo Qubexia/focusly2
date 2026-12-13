@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 
 import { ERROR_CODES } from '../../common/dto/api-response';
+import { ChildrenRepository } from '../children/children.repository';
 import { UsersRepository } from '../users/users.repository';
 
 import { ChaptersRepository } from './chapters.repository';
@@ -15,7 +16,19 @@ export class SubjectsService {
     private readonly chaptersRepository: ChaptersRepository,
     private readonly eventBus: EventBus,
     private readonly usersRepository: UsersRepository,
+    private readonly childrenRepository: ChildrenRepository,
   ) {}
+
+  /** Throws NotFound unless [childId] is one of the user's children. */
+  private async assertOwnsChild(userId: string, childId: string): Promise<void> {
+    const child = await this.childrenRepository.findOwned(userId, childId);
+    if (!child) {
+      throw new NotFoundException({
+        code: ERROR_CODES.NOT_FOUND,
+        message: 'Child was not found.',
+      });
+    }
+  }
 
   async create(userId: string, dto: CreateSubjectDto) {
     const user = await this.usersRepository.findActiveById(userId);
@@ -26,15 +39,24 @@ export class SubjectsService {
       });
     }
 
+    if (dto.childId) await this.assertOwnsChild(userId, dto.childId);
+
     return this.subjectsRepository.create({
       userId,
       ...dto,
+      childId: dto.childId ?? null,
       description: dto.description?.trim() || null,
     });
   }
 
-  async findAll(userId: string, includeArchived = false, kind: SubjectKindFilter = 'academic') {
-    return this.subjectsRepository.findAllByUser(userId, includeArchived, kind);
+  async findAll(
+    userId: string,
+    includeArchived = false,
+    kind: SubjectKindFilter = 'academic',
+    childId?: string,
+  ) {
+    if (childId) await this.assertOwnsChild(userId, childId);
+    return this.subjectsRepository.findAllByUser(userId, includeArchived, kind, childId ?? null);
   }
 
   async findOne(userId: string, id: string) {

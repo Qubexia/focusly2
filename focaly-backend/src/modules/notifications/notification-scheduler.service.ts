@@ -86,38 +86,6 @@ export class NotificationSchedulerService {
     }
   }
 
-  async syncScheduleReminder(schedule: {
-    userId: string;
-    id: string;
-    title: string;
-    startAt: Date;
-    reminderMinutesBefore: number;
-    reminderEnabled: boolean;
-    isActive: boolean;
-  }): Promise<void> {
-    await this.jobsRepo.cancelByRef('study_schedule', schedule.id);
-
-    if (!schedule.isActive || !schedule.reminderEnabled) {
-      return;
-    }
-
-    const remindAt = new Date(schedule.startAt.getTime() - schedule.reminderMinutesBefore * 60_000);
-    if (remindAt <= new Date()) {
-      return;
-    }
-
-    await this.jobsRepo.create({
-      userId: schedule.userId,
-      refType: 'study_schedule',
-      refId: schedule.id,
-      category: 'reminder',
-      scheduledAt: remindAt,
-      title: schedule.title,
-      body: `Study session starts in ${schedule.reminderMinutesBefore} minutes`,
-    });
-    this.logger.log(`Schedule reminder synced: ${schedule.id}`);
-  }
-
   cancelByRef(refType: string, refId: string): Promise<void> {
     return this.jobsRepo.cancelByRef(refType, refId);
   }

@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 
+import type { ChildrenRepository } from '../../../src/modules/children/children.repository';
 import { PointsService } from '../../../src/modules/points/points.service';
 import { StudySchedulesRepository } from '../../../src/modules/study-schedules/study-schedules.repository';
 import { StudySchedulesService } from '../../../src/modules/study-schedules/study-schedules.service';
@@ -26,10 +27,23 @@ describe('StudySchedulesService completions', () => {
     eventBus = { publish: jest.fn() } as unknown as jest.Mocked<EventBus>;
     subjects = { findActiveById: jest.fn() } as unknown as jest.Mocked<SubjectsRepository>;
     points = { award: jest.fn().mockResolvedValue(10) } as unknown as jest.Mocked<PointsService>;
-    service = new StudySchedulesService(repo, eventBus, subjects, points);
+    const children = { findOwned: jest.fn() } as unknown as ChildrenRepository;
+    service = new StudySchedulesService(repo, eventBus, subjects, points, children);
   });
 
   describe('complete', () => {
+    it("records a child's session without points or streak for the parent", async () => {
+      repo.findById.mockResolvedValue({ ...ownedSchedule, childId: 'child-1' } as never);
+      repo.upsertCompletion.mockResolvedValue(true);
+
+      const result = await service.complete('user-1', 'sched-1', '2026-06-20');
+
+      expect(repo.upsertCompletion).toHaveBeenCalledWith('user-1', 'sched-1', '2026-06-20');
+      expect(result.pointsEarned).toBe(0);
+      expect(points.award).not.toHaveBeenCalled();
+      expect(eventBus.publish).not.toHaveBeenCalled();
+    });
+
     it('upserts a completion for an owned schedule and awards session points', async () => {
       repo.findById.mockResolvedValue(ownedSchedule as never);
       repo.upsertCompletion.mockResolvedValue(true);

@@ -7,6 +7,7 @@ import { redisDisabled } from '../../config/runtime-flags';
 import { QUEUE_NOTIFICATIONS } from '../../infrastructure/queue/queue.constants';
 
 import { NotificationJobsRepository } from './notification-jobs.repository';
+import { SCHEDULE_REF_TYPE, ScheduleReminderService } from './schedule-reminder.service';
 import { DispatchJobData, NotificationsWorker } from './workers/notifications.worker';
 
 @Injectable()
@@ -18,6 +19,7 @@ export class NotificationEnqueueService {
     @InjectQueue(QUEUE_NOTIFICATIONS)
     private readonly queue: Queue,
     private readonly notificationsWorker: NotificationsWorker,
+    private readonly scheduleReminders: ScheduleReminderService,
   ) {}
 
   @Cron(CronExpression.EVERY_5_MINUTES)
@@ -31,7 +33,15 @@ export class NotificationEnqueueService {
 
     for (const job of jobs) {
       const jobId = String(job._id);
-      await this.jobsRepo.markQueued(jobId);
+      const claimed = await this.jobsRepo.claimPending(jobId);
+      if (!claimed) continue; // the other process took it
+      if (job.refType === SCHEDULE_REF_TYPE) {
+        // Schedules repeat weekly: plan the reminder for the following session.
+        await this.scheduleReminders.sync(job.refId, job.scheduledAt).catch((err: unknown) => {
+          const msg = err instanceof Error ? err.message : 'Unknown error';
+          this.logger.error(`Rolling schedule reminder ${job.refId} failed: ${msg}`);
+        });
+      }
 
       const delayMs = Math.max(0, job.scheduledAt.getTime() - Date.now());
       const payload: DispatchJobData = {

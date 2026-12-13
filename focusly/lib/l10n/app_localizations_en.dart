@@ -2451,4 +2451,223 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get homeChildrenBannerTitle => 'Follow your children';
+
+  @override
+  String get homeChildrenBannerSubtitle =>
+      'Subjects, a weekly timetable and follow-up for each child.';
+
+  @override
+  String get childrenTitle => 'My children';
+
+  @override
+  String get childrenHeroTitle => 'Follow your children\'s studies';
+
+  @override
+  String get childrenHeroSubtitle =>
+      'Add each child with their subjects and weekly timetable, then see how well they keep it.';
+
+  @override
+  String childrenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count children',
+      one: '1 child',
+      zero: 'No children yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get childrenAdd => 'Add child';
+
+  @override
+  String get childrenEmptyTitle => 'No children yet';
+
+  @override
+  String get childrenEmptyDescription =>
+      'Add your child to organize their subjects, lessons and study time.';
+
+  @override
+  String get childrenLoadErrorTitle => 'Couldn\'t load this page';
+
+  @override
+  String get childrenEditorAddTitle => 'Add a child';
+
+  @override
+  String get childrenEditorEditTitle => 'Edit child';
+
+  @override
+  String get childrenNameLabel => 'Name';
+
+  @override
+  String get childrenNameHint => 'e.g. Sara';
+
+  @override
+  String get childrenNameRequired => 'Enter the child\'s name';
+
+  @override
+  String get childrenGradeLabel => 'Grade (optional)';
+
+  @override
+  String get childrenGradeHint => 'e.g. Grade 4';
+
+  @override
+  String get childrenColorLabel => 'Color';
+
+  @override
+  String childrenCreated(String name) {
+    return '$name was added';
+  }
+
+  @override
+  String get childrenUpdated => 'Changes saved';
+
+  @override
+  String childrenRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get childrenRemoveMessage =>
+      'Their subjects are archived and their sessions and reminders stop.';
+
+  @override
+  String get childrenRemove => 'Remove';
+
+  @override
+  String childrenRemoved(String name) {
+    return '$name was removed';
+  }
+
+  @override
+  String childrenSubjectsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subjects',
+      one: '1 subject',
+      zero: 'No subjects',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get childTabSubjects => 'Subjects';
+
+  @override
+  String get childTabSchedule => 'Timetable';
+
+  @override
+  String get childTabProgress => 'Follow-up';
+
+  @override
+  String get childSubjectsEmptyTitle => 'No subjects yet';
+
+  @override
+  String childSubjectsEmptyDescription(String name) {
+    return 'Add $name\'s school subjects to plan their study.';
+  }
+
+  @override
+  String get childAddSubject => 'Add subject';
+
+  @override
+  String get childSubjectNameLabel => 'Subject name';
+
+  @override
+  String get childSubjectNameHint => 'e.g. Math';
+
+  @override
+  String get childSubjectAdded => 'Subject added';
+
+  @override
+  String get childScheduleEmptyTitle => 'The timetable is empty';
+
+  @override
+  String get childScheduleEmptyDescription =>
+      'Add study sessions and lessons for each day of the week.';
+
+  @override
+  String get childScheduleNeedsSubject =>
+      'Add a subject first, then build the timetable.';
+
+  @override
+  String get childAddEntry => 'Add to timetable';
+
+  @override
+  String get childEntryStudy => 'Study';
+
+  @override
+  String get childEntryLesson => 'Lesson';
+
+  @override
+  String get childEntryTypeLabel => 'Type';
+
+  @override
+  String get childEntryLocationLabel => 'Place (optional)';
+
+  @override
+  String get childEntryLocationHint => 'e.g. Center, online';
+
+  @override
+  String get childEntryTeacherLabel => 'Teacher (optional)';
+
+  @override
+  String get childEntryTeacherHint => 'Teacher\'s name';
+
+  @override
+  String get childEntryAdded => 'Added to the timetable';
+
+  @override
+  String get childEntryUpdated => 'Timetable updated';
+
+  @override
+  String get childEntryDeleteTitle => 'Delete from the timetable?';
+
+  @override
+  String childEntryDeleteMessage(String title) {
+    return '\"$title\" will be removed from every week.';
+  }
+
+  @override
+  String get childEntryDeleted => 'Removed from the timetable';
+
+  @override
+  String get childFreeDay => 'Free day';
+
+  @override
+  String get childProgressWeekTitle => 'Last 7 days';
+
+  @override
+  String childProgressSummary(int completed, int expected) {
+    return '$completed of $expected sessions done';
+  }
+
+  @override
+  String get childProgressNoData => 'No sessions were due in the last 7 days.';
+
+  @override
+  String get childProgressDone => 'Done';
+
+  @override
+  String get childProgressMissed => 'Missed';
+
+  @override
+  String get childTodayTitle => 'Today';
+
+  @override
+  String get childTodayEmpty => 'Nothing planned for today.';
+
+  @override
+  String get childMarkDone => 'Mark done';
+
+  @override
+  String get childMarkedDone => 'Marked as done';
+
+  @override
+  String get childMarkDoneNotYet => 'You can mark it once it starts.';
 }

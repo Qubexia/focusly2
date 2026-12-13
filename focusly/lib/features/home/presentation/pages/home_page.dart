@@ -957,30 +957,61 @@ class _QuickActions extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const _SkillsBanner(),
+        _FeatureBanner(
+          title: l10n.homeSkillsBannerTitle,
+          subtitle: l10n.homeSkillsBannerSubtitle,
+          icon: Icons.rocket_launch_rounded,
+          route: '/skills',
+          gradient: AppColors.primaryGradient,
+        ),
+        const SizedBox(height: 12),
+        _FeatureBanner(
+          title: l10n.homeChildrenBannerTitle,
+          subtitle: l10n.homeChildrenBannerSubtitle,
+          icon: Icons.family_restroom_rounded,
+          route: '/children',
+          gradient: _childrenGradient,
+        ),
       ],
     );
   }
 }
 
-/// Entry to "learn a new skill": the user's self-learning courses.
-class _SkillsBanner extends StatelessWidget {
-  const _SkillsBanner();
+const _childrenGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFF0FA89B), Color(0xFF1C8FD9)],
+);
+
+/// Entry to a phase-two area: "learn a new skill" or "follow your children".
+class _FeatureBanner extends StatelessWidget {
+  const _FeatureBanner({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.route,
+    required this.gradient,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final String route;
+  final Gradient gradient;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => context.push('/skills'),
+        onTap: () => context.push(route),
         borderRadius: BorderRadius.circular(22),
         child: Ink(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            gradient: AppColors.primaryGradient,
+            gradient: gradient,
             borderRadius: BorderRadius.circular(22),
           ),
           child: Row(
@@ -991,10 +1022,7 @@ class _SkillsBanner extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(
-                  Icons.rocket_launch_rounded,
-                  color: Colors.white,
-                ),
+                child: Icon(icon, color: Colors.white),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -1002,7 +1030,7 @@ class _SkillsBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.homeSkillsBannerTitle,
+                      title,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
@@ -1010,7 +1038,7 @@ class _SkillsBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      l10n.homeSkillsBannerSubtitle,
+                      subtitle,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: Colors.white.withValues(alpha: 0.88),
                       ),

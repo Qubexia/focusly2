@@ -9,16 +9,19 @@ import '../models/subject_progress_model.dart';
 class SubjectsRemoteDataSource {
   final Dio _dio = ApiClient.instance;
 
-  /// [kind] is 'academic' (the server default), 'skill' or 'all'.
+  /// [kind] is 'academic' (the server default), 'skill' or 'all'. With
+  /// [childId] the list is that child's subjects (of every kind) instead.
   Future<List<SubjectModel>> getSubjects({
     bool includeArchived = false,
     String kind = 'academic',
+    String? childId,
   }) async {
     final response = await _dio.get(
       ApiEndpoints.subjects,
       queryParameters: {
         if (includeArchived) 'includeArchived': 'true',
-        if (kind != 'academic') 'kind': kind,
+        if (kind != 'academic' && childId == null) 'kind': kind,
+        if (childId != null) 'childId': childId,
       },
     );
 
@@ -37,6 +40,7 @@ class SubjectsRemoteDataSource {
     List<int>? goalDays,
     String? kind,
     String? description,
+    String? childId,
   }) async {
     final response = await _dio.post(
       ApiEndpoints.subjects,
@@ -50,6 +54,7 @@ class SubjectsRemoteDataSource {
         if (kind != null) 'kind': kind,
         if (description != null && description.trim().isNotEmpty)
           'description': description.trim(),
+        if (childId != null) 'childId': childId,
       },
     );
 

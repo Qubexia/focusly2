@@ -14,10 +14,12 @@ class SubjectsRepository {
   Future<List<SubjectModel>> getSubjects({
     bool includeArchived = false,
     String kind = 'academic',
+    String? childId,
   }) {
     return _remoteDataSource.getSubjects(
       includeArchived: includeArchived,
       kind: kind,
+      childId: childId,
     );
   }
 
@@ -30,6 +32,7 @@ class SubjectsRepository {
     List<int>? goalDays,
     String? kind,
     String? description,
+    String? childId,
   }) {
     return _remoteDataSource.createSubject(
       name: name,
@@ -40,6 +43,7 @@ class SubjectsRepository {
       goalDays: goalDays,
       kind: kind,
       description: description,
+      childId: childId,
     );
   }
 

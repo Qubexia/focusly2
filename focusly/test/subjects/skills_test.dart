@@ -30,6 +30,7 @@ class _FakeSubjects implements SubjectsRepository {
   Future<List<SubjectModel>> getSubjects({
     bool includeArchived = false,
     String kind = 'academic',
+    String? childId,
   }) async {
     requestedKinds.add(kind);
     return [SubjectModel.fromJson(_skillJson)];
@@ -45,6 +46,7 @@ class _FakeSubjects implements SubjectsRepository {
     List<int>? goalDays,
     String? kind,
     String? description,
+    String? childId,
   }) async {
     created.add({'name': name, 'kind': kind, 'description': description});
     return SubjectModel.fromJson({

@@ -4345,6 +4345,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{points, plural, =1{You earned 1 point} other{You earned {points} points}}'**
   String pointsEarnedToast(int points);
+
+  /// No description provided for @homeChildrenBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your children'**
+  String get homeChildrenBannerTitle;
+
+  /// No description provided for @homeChildrenBannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjects, a weekly timetable and follow-up for each child.'**
+  String get homeChildrenBannerSubtitle;
+
+  /// No description provided for @childrenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My children'**
+  String get childrenTitle;
+
+  /// No description provided for @childrenHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your children\'s studies'**
+  String get childrenHeroTitle;
+
+  /// No description provided for @childrenHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add each child with their subjects and weekly timetable, then see how well they keep it.'**
+  String get childrenHeroSubtitle;
+
+  /// No description provided for @childrenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No children yet} =1{1 child} other{{count} children}}'**
+  String childrenCount(int count);
+
+  /// No description provided for @childrenAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add child'**
+  String get childrenAdd;
+
+  /// No description provided for @childrenEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No children yet'**
+  String get childrenEmptyTitle;
+
+  /// No description provided for @childrenEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your child to organize their subjects, lessons and study time.'**
+  String get childrenEmptyDescription;
+
+  /// No description provided for @childrenLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this page'**
+  String get childrenLoadErrorTitle;
+
+  /// No description provided for @childrenEditorAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a child'**
+  String get childrenEditorAddTitle;
+
+  /// No description provided for @childrenEditorEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit child'**
+  String get childrenEditorEditTitle;
+
+  /// No description provided for @childrenNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get childrenNameLabel;
+
+  /// No description provided for @childrenNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Sara'**
+  String get childrenNameHint;
+
+  /// No description provided for @childrenNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the child\'s name'**
+  String get childrenNameRequired;
+
+  /// No description provided for @childrenGradeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade (optional)'**
+  String get childrenGradeLabel;
+
+  /// No description provided for @childrenGradeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Grade 4'**
+  String get childrenGradeHint;
+
+  /// No description provided for @childrenColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get childrenColorLabel;
+
+  /// No description provided for @childrenCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was added'**
+  String childrenCreated(String name);
+
+  /// No description provided for @childrenUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get childrenUpdated;
+
+  /// No description provided for @childrenRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String childrenRemoveTitle(String name);
+
+  /// No description provided for @childrenRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Their subjects are archived and their sessions and reminders stop.'**
+  String get childrenRemoveMessage;
+
+  /// No description provided for @childrenRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get childrenRemove;
+
+  /// No description provided for @childrenRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was removed'**
+  String childrenRemoved(String name);
+
+  /// No description provided for @childrenSubjectsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No subjects} =1{1 subject} other{{count} subjects}}'**
+  String childrenSubjectsCount(int count);
+
+  /// No description provided for @childTabSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjects'**
+  String get childTabSubjects;
+
+  /// No description provided for @childTabSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable'**
+  String get childTabSchedule;
+
+  /// No description provided for @childTabProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get childTabProgress;
+
+  /// No description provided for @childSubjectsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No subjects yet'**
+  String get childSubjectsEmptyTitle;
+
+  /// No description provided for @childSubjectsEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name}\'s school subjects to plan their study.'**
+  String childSubjectsEmptyDescription(String name);
+
+  /// No description provided for @childAddSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subject'**
+  String get childAddSubject;
+
+  /// No description provided for @childSubjectNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject name'**
+  String get childSubjectNameLabel;
+
+  /// No description provided for @childSubjectNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Math'**
+  String get childSubjectNameHint;
+
+  /// No description provided for @childSubjectAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject added'**
+  String get childSubjectAdded;
+
+  /// No description provided for @childScheduleEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The timetable is empty'**
+  String get childScheduleEmptyTitle;
+
+  /// No description provided for @childScheduleEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add study sessions and lessons for each day of the week.'**
+  String get childScheduleEmptyDescription;
+
+  /// No description provided for @childScheduleNeedsSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a subject first, then build the timetable.'**
+  String get childScheduleNeedsSubject;
+
+  /// No description provided for @childAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to timetable'**
+  String get childAddEntry;
+
+  /// No description provided for @childEntryStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get childEntryStudy;
+
+  /// No description provided for @childEntryLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get childEntryLesson;
+
+  /// No description provided for @childEntryTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get childEntryTypeLabel;
+
+  /// No description provided for @childEntryLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Place (optional)'**
+  String get childEntryLocationLabel;
+
+  /// No description provided for @childEntryLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Center, online'**
+  String get childEntryLocationHint;
+
+  /// No description provided for @childEntryTeacherLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher (optional)'**
+  String get childEntryTeacherLabel;
+
+  /// No description provided for @childEntryTeacherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher\'s name'**
+  String get childEntryTeacherHint;
+
+  /// No description provided for @childEntryAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the timetable'**
+  String get childEntryAdded;
+
+  /// No description provided for @childEntryUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable updated'**
+  String get childEntryUpdated;
+
+  /// No description provided for @childEntryDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from the timetable?'**
+  String get childEntryDeleteTitle;
+
+  /// No description provided for @childEntryDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" will be removed from every week.'**
+  String childEntryDeleteMessage(String title);
+
+  /// No description provided for @childEntryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the timetable'**
+  String get childEntryDeleted;
+
+  /// No description provided for @childFreeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Free day'**
+  String get childFreeDay;
+
+  /// No description provided for @childProgressWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get childProgressWeekTitle;
+
+  /// No description provided for @childProgressSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {expected} sessions done'**
+  String childProgressSummary(int completed, int expected);
+
+  /// No description provided for @childProgressNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions were due in the last 7 days.'**
+  String get childProgressNoData;
+
+  /// No description provided for @childProgressDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get childProgressDone;
+
+  /// No description provided for @childProgressMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get childProgressMissed;
+
+  /// No description provided for @childTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get childTodayTitle;
+
+  /// No description provided for @childTodayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for today.'**
+  String get childTodayEmpty;
+
+  /// No description provided for @childMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get childMarkDone;
+
+  /// No description provided for @childMarkedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as done'**
+  String get childMarkedDone;
+
+  /// No description provided for @childMarkDoneNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You can mark it once it starts.'**
+  String get childMarkDoneNotYet;
 }
 
 class _AppLocalizationsDelegate

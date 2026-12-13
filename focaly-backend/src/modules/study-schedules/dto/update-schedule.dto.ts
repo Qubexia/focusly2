@@ -3,10 +3,12 @@ import {
   IsArray,
   IsBoolean,
   IsDateString,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -54,4 +56,21 @@ export class UpdateScheduleDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({ example: 'lesson', enum: ['study', 'lesson'] })
+  @IsOptional()
+  @IsIn(['study', 'lesson'])
+  entryType?: 'study' | 'lesson';
+
+  @ApiPropertyOptional({ example: 'Al-Nour center' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  location?: string;
+
+  @ApiPropertyOptional({ example: 'Mr. Ahmed' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  teacherName?: string;
 }

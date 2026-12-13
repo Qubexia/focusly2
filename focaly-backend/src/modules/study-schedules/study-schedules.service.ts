@@ -4,6 +4,7 @@ import { EventBus } from '@nestjs/cqrs';
 import { ERROR_CODES } from '../../common/dto/api-response';
 import { ScheduleChangedEvent } from '../../shared/events/schedule-changed.event';
 import { StudyDayCompletedEvent } from '../../shared/events/study-day-completed.event';
+import { ChildrenRepository } from '../children/children.repository';
 import { PointsService } from '../points/points.service';
 import { SubjectsRepository } from '../subjects/subjects.repository';
 
@@ -27,6 +28,7 @@ export class StudySchedulesService {
     private readonly eventBus: EventBus,
     private readonly subjectsRepository: SubjectsRepository,
     private readonly pointsService: PointsService,
+    private readonly childrenRepository: ChildrenRepository,
   ) {}
 
   async create(userId: string, subjectId: string, dto: CreateScheduleDto) {
@@ -47,13 +49,30 @@ export class StudySchedulesService {
       rrule: dto.rrule ?? null,
       reminderMinutesBefore: dto.reminderMinutesBefore ?? 15,
       reminderEnabled: dto.reminderEnabled ?? true,
+      // Taken from the subject, never the client, so a session can only ever
+      // belong to the caller's own child.
+      childId: subject.childId ? String(subject.childId) : null,
+      entryType: dto.entryType ?? 'study',
+      location: dto.location?.trim() || null,
+      teacherName: dto.teacherName?.trim() || null,
     });
     this.eventBus.publish(new ScheduleChangedEvent(userId, String(schedule._id), 'created'));
     return schedule;
   }
 
-  async findAll(userId: string, from: string, to: string) {
-    return this.repository.findActiveByUserInRange(userId, new Date(from), new Date(to));
+  async findAll(userId: string, from: string, to: string, childId?: string) {
+    if (childId && !(await this.childrenRepository.findOwned(userId, childId))) {
+      throw new NotFoundException({
+        code: ERROR_CODES.NOT_FOUND,
+        message: 'Child was not found.',
+      });
+    }
+    return this.repository.findActiveByUserInRange(
+      userId,
+      new Date(from),
+      new Date(to),
+      childId ?? null,
+    );
   }
 
   async findOne(userId: string, id: string) {
@@ -79,6 +98,9 @@ export class StudySchedulesService {
       update.reminderMinutesBefore = dto.reminderMinutesBefore;
     if (dto.reminderEnabled !== undefined) update.reminderEnabled = dto.reminderEnabled;
     if (dto.isActive !== undefined) update.isActive = dto.isActive;
+    if (dto.entryType !== undefined) update.entryType = dto.entryType;
+    if (dto.location !== undefined) update.location = dto.location.trim() || null;
+    if (dto.teacherName !== undefined) update.teacherName = dto.teacherName.trim() || null;
 
     const updated = await this.repository.updateById(id, { $set: update });
     this.eventBus.publish(new ScheduleChangedEvent(userId, id, 'updated'));
@@ -94,8 +116,11 @@ export class StudySchedulesService {
 
   async complete(userId: string, id: string, date: string): Promise<ScheduleCompleteResult> {
     // Ownership check (throws NotFound if the schedule isn't the user's).
-    await this.findOne(userId, id);
+    const schedule = await this.findOne(userId, id);
     const created = await this.repository.upsertCompletion(userId, id, date);
+    // A child's session is the child's work: it is recorded for the follow-up
+    // but earns the parent no points and doesn't count toward their streak.
+    if (schedule.childId) return { scheduleId: id, date, pointsEarned: 0 };
     const pointsEarned = created ? await this.pointsService.award(userId, 'session') : 0;
     // Completing a study session counts toward the daily streak (idempotent per
     // day on the handler side, so it is safe even if a pomodoro also fired).

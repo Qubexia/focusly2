@@ -9,6 +9,8 @@ import '../features/auth/presentation/pages/register_page.dart';
 import '../features/auth/presentation/pages/reset_password_page.dart';
 import '../features/auth/presentation/pages/verify_email_page.dart';
 import '../features/auth/presentation/pages/verify_reset_otp_page.dart';
+import '../features/children/presentation/pages/child_detail_page.dart';
+import '../features/children/presentation/pages/children_page.dart';
 import '../features/coins/presentation/pages/coin_history_page.dart';
 import '../features/coins/presentation/pages/coin_store_page.dart';
 import '../features/home/presentation/pages/main_shell.dart';
@@ -114,6 +116,21 @@ final GoRouter appRouter = GoRouter(
       path: '/subjects/:id',
       builder: (context, state) =>
           SubjectDetailPage(subjectId: state.pathParameters['id']!),
+    ),
+    // A skill is a subject with kind 'skill'; same detail page.
+    GoRoute(
+      path: '/skills/:id',
+      builder: (context, state) =>
+          SubjectDetailPage(subjectId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/children',
+      builder: (context, state) => const ChildrenPage(),
+    ),
+    GoRoute(
+      path: '/children/:id',
+      builder: (context, state) =>
+          ChildDetailPage(childId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/profile/settings',

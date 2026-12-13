@@ -144,16 +144,21 @@ class _SubjectDetailView extends StatelessWidget {
                                     _pickAndAnalyzeSubjectPdf(context),
                                 onView: () => _openSubjectMaterials(context),
                               ),
-                            const SizedBox(height: 24),
-                            SubjectPlannerSection(
-                              subjectId: subject.id,
-                              accentColor: SubjectPalette.resolveColor(
-                                subject.color,
+                            // The planner holds the parent's own tasks, so a
+                            // child's subject shows its timetable only.
+                            if (subject.childId == null) ...[
+                              const SizedBox(height: 24),
+                              SubjectPlannerSection(
+                                subjectId: subject.id,
+                                accentColor: SubjectPalette.resolveColor(
+                                  subject.color,
+                                ),
                               ),
-                            ),
+                            ],
                             const SizedBox(height: 24),
                             SubjectStudyScheduleSection(
                               subjectId: subject.id,
+                              childId: subject.childId,
                               accentColor: SubjectPalette.resolveColor(
                                 subject.color,
                               ),

@@ -38,11 +38,18 @@ export class SubjectsController {
     @CurrentUser() user: CurrentUserPayload,
     @Query('includeArchived') includeArchived?: string,
     @Query('kind') kind?: string,
+    @Query('childId') childId?: string,
   ) {
     // Default stays academic-only so older app builds never see skill courses
     // mixed into their subject lists.
     const kindFilter = kind === 'skill' || kind === 'all' ? kind : 'academic';
-    return this.subjectsService.findAll(user.id, includeArchived === 'true', kindFilter);
+    return this.subjectsService.findAll(
+      user.id,
+      includeArchived === 'true',
+      // A child's list shows all their subjects, whatever the kind.
+      childId ? 'all' : kindFilter,
+      childId,
+    );
   }
 
   @Get(':id')
