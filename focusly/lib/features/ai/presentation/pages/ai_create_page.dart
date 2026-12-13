@@ -42,7 +42,9 @@ class AiCreatePage extends StatelessWidget {
         subjectId: subjectId,
         sourceJobId: sourceJobId,
         onWalletChanged: coins.refreshWallet,
-      )..loadSubjects(),
+      )
+        ..loadSubjects()
+        ..loadSourceJob(),
       child: const _AiCreateView(),
     );
   }
@@ -108,7 +110,9 @@ class _AiCreateViewState extends State<_AiCreateView> {
         _toast(l10n.aiErrorFileTooLarge, error: true);
         continue;
       }
-      picked.add(AiSourceFile(path: path, name: name, kind: kind, sizeBytes: size));
+      picked.add(
+        AiSourceFile(path: path, name: name, kind: kind, sizeBytes: size),
+      );
     }
     if (picked.isNotEmpty) _cubit.addSources(picked);
   }
@@ -120,7 +124,9 @@ class _AiCreateViewState extends State<_AiCreateView> {
       maxWidth: 2400,
       maxHeight: 2400,
     );
-    if (image != null) await _addPaths([image.path], forceKind: AiSourceKind.image);
+    if (image != null) {
+      await _addPaths([image.path], forceKind: AiSourceKind.image);
+    }
   }
 
   Future<void> _pickGallery() async {
@@ -144,7 +150,8 @@ class _AiCreateViewState extends State<_AiCreateView> {
       allowedExtensions: const ['pdf'],
       allowMultiple: true,
     );
-    final paths = result?.files.map((f) => f.path).whereType<String>().toList() ?? [];
+    final paths =
+        result?.files.map((f) => f.path).whereType<String>().toList() ?? [];
     if (paths.isNotEmpty) await _addPaths(paths.take(_remaining).toList());
   }
 
@@ -192,8 +199,15 @@ class _AiCreateViewState extends State<_AiCreateView> {
           a.phase != b.phase,
       listener: (context, state) async {
         if (state.phase == AiCreatePhase.done && state.result.isNotEmpty) {
-          final subject = state.subjects.where((s) => s.id == state.subjectId).firstOrNull;
-          await openAiResult(context, state.result, replace: true, subjectName: subject?.name);
+          final subject = state.subjects
+              .where((s) => s.id == state.subjectId)
+              .firstOrNull;
+          await openAiResult(
+            context,
+            state.result,
+            replace: true,
+            subjectName: subject?.name,
+          );
           return;
         }
         if (state.insufficientCoins != null) {
@@ -202,7 +216,8 @@ class _AiCreateViewState extends State<_AiCreateView> {
           await showInsufficientCoinsSheet(context, info);
           return;
         }
-        if (state.phase == AiCreatePhase.editing && state.errorMessage != null) {
+        if (state.phase == AiCreatePhase.editing &&
+            state.errorMessage != null) {
           _toast(state.errorMessage!, error: true);
           _cubit.clearMessages();
         }
@@ -225,23 +240,26 @@ class _AiCreateViewState extends State<_AiCreateView> {
               ],
             ),
             body: switch (state.phase) {
-              AiCreatePhase.uploading || AiCreatePhase.generating => _WorkingView(state: state),
+              AiCreatePhase.uploading ||
+              AiCreatePhase.generating => _WorkingView(state: state),
               AiCreatePhase.failed => _FailedView(
-                  message: state.errorMessage ?? l10n.aiErrorJobFailed,
-                  onRetry: _cubit.backToEditing,
-                ),
-              _ => state.isLoadingSubjects
-                  ? const Center(child: CircularProgressIndicator())
-                  : state.subjects.isEmpty
-                      ? _NoSubjects(
-                          onAdd: () async {
-                            await context.push('/subjects');
-                            if (mounted) await _cubit.loadSubjects();
-                          },
-                        )
-                      : _buildForm(context, state, style),
+                message: state.errorMessage ?? l10n.aiErrorJobFailed,
+                onRetry: _cubit.backToEditing,
+              ),
+              _ =>
+                state.isLoadingSubjects
+                    ? const Center(child: CircularProgressIndicator())
+                    : state.subjects.isEmpty
+                    ? _NoSubjects(
+                        onAdd: () async {
+                          await context.push('/subjects');
+                          if (mounted) await _cubit.loadSubjects();
+                        },
+                      )
+                    : _buildForm(context, state, style),
             },
-            bottomNavigationBar: state.phase == AiCreatePhase.editing &&
+            bottomNavigationBar:
+                state.phase == AiCreatePhase.editing &&
                     !state.isLoadingSubjects &&
                     state.subjects.isNotEmpty
                 ? _buildBottomBar(context, state, style)
@@ -252,7 +270,11 @@ class _AiCreateViewState extends State<_AiCreateView> {
     );
   }
 
-  Widget _buildForm(BuildContext context, AiCreateState state, AiTypeStyle style) {
+  Widget _buildForm(
+    BuildContext context,
+    AiCreateState state,
+    AiTypeStyle style,
+  ) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final type = state.type;
@@ -321,8 +343,21 @@ class _AiCreateViewState extends State<_AiCreateView> {
             ],
           ),
           const SizedBox(height: 10),
-          for (final source in state.sources)
-            _SourceTile(source: source, onRemove: () => _cubit.removeSource(source)),
+          for (final (index, source) in state.sources.indexed)
+            _SourceTile(
+              source: source,
+              // Picked photos arrive with temporary names such as
+              // "scaled_44.png", so they are numbered instead.
+              label: source.kind == AiSourceKind.image
+                  ? l10n.aiSourcePhotoLabel(
+                      state.sources
+                          .take(index + 1)
+                          .where((s) => s.kind == AiSourceKind.image)
+                          .length,
+                    )
+                  : source.name,
+              onRemove: () => _cubit.removeSource(source),
+            ),
           Text(
             l10n.aiSourcesHint,
             style: theme.textTheme.bodySmall?.copyWith(height: 1.5),
@@ -333,8 +368,8 @@ class _AiCreateViewState extends State<_AiCreateView> {
           type == AiJobType.explain
               ? l10n.aiQuestionLabelExplain
               : type == AiJobType.solve
-                  ? l10n.aiQuestionLabelSolve
-                  : l10n.aiFocusLabel,
+              ? l10n.aiQuestionLabelSolve
+              : l10n.aiFocusLabel,
         ),
         TextField(
           controller: _prompt,
@@ -346,11 +381,16 @@ class _AiCreateViewState extends State<_AiCreateView> {
             hintText: type == AiJobType.explain
                 ? l10n.aiQuestionHintExplain
                 : type == AiJobType.solve
-                    ? l10n.aiQuestionHintSolve
-                    : l10n.aiFocusHint,
-            helperText: type.allowsTextOnly ? l10n.aiQuestionOptionalWithFile : null,
+                ? l10n.aiQuestionHintSolve
+                : l10n.aiFocusHint,
+            helperText: type.allowsTextOnly
+                ? l10n.aiQuestionOptionalWithFile
+                : null,
             helperMaxLines: 2,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -394,7 +434,11 @@ class _AiCreateViewState extends State<_AiCreateView> {
     );
   }
 
-  Widget _buildBottomBar(BuildContext context, AiCreateState state, AiTypeStyle style) {
+  Widget _buildBottomBar(
+    BuildContext context,
+    AiCreateState state,
+    AiTypeStyle style,
+  ) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return BlocBuilder<CoinsCubit, CoinsState>(
@@ -408,7 +452,11 @@ class _AiCreateViewState extends State<_AiCreateView> {
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
-              border: Border(top: BorderSide(color: theme.dividerColor.withValues(alpha: 0.5))),
+              border: Border(
+                top: BorderSide(
+                  color: theme.dividerColor.withValues(alpha: 0.5),
+                ),
+              ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -429,9 +477,12 @@ class _AiCreateViewState extends State<_AiCreateView> {
                           ),
                         ),
                       ),
-                      if (state.hasAudio && wallet.costOf(AiFeature.audioSurcharge) > 0)
+                      if (state.hasAudio &&
+                          wallet.costOf(AiFeature.audioSurcharge) > 0)
                         Text(
-                          l10n.aiAudioSurchargeNote(wallet.costOf(AiFeature.audioSurcharge)),
+                          l10n.aiAudioSurchargeNote(
+                            wallet.costOf(AiFeature.audioSurcharge),
+                          ),
                           style: theme.textTheme.bodySmall,
                         ),
                     ],
@@ -444,7 +495,9 @@ class _AiCreateViewState extends State<_AiCreateView> {
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(54),
                     backgroundColor: style.color,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                 ),
               ],
@@ -529,7 +582,9 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+        style: Theme.of(
+          context,
+        ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -569,9 +624,9 @@ class _SourceButton extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: enabled ? color : Colors.grey,
-                      ),
+                    fontWeight: FontWeight.w700,
+                    color: enabled ? color : Colors.grey,
+                  ),
                 ),
               ],
             ),
@@ -583,9 +638,14 @@ class _SourceButton extends StatelessWidget {
 }
 
 class _SourceTile extends StatelessWidget {
-  const _SourceTile({required this.source, required this.onRemove});
+  const _SourceTile({
+    required this.source,
+    required this.label,
+    required this.onRemove,
+  });
 
   final AiSourceFile source;
+  final String label;
   final VoidCallback onRemove;
 
   @override
@@ -597,7 +657,9 @@ class _SourceTile extends StatelessWidget {
       AiSourceKind.audio => Icons.graphic_eq_rounded,
     };
     final mb = source.sizeBytes / (1024 * 1024);
-    final size = mb >= 1 ? '${mb.toStringAsFixed(1)} MB' : '${(source.sizeBytes / 1024).ceil()} KB';
+    final size = mb >= 1
+        ? '${mb.toStringAsFixed(1)} MB'
+        : '${(source.sizeBytes / 1024).ceil()} KB';
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
@@ -608,20 +670,38 @@ class _SourceTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.primary),
+          if (source.kind == AiSourceKind.image)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.file(
+                File(source.path),
+                width: 40,
+                height: 40,
+                fit: BoxFit.cover,
+                cacheWidth: 120,
+                errorBuilder: (_, _, _) => Icon(icon, color: AppColors.primary),
+              ),
+            )
+          else
+            Icon(icon, color: AppColors.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  source.name,
+                  label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  textDirection: TextDirection.ltr,
-                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                Text(size, textDirection: TextDirection.ltr, style: theme.textTheme.bodySmall),
+                Text(
+                  size,
+                  textDirection: TextDirection.ltr,
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
             ),
           ),
@@ -637,7 +717,11 @@ class _SourceTile extends StatelessWidget {
 }
 
 class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.icon, required this.color, required this.text});
+  const _InfoCard({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
 
   final IconData icon;
   final Color color;
@@ -658,7 +742,9 @@ class _InfoCard extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -693,13 +779,17 @@ class _ChoiceRow<T> extends StatelessWidget {
             showCheckmark: false,
             selectedColor: color.withValues(alpha: 0.16),
             side: BorderSide(
-              color: entry.key == value ? color : Theme.of(context).dividerColor,
+              color: entry.key == value
+                  ? color
+                  : Theme.of(context).dividerColor,
             ),
             labelStyle: TextStyle(
               fontWeight: FontWeight.w700,
               color: entry.key == value ? color : null,
             ),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             onSelected: (_) => onSelected(entry.key),
           ),
       ],
@@ -726,34 +816,44 @@ class _WorkingView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 110,
-              height: 110,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: style.gradient),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: style.color.withValues(alpha: 0.35),
-                    blurRadius: 30,
-                    offset: const Offset(0, 12),
+                  width: 110,
+                  height: 110,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: style.gradient),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: style.color.withValues(alpha: 0.35),
+                        blurRadius: 30,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Icon(
-                uploading ? Icons.cloud_upload_rounded : style.icon,
-                color: Colors.white,
-                size: 50,
-              ),
-            )
+                  child: Icon(
+                    uploading ? Icons.cloud_upload_rounded : style.icon,
+                    color: Colors.white,
+                    size: 50,
+                  ),
+                )
                 .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scaleXY(begin: 0.94, end: 1.04, duration: 900.ms, curve: Curves.easeInOut),
+                .scaleXY(
+                  begin: 0.94,
+                  end: 1.04,
+                  duration: 900.ms,
+                  curve: Curves.easeInOut,
+                ),
             const SizedBox(height: 28),
             Text(
               uploading
-                  ? l10n.aiCreateUploading(state.uploadIndex, state.sources.length)
+                  ? l10n.aiCreateUploading(
+                      state.uploadIndex,
+                      state.sources.length,
+                    )
                   : state.type.working(l10n),
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 16),
             ClipRRect(
@@ -794,7 +894,11 @@ class _FailedView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 64, color: AppColors.error),
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 64,
+              color: AppColors.error,
+            ),
             const SizedBox(height: 16),
             Text(
               message,

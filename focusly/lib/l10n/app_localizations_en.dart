@@ -90,7 +90,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEditProfile => 'Edit profile';
 
   @override
-  String get settingsAiNotes => 'AI Notes';
+  String get settingsAiNotes => 'AI Studio';
 
   @override
   String get settingsNotificationsSection => 'Notifications';
@@ -315,10 +315,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickScheduleSubtitle => 'Study sessions';
 
   @override
-  String get homeQuickAiNotesLabel => 'AI Notes';
+  String get homeQuickAiNotesLabel => 'AI Studio';
 
   @override
-  String get homeQuickAiNotesSubtitle => 'Smart summaries';
+  String get homeQuickAiNotesSubtitle => 'Summaries, quizzes and more';
 
   @override
   String get onboardingSlide1Title => 'Organize Your\nStudy Life';
@@ -348,7 +348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashTagline => 'Study smarter. Stay focused.';
 
   @override
-  String get aiNotesTitle => 'AI Notes';
+  String get aiNotesTitle => 'AI Studio';
 
   @override
   String get aiStudyPack => 'Study Pack';
@@ -411,14 +411,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick an action above and add your notes, a PDF or a lesson recording.';
 
   @override
-  String get aiDeletePackTitle => 'Delete study pack?';
+  String get aiDeletePackTitle => 'Delete this result?';
 
   @override
   String get aiDeletePackMessage =>
-      'This will permanently remove the summary, flashcards, and quiz questions for this pack.';
+      'This permanently removes this result and everything in it.';
 
   @override
-  String get aiDeletePackTooltip => 'Delete study pack';
+  String get aiDeletePackTooltip => 'Delete result';
 
   @override
   String aiCardsCount(int count) {
@@ -1154,7 +1154,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tasks, revisions, lectures, and exams.';
 
   @override
-  String get profileAiNotes => 'AI Notes';
+  String get profileAiNotes => 'AI Studio';
 
   @override
   String get profileAiNotesSubtitle => 'Generate summaries and flashcards.';
@@ -2026,6 +2026,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiSourceCamera => 'Camera';
+
+  @override
+  String aiSourcePhotoLabel(int number) {
+    return 'Photo $number';
+  }
 
   @override
   String get aiSourceGallery => 'Photos';

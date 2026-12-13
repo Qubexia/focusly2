@@ -30,7 +30,7 @@
   "languageArabic": "العربية",
   "settingsAccountSection": "Account",
   "settingsEditProfile": "Edit profile",
-  "settingsAiNotes": "AI Notes",
+  "settingsAiNotes": "AI Studio",
   "settingsNotificationsSection": "Notifications",
   "settingsStudyReminders": "Study reminders",
   "settingsStreakAlerts": "Streak alerts",
@@ -137,8 +137,8 @@
   "homeQuickAddTaskSubtitle": "Plan your day",
   "homeQuickScheduleLabel": "Schedule",
   "homeQuickScheduleSubtitle": "Study sessions",
-  "homeQuickAiNotesLabel": "AI Notes",
-  "homeQuickAiNotesSubtitle": "Smart summaries",
+  "homeQuickAiNotesLabel": "AI Studio",
+  "homeQuickAiNotesSubtitle": "Summaries, quizzes and more",
   "onboardingSlide1Title": "Organize Your\nStudy Life",
   "onboardingSlide1Subtitle": "Manage subjects, schedules, tasks, and exams all in one place. Stay on top of every deadline.",
   "onboardingSlide2Title": "Deep Focus\nSessions",
@@ -147,7 +147,7 @@
   "onboardingSlide3Subtitle": "Upload a lecture PDF and let AI turn it into a summary, flashcards, and practice questions.",
   "onboardingGetStarted": "Get Started",
   "splashTagline": "Study smarter. Stay focused.",
-  "aiNotesTitle": "AI Notes",
+  "aiNotesTitle": "AI Studio",
   "aiStudyPack": "Study Pack",
   "aiNotesStudio": "AI Studio",
   "aiNotesStudioSubtitle": "Summaries, exams, quizzes and explanations from your own notes",
@@ -177,9 +177,9 @@
   "aiGoToSubjects": "Go to Subjects",
   "aiNoNotesYet": "Nothing here yet",
   "aiNoNotesYetHint": "Pick an action above and add your notes, a PDF or a lesson recording.",
-  "aiDeletePackTitle": "Delete study pack?",
-  "aiDeletePackMessage": "This will permanently remove the summary, flashcards, and quiz questions for this pack.",
-  "aiDeletePackTooltip": "Delete study pack",
+  "aiDeletePackTitle": "Delete this result?",
+  "aiDeletePackMessage": "This permanently removes this result and everything in it.",
+  "aiDeletePackTooltip": "Delete result",
   "aiCardsCount": "{count, plural, =1{{count} card} other{{count} cards}}",
   "@aiCardsCount": {
     "placeholders": {
@@ -583,7 +583,7 @@
   "profileCurrentPlan": "Current Plan",
   "profileDailyPlanner": "Daily Planner",
   "profileDailyPlannerSubtitle": "Tasks, revisions, lectures, and exams.",
-  "profileAiNotes": "AI Notes",
+  "profileAiNotes": "AI Studio",
   "profileAiNotesSubtitle": "Generate summaries and flashcards.",
   "profileLogout": "Log Out",
   "profileLogoutSubtitle": "Sign out from this device.",
@@ -1014,6 +1014,14 @@
   "aiCreateSubject": "Subject",
   "aiCreateMaterial": "Your material",
   "aiSourceCamera": "Camera",
+  "aiSourcePhotoLabel": "Photo {number}",
+  "@aiSourcePhotoLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "aiSourceGallery": "Photos",
   "aiSourcePdf": "PDF",
   "aiSourceAudio": "Audio",

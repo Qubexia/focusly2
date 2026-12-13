@@ -22,6 +22,7 @@ class AiCreateState extends Equatable {
     this.subjectId,
     this.sources = const [],
     this.sourceJobId,
+    this.sourceHasAudio = false,
     this.language = 'auto',
     this.detailLevel = 'medium',
     this.questionCount = 10,
@@ -41,6 +42,9 @@ class AiCreateState extends Equatable {
 
   /// Reuse the files of an earlier job ("quiz me on this file").
   final String? sourceJobId;
+
+  /// The reused job has a recording, so the server adds the audio surcharge.
+  final bool sourceHasAudio;
   final String language;
   final String detailLevel;
   final int questionCount;
@@ -54,7 +58,7 @@ class AiCreateState extends Equatable {
   final InsufficientCoins? insufficientCoins;
   final List<AiArtifactModel> result;
 
-  bool get hasAudio => sources.any((s) => s.kind == AiSourceKind.audio);
+  bool get hasAudio => sourceHasAudio || sources.any((s) => s.kind == AiSourceKind.audio);
   bool get isBusy =>
       phase == AiCreatePhase.uploading || phase == AiCreatePhase.generating;
 
@@ -62,6 +66,7 @@ class AiCreateState extends Equatable {
     List<SubjectModel>? subjects,
     String? subjectId,
     List<AiSourceFile>? sources,
+    bool? sourceHasAudio,
     String? language,
     String? detailLevel,
     int? questionCount,
@@ -80,6 +85,7 @@ class AiCreateState extends Equatable {
       subjectId: subjectId ?? this.subjectId,
       sources: sources ?? this.sources,
       sourceJobId: sourceJobId,
+      sourceHasAudio: sourceHasAudio ?? this.sourceHasAudio,
       language: language ?? this.language,
       detailLevel: detailLevel ?? this.detailLevel,
       questionCount: questionCount ?? this.questionCount,
@@ -100,6 +106,7 @@ class AiCreateState extends Equatable {
         subjectId,
         sources,
         sourceJobId,
+        sourceHasAudio,
         language,
         detailLevel,
         questionCount,
@@ -150,6 +157,18 @@ class AiCreateCubit extends Cubit<AiCreateState> {
         isLoadingSubjects: false,
         errorMessage: AppL10n.current.aiLoadSubjectsFailed,
       ));
+    }
+  }
+
+  /// Looks up the reused job so the shown cost matches what will be charged.
+  Future<void> loadSourceJob() async {
+    final id = state.sourceJobId;
+    if (id == null) return;
+    try {
+      final job = await _ai.getJob(id);
+      if (!isClosed) emit(state.copyWith(sourceHasAudio: job.hasAudio));
+    } catch (_) {
+      // The server still charges correctly; only the preview would be off.
     }
   }
 

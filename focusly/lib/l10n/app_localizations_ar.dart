@@ -90,7 +90,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsEditProfile => 'تعديل الملف الشخصي';
 
   @override
-  String get settingsAiNotes => 'ملاحظات الذكاء الاصطناعي';
+  String get settingsAiNotes => 'استوديو الذكاء الاصطناعي';
 
   @override
   String get settingsNotificationsSection => 'الإشعارات';
@@ -319,10 +319,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeQuickScheduleSubtitle => 'جلسات الدراسة';
 
   @override
-  String get homeQuickAiNotesLabel => 'ملاحظات الذكاء الاصطناعي';
+  String get homeQuickAiNotesLabel => 'استوديو الذكاء الاصطناعي';
 
   @override
-  String get homeQuickAiNotesSubtitle => 'ملخّصات ذكية';
+  String get homeQuickAiNotesSubtitle => 'ملخصات واختبارات وأكثر';
 
   @override
   String get onboardingSlide1Title => 'نظّم\nحياتك الدراسية';
@@ -352,7 +352,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get splashTagline => 'ذاكِر بذكاء. وابقَ مُركّزًا.';
 
   @override
-  String get aiNotesTitle => 'ملاحظات الذكاء الاصطناعي';
+  String get aiNotesTitle => 'استوديو الذكاء الاصطناعي';
 
   @override
   String get aiStudyPack => 'حزمة المراجعة';
@@ -419,14 +419,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر إجراءً من الأعلى وأضف مذكراتك أو ملف PDF أو تسجيل الدرس.';
 
   @override
-  String get aiDeletePackTitle => 'حذف حزمة المراجعة؟';
+  String get aiDeletePackTitle => 'حذف هذه النتيجة؟';
 
   @override
-  String get aiDeletePackMessage =>
-      'سيؤدي هذا إلى إزالة الملخص والبطاقات وأسئلة الاختبار لهذه الحزمة نهائيًا.';
+  String get aiDeletePackMessage => 'سيتم حذف هذه النتيجة وكل محتواها نهائيًا.';
 
   @override
-  String get aiDeletePackTooltip => 'حذف حزمة المراجعة';
+  String get aiDeletePackTooltip => 'حذف النتيجة';
 
   @override
   String aiCardsCount(int count) {
@@ -1174,7 +1173,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'المهام والمراجعات والمحاضرات والامتحانات.';
 
   @override
-  String get profileAiNotes => 'ملاحظات الذكاء الاصطناعي';
+  String get profileAiNotes => 'استوديو الذكاء الاصطناعي';
 
   @override
   String get profileAiNotesSubtitle => 'إنشاء الملخّصات والبطاقات التعليمية.';
@@ -2066,6 +2065,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiSourceCamera => 'الكاميرا';
+
+  @override
+  String aiSourcePhotoLabel(int number) {
+    return 'صورة $number';
+  }
 
   @override
   String get aiSourceGallery => 'الصور';

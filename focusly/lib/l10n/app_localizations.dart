@@ -263,7 +263,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAiNotes.
   ///
   /// In en, this message translates to:
-  /// **'AI Notes'**
+  /// **'AI Studio'**
   String get settingsAiNotes;
 
   /// No description provided for @settingsNotificationsSection.
@@ -677,13 +677,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeQuickAiNotesLabel.
   ///
   /// In en, this message translates to:
-  /// **'AI Notes'**
+  /// **'AI Studio'**
   String get homeQuickAiNotesLabel;
 
   /// No description provided for @homeQuickAiNotesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Smart summaries'**
+  /// **'Summaries, quizzes and more'**
   String get homeQuickAiNotesSubtitle;
 
   /// No description provided for @onboardingSlide1Title.
@@ -737,7 +737,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiNotesTitle.
   ///
   /// In en, this message translates to:
-  /// **'AI Notes'**
+  /// **'AI Studio'**
   String get aiNotesTitle;
 
   /// No description provided for @aiStudyPack.
@@ -833,19 +833,19 @@ abstract class AppLocalizations {
   /// No description provided for @aiDeletePackTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete study pack?'**
+  /// **'Delete this result?'**
   String get aiDeletePackTitle;
 
   /// No description provided for @aiDeletePackMessage.
   ///
   /// In en, this message translates to:
-  /// **'This will permanently remove the summary, flashcards, and quiz questions for this pack.'**
+  /// **'This permanently removes this result and everything in it.'**
   String get aiDeletePackMessage;
 
   /// No description provided for @aiDeletePackTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Delete study pack'**
+  /// **'Delete result'**
   String get aiDeletePackTooltip;
 
   /// No description provided for @aiCardsCount.
@@ -2129,7 +2129,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileAiNotes.
   ///
   /// In en, this message translates to:
-  /// **'AI Notes'**
+  /// **'AI Studio'**
   String get profileAiNotes;
 
   /// No description provided for @profileAiNotesSubtitle.
@@ -3625,6 +3625,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Camera'**
   String get aiSourceCamera;
+
+  /// No description provided for @aiSourcePhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number}'**
+  String aiSourcePhotoLabel(int number);
 
   /// No description provided for @aiSourceGallery.
   ///

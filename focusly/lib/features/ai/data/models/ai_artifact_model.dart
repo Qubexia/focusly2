@@ -25,7 +25,7 @@ class AiArtifactModel {
       kind: (json['kind'] as String?) ?? 'summary',
       content: (json['content'] as Map<String, dynamic>?) ?? {},
       createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'] as String)
+          ? DateTime.tryParse(json['createdAt'] as String)?.toLocal()
           : null,
     );
   }
@@ -92,12 +92,16 @@ class AiJobModel {
     required this.status,
     this.failureReason,
     this.subjectId,
+    this.hasAudio = false,
   });
 
   final String id;
   final String status;
   final String? failureReason;
   final String? subjectId;
+
+  /// The job's sources include an audio recording (costs a surcharge).
+  final bool hasAudio;
 
   bool get isCompleted => status == 'completed';
   bool get isFailed => status == 'failed';
@@ -110,6 +114,7 @@ class AiJobModel {
       status: (json['status'] as String?) ?? 'queued',
       failureReason: json['failureReason'] as String?,
       subjectId: json['subjectId']?.toString(),
+      hasAudio: (json['audioKeys'] as List?)?.isNotEmpty ?? false,
     );
   }
 

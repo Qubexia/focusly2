@@ -35,25 +35,29 @@ Future<Uint8List> renderBlocksToPdf({
   required String title,
   double pixelRatio = 2.6,
 }) async {
-  Widget frame(Widget child, Size size) => _PdfFrame(direction: direction, size: size, child: child);
+  Widget frame(Widget child, Size size) =>
+      _PdfFrame(direction: direction, size: size, child: child);
 
-  // 1. Measure every block at the content width.
-  final keys = List.generate(blocks.length, (_) => GlobalKey());
-  final heights = await _offscreen<List<double>>(
+  // 1. Measure every block at the content width. (GlobalKeys can't be used:
+  // they resolve through the app's own BuildOwner, not the offscreen one.)
+  final heights = List<double>.filled(blocks.length, 0);
+  await _offscreen<void>(
     frame(
       Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < blocks.length; i++) KeyedSubtree(key: keys[i], child: blocks[i]),
+          for (var i = 0; i < blocks.length; i++)
+            _SizeProbe(
+              onSize: (size) => heights[i] = size.height,
+              child: blocks[i],
+            ),
         ],
       ),
       Size(pdfContentWidth, 100000),
     ),
     Size(pdfContentWidth, 100000),
-    (_) async => [
-      for (final key in keys) (key.currentContext?.findRenderObject() as RenderBox?)?.size.height ?? 0,
-    ],
+    (_) async {},
   );
 
   // 2. Fill pages greedily.
@@ -110,16 +114,14 @@ Future<Uint8List> renderBlocksToPdf({
         ],
       ),
     );
-    final png = await _offscreen<Uint8List>(
-      frame(page, _pageSize),
-      _pageSize,
-      (boundary) async {
-        final image = await boundary.toImage(pixelRatio: pixelRatio);
-        final data = await image.toByteData(format: ui.ImageByteFormat.png);
-        image.dispose();
-        return data!.buffer.asUint8List();
-      },
-    );
+    final png = await _offscreen<Uint8List>(frame(page, _pageSize), _pageSize, (
+      boundary,
+    ) async {
+      final image = await boundary.toImage(pixelRatio: pixelRatio);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      return data!.buffer.asUint8List();
+    });
     doc.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
@@ -169,8 +171,40 @@ Future<T> _offscreen<T>(
   }
 }
 
+/// Reports its child's laid-out size.
+class _SizeProbe extends SingleChildRenderObjectWidget {
+  const _SizeProbe({required this.onSize, required Widget super.child});
+
+  final ValueChanged<Size> onSize;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSizeProbe(onSize);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderSizeProbe renderObject) {
+    renderObject.onSize = onSize;
+  }
+}
+
+class _RenderSizeProbe extends RenderProxyBox {
+  _RenderSizeProbe(this.onSize);
+
+  ValueChanged<Size> onSize;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    onSize(size);
+  }
+}
+
 class _PdfFrame extends StatelessWidget {
-  const _PdfFrame({required this.direction, required this.size, required this.child});
+  const _PdfFrame({
+    required this.direction,
+    required this.size,
+    required this.child,
+  });
 
   final TextDirection direction;
   final Size size;

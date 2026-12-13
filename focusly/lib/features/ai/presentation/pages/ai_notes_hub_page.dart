@@ -46,9 +46,7 @@ class _AiNotesHubView extends StatelessWidget {
             child: Text(l10n.commonCancel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.error,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.commonDelete),
           ),
@@ -86,9 +84,13 @@ class _AiNotesHubView extends StatelessWidget {
             .fold<int>(0, (n, a) => n + a.questions.length);
         return [l10n.aiCardsCount(cards), l10n.aiQuestionsCount(questions)];
       case AiJobType.quiz:
-        return [l10n.aiQuestionsCount(group.artifacts.first.quizQuestions.length)];
+        return [
+          l10n.aiQuestionsCount(group.artifacts.first.quizQuestions.length),
+        ];
       case AiJobType.examQuestions:
-        return [l10n.aiQuestionsCount(group.artifacts.first.examQuestions.length)];
+        return [
+          l10n.aiQuestionsCount(group.artifacts.first.examQuestions.length),
+        ];
       case AiJobType.explain:
       case AiJobType.solve:
         return const [];
@@ -100,9 +102,9 @@ class _AiNotesHubView extends StatelessWidget {
     return BlocConsumer<AiNotesCubit, AiNotesState>(
       listener: (context, state) {
         if (state.feedbackMessage != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.feedbackMessage!)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.feedbackMessage!)));
           context.read<AiNotesCubit>().clearFeedback();
         }
         if (state.errorMessage != null) {
@@ -117,7 +119,7 @@ class _AiNotesHubView extends StatelessWidget {
       builder: (context, state) {
         final l10n = AppLocalizations.of(context);
         final jobGroups = groupArtifactsByJob(state.artifacts);
-        final dateFormat = DateFormat.MMMd().add_jm();
+        final dateFormat = DateFormat.MMMd(l10n.localeName).add_jm();
         final selectedSubject = state.subjects
             .where((subject) => subject.id == state.selectedSubjectId)
             .cast<dynamic>()
@@ -136,166 +138,178 @@ class _AiNotesHubView extends StatelessWidget {
           body: state.isLoading
               ? const Center(child: CircularProgressIndicator())
               : state.subjects.isEmpty
-                  ? _EmptySubjects(onAddSubject: () => context.push('/subjects'))
-                  : DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: Theme.of(context).brightness == Brightness.dark
-                            ? const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color(0xFF08111E),
-                                  AppColors.backgroundDark,
-                                  Color(0xFF10213A),
-                                ],
-                              )
-                            : const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color(0xFFF7FAFF),
-                                  Color(0xFFEAF3FF),
-                                  Colors.white,
-                                ],
-                              ),
+              ? _EmptySubjects(onAddSubject: () => context.push('/subjects'))
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: Theme.of(context).brightness == Brightness.dark
+                        ? const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color(0xFF08111E),
+                              AppColors.backgroundDark,
+                              Color(0xFF10213A),
+                            ],
+                          )
+                        : const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color(0xFFF7FAFF),
+                              Color(0xFFEAF3FF),
+                              Colors.white,
+                            ],
+                          ),
+                  ),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                    children: [
+                      _HubHeroCard(
+                        subjectName:
+                            selectedSubject?.name ?? l10n.aiYourSubject,
+                        packsCount: jobGroups.length,
                       ),
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                        children: [
-                          _HubHeroCard(
-                            subjectName:
-                                selectedSubject?.name ?? l10n.aiYourSubject,
-                            packsCount: jobGroups.length,
-                          ),
-                          const SizedBox(height: 22),
-                          Text(
-                            l10n.aiHubActionsTitle,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                          ),
-                          const SizedBox(height: 12),
-                          _ActionsGrid(
-                            onTap: (type) => _openCreate(
-                              context,
-                              type,
-                              state.selectedSubjectId,
+                      const SizedBox(height: 22),
+                      Text(
+                        l10n.aiHubActionsTitle,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _ActionsGrid(
+                        onTap: (type) =>
+                            _openCreate(context, type, state.selectedSubjectId),
+                      ),
+                      const SizedBox(height: 24),
+                      _GlassCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.aiBrowsePacksTitle,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w800),
                             ),
-                          ),
-                          const SizedBox(height: 24),
-                          _GlassCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.aiBrowsePacksTitle,
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                ),
-                                const SizedBox(height: 12),
-                                AppSelectField<String>(
-                                  value: state.selectedSubjectId,
-                                  hint: l10n.aiSubjectLabel,
-                                  sheetTitle: l10n.aiSubjectLabel,
-                                  emptyTitle: l10n.subjectsEmptyTitle,
-                                  emptyActionLabel: l10n.subjectsCreateSubject,
-                                  onEmptyAction: () => context.push('/subjects'),
-                                  options: state.subjects
-                                      .map(
-                                        (s) => AppSelectOption<String>(
-                                          value: s.id,
-                                          label: s.name,
-                                          color: parseHexColor(s.color) ??
-                                              AppColors.primary,
-                                        ),
-                                      )
-                                      .toList(),
-                                  onChanged: (id) {
-                                    if (id != null) {
-                                      context.read<AiNotesCubit>().selectSubject(id);
-                                    }
-                                  },
-                                ),
-                              ],
+                            const SizedBox(height: 12),
+                            AppSelectField<String>(
+                              value: state.selectedSubjectId,
+                              hint: l10n.aiSubjectLabel,
+                              sheetTitle: l10n.aiSubjectLabel,
+                              emptyTitle: l10n.subjectsEmptyTitle,
+                              emptyActionLabel: l10n.subjectsCreateSubject,
+                              onEmptyAction: () => context.push('/subjects'),
+                              options: state.subjects
+                                  .map(
+                                    (s) => AppSelectOption<String>(
+                                      value: s.id,
+                                      label: s.name,
+                                      color:
+                                          parseHexColor(s.color) ??
+                                          AppColors.primary,
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (id) {
+                                if (id != null) {
+                                  context.read<AiNotesCubit>().selectSubject(
+                                    id,
+                                  );
+                                }
+                              },
                             ),
-                          ),
-                          const SizedBox(height: 24),
-                          Text(
-                            l10n.aiRecentResultsTitle,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w800,
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        l10n.aiRecentResultsTitle,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.aiRecentResultsSubtitle,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(height: 1.6),
+                      ),
+                      const SizedBox(height: 16),
+                      if (state.isLoadingArtifacts)
+                        const Center(child: CircularProgressIndicator())
+                      else if (jobGroups.isEmpty)
+                        const _HubEmptyPacks()
+                      else
+                        ...jobGroups.map(
+                          (group) => Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: Dismissible(
+                              key: ValueKey(group.jobId),
+                              direction: DismissDirection.endToStart,
+                              confirmDismiss: (_) async {
+                                await _confirmDeletePack(context, group);
+                                return false;
+                              },
+                              background: Container(
+                                alignment: AlignmentDirectional.centerEnd,
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 24,
                                 ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            l10n.aiRecentResultsSubtitle,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(height: 1.6),
-                          ),
-                          const SizedBox(height: 16),
-                          if (state.isLoadingArtifacts)
-                            const Center(child: CircularProgressIndicator())
-                          else if (jobGroups.isEmpty)
-                            const _HubEmptyPacks()
-                          else
-                            ...jobGroups.map(
-                              (group) => Padding(
-                                padding: const EdgeInsets.only(bottom: 14),
-                                child: Dismissible(
-                                  key: ValueKey(group.jobId),
-                                  direction: DismissDirection.endToStart,
-                                  confirmDismiss: (_) async {
-                                    await _confirmDeletePack(context, group);
-                                    return false;
-                                  },
-                                  background: Container(
-                                    alignment: AlignmentDirectional.centerEnd,
-                                    padding: const EdgeInsetsDirectional.only(end: 24),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.error.withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(26),
-                                    ),
-                                    child: const Icon(
-                                      Icons.delete_outline_rounded,
-                                      color: AppColors.error,
-                                    ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.error.withValues(
+                                    alpha: 0.12,
                                   ),
-                                  child: _PackListCard(
-                                    type: group.type,
-                                    title: group.title.isNotEmpty
-                                        ? group.title
+                                  borderRadius: BorderRadius.circular(26),
+                                ),
+                                child: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: AppColors.error,
+                                ),
+                              ),
+                              child: _PackListCard(
+                                type: group.type,
+                                // Study packs carry no title of their own;
+                                // the type name already shows as the label.
+                                title: group.title.isNotEmpty
+                                    ? group.title
+                                    : group.type == AiJobType.studyPack
+                                        ? l10n.aiStudyPack
                                         : group.type.title(l10n),
-                                    date: group.createdAt != null
-                                        ? dateFormat.format(group.createdAt!)
-                                        : '',
-                                    preview: group.preview,
-                                    pills: _pillsFor(l10n, group),
-                                    isRtl: _looksArabic('${group.title} ${group.preview}'),
-                                    isDeleting: state.deletingJobId == group.jobId,
-                                    onTap: () async {
-                                      await openAiResult(
-                                        context,
-                                        group.artifacts,
-                                        subjectName: selectedSubject?.name as String?,
-                                      );
-                                      if (context.mounted &&
-                                          state.selectedSubjectId != null) {
-                                        await context
-                                            .read<AiNotesCubit>()
-                                            .loadArtifacts(state.selectedSubjectId!);
-                                      }
-                                    },
-                                    onDelete: () => _confirmDeletePack(context, group),
-                                  ),
+                                date: group.createdAt != null
+                                    ? dateFormat.format(group.createdAt!)
+                                    : '',
+                                preview: group.preview,
+                                pills: _pillsFor(l10n, group),
+                                isRtl: _looksArabic(
+                                  '${group.title} ${group.preview}',
                                 ),
+                                isDeleting: state.deletingJobId == group.jobId,
+                                onTap: () async {
+                                  await openAiResult(
+                                    context,
+                                    group.artifacts,
+                                    subjectName:
+                                        selectedSubject?.name as String?,
+                                  );
+                                  if (context.mounted &&
+                                      state.selectedSubjectId != null) {
+                                    await context
+                                        .read<AiNotesCubit>()
+                                        .loadArtifacts(
+                                          state.selectedSubjectId!,
+                                        );
+                                  }
+                                },
+                                onDelete: () =>
+                                    _confirmDeletePack(context, group),
                               ),
                             ),
-                        ],
-                      ),
-                    ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
         );
       },
     );
@@ -318,10 +332,7 @@ class _EmptySubjects extends StatelessWidget {
           children: [
             const Icon(Icons.menu_book_outlined, size: 56),
             const SizedBox(height: 16),
-            Text(
-              l10n.aiNoSubjectsMessage,
-              textAlign: TextAlign.center,
-            ),
+            Text(l10n.aiNoSubjectsMessage, textAlign: TextAlign.center),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: onAddSubject,
@@ -335,10 +346,7 @@ class _EmptySubjects extends StatelessWidget {
 }
 
 class _HubHeroCard extends StatelessWidget {
-  const _HubHeroCard({
-    required this.subjectName,
-    required this.packsCount,
-  });
+  const _HubHeroCard({required this.subjectName, required this.packsCount});
 
   final String subjectName;
   final int packsCount;
@@ -365,25 +373,25 @@ class _HubHeroCard extends StatelessWidget {
           Text(
             l10n.aiNotesStudio,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.86),
-                  fontWeight: FontWeight.w700,
-                ),
+              color: Colors.white.withValues(alpha: 0.86),
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             l10n.aiNotesStudioSubtitle,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2,
-                ),
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              height: 1.2,
+            ),
           ),
           const SizedBox(height: 14),
           Text(
             l10n.aiSubjectName(subjectName),
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.88),
-                ),
+              color: Colors.white.withValues(alpha: 0.88),
+            ),
           ),
           const SizedBox(height: 18),
           Wrap(
@@ -425,9 +433,9 @@ class _HeroBadge extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -499,9 +507,7 @@ class _PackListCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.colorScheme.surface.withValues(alpha: 0.86),
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(
-            color: theme.dividerColor.withValues(alpha: 0.5),
-          ),
+          border: Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -602,11 +608,11 @@ class _ActionsGrid extends StatelessWidget {
       builder: (context, coins) {
         final wallet = coins.wallet;
         Widget tile(AiJobType type, {bool wide = false}) => _ActionTile(
-              type: type,
-              cost: wallet?.costOf(type.key),
-              wide: wide,
-              onTap: () => onTap(type),
-            );
+          type: type,
+          cost: wallet?.costOf(type.key),
+          wide: wide,
+          onTap: () => onTap(type),
+        );
         return Column(
           children: [
             tile(AiJobType.studyPack, wide: true),
@@ -675,103 +681,110 @@ class _ActionTile extends StatelessWidget {
             ),
           );
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
+    // The shadow sits outside the Material: an Ink shadow is clipped to the
+    // Material's rectangle and leaves square corners behind the card.
+    return DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        child: Ink(
-          height: wide ? 108 : 132,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: style.gradient,
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-            ),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: style.color.withValues(alpha: 0.22),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
-              ),
-            ],
+        boxShadow: [
+          BoxShadow(
+            color: style.color.withValues(alpha: 0.22),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
           ),
-          child: wide
-              ? Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(16),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(24),
+          child: Ink(
+            height: wide ? 108 : 132,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: style.gradient,
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+              ),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: wide
+                ? Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Icon(style.icon, color: Colors.white, size: 30),
                       ),
-                      child: Icon(style.icon, color: Colors.white, size: 30),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              type.title(l10n),
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              type.subtitle(l10n),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      costChip,
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            type.title(l10n),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            type.subtitle(l10n),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              height: 1.4,
-                            ),
-                          ),
+                          Icon(style.icon, color: Colors.white, size: 30),
+                          const Spacer(),
+                          costChip,
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    costChip,
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(style.icon, color: Colors.white, size: 30),
-                        const Spacer(),
-                        costChip,
-                      ],
-                    ),
-                    const Spacer(),
-                    Text(
-                      type.title(l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
+                      const Spacer(),
+                      Text(
+                        type.title(l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      type.subtitle(l10n),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        height: 1.35,
+                      const SizedBox(height: 2),
+                      Text(
+                        type.subtitle(l10n),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          height: 1.35,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+          ),
         ),
       ),
     );
@@ -794,9 +807,9 @@ class _InfoPill extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w700,
-            ),
+          color: AppColors.primary,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

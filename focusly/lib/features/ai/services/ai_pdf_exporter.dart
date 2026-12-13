@@ -44,7 +44,7 @@ class AiPdfExporter {
     final title = subjectName?.isNotEmpty == true ? subjectName! : l10n.aiStudyPack;
     final bytes = await buildStudyPackPdf(
       title: title,
-      subtitle: '${l10n.aiStudyPack} · ${DateFormat.yMMMd().format(DateTime.now())}',
+      subtitle: '${l10n.aiStudyPack} · ${DateFormat.yMMMd(l10n.localeName).format(DateTime.now())}',
       summary: byKind('summary')?.summaryText ?? '',
       flashcards: byKind('flashcards')?.flashcards ?? const [],
       questions: byKind('questions')?.questions ?? const [],

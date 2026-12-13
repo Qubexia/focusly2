@@ -197,7 +197,7 @@ class QuizAttemptSummary {
       score: (json['score'] as num?)?.toInt() ?? 0,
       total: (json['total'] as num?)?.toInt() ?? 0,
       percent: (json['percent'] as num?)?.toInt() ?? 0,
-      createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString()),
+      createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString())?.toLocal(),
     );
   }
 }
