@@ -2711,4 +2711,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get childMarkDoneNotYet => 'يمكنك تسجيله بعد أن يبدأ.';
+
+  @override
+  String get aiAnswerDisclaimer =>
+      'هذه الإجابة مولّدة بالذكاء الاصطناعي وقد تحتوي على أخطاء. راجع الخطوات والنتيجة النهائية قبل الاعتماد عليها.';
 }

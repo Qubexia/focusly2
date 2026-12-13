@@ -69,6 +69,36 @@ class AiAnswerPage extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          // AI answers can be wrong; the plan requires a permanent notice here.
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF4E0),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFF5C26B)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  color: Color(0xFFB7791F),
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.aiAnswerDisclaimer,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFF7A4E0B),
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           if (artifact.askedQuestion.isNotEmpty) ...[
             const SizedBox(height: 14),
             Container(

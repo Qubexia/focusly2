@@ -791,5 +791,6 @@
   "childTodayEmpty": "لا يوجد شيء في جدول اليوم.",
   "childMarkDone": "تم",
   "childMarkedDone": "تم تسجيل الإنجاز",
-  "childMarkDoneNotYet": "يمكنك تسجيله بعد أن يبدأ."
+  "childMarkDoneNotYet": "يمكنك تسجيله بعد أن يبدأ.",
+  "aiAnswerDisclaimer": "هذه الإجابة مولّدة بالذكاء الاصطناعي وقد تحتوي على أخطاء. راجع الخطوات والنتيجة النهائية قبل الاعتماد عليها."
 }
