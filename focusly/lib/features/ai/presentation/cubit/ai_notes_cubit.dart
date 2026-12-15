@@ -24,7 +24,7 @@ class AiNotesCubit extends Cubit<AiNotesState> {
   Future<void> loadHub() async {
     emit(state.copyWith(isLoading: true, clearError: true));
     try {
-      final subjects = await _subjectsRepository.getSubjects();
+      final subjects = await _subjectsRepository.getSubjects(kind: 'all');
       emit(
         state.copyWith(
           isLoading: false,

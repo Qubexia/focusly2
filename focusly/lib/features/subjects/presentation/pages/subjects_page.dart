@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:zakerly/l10n/app_localizations.dart';
 
@@ -11,14 +12,163 @@ import '../../data/models/subject_model.dart';
 import '../cubit/subjects_cubit.dart';
 import '../widgets/subject_style_pickers.dart';
 
+/// Lists the user's subjects. With [kind] 'skill' it lists their skill
+/// courses instead ("learn a new skill"), shown after a one-time intro.
 class SubjectsPage extends StatelessWidget {
-  const SubjectsPage({super.key});
+  const SubjectsPage({this.kind = 'academic', super.key});
+
+  final String kind;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => SubjectsCubit()..loadSubjects(),
-      child: const _SubjectsView(),
+      create: (_) => SubjectsCubit(kind: kind)..loadSubjects(),
+      child: kind == 'skill'
+          ? const _SkillsIntroGate(child: _SubjectsView())
+          : const _SubjectsView(),
+    );
+  }
+}
+
+/// Shows the skills intro the first time, then the skills list.
+class _SkillsIntroGate extends StatefulWidget {
+  const _SkillsIntroGate({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SkillsIntroGate> createState() => _SkillsIntroGateState();
+}
+
+class _SkillsIntroGateState extends State<_SkillsIntroGate> {
+  static const _seenKey = 'skills_intro_seen';
+  bool? _seen;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((prefs) {
+      if (mounted) setState(() => _seen = prefs.getBool(_seenKey) ?? false);
+    });
+  }
+
+  Future<void> _finish() async {
+    setState(() => _seen = true);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_seenKey, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final seen = _seen;
+    if (seen == null) return const Scaffold();
+    if (seen) return widget.child;
+    return _SkillsIntro(onStart: _finish);
+  }
+}
+
+class _SkillsIntro extends StatelessWidget {
+  const _SkillsIntro({required this.onStart});
+
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final points = [
+      (Icons.checklist_rounded, l10n.skillsIntroLessons),
+      (Icons.event_available_rounded, l10n.skillsIntroSchedule),
+      (Icons.auto_awesome_rounded, l10n.skillsIntroAi),
+      (Icons.emoji_events_rounded, l10n.skillsIntroPoints),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                children: [
+                  Center(
+                    child: Container(
+                      height: 112,
+                      width: 112,
+                      decoration: BoxDecoration(
+                        gradient: AppColors.primaryGradient,
+                        borderRadius: BorderRadius.circular(34),
+                      ),
+                      child: const Icon(
+                        Icons.rocket_launch_rounded,
+                        color: Colors.white,
+                        size: 54,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Text(
+                    l10n.skillsIntroTitle,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.skillsIntroBody,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: isDark
+                          ? AppColors.textSecondaryDark
+                          : AppColors.textSecondaryLight,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  for (final (icon, text) in points)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Row(
+                        children: [
+                          Container(
+                            height: 44,
+                            width: 44,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(icon, color: AppColors.primary),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              text,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: onStart,
+                  child: Text(l10n.skillsIntroStart),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -48,11 +198,14 @@ class _SubjectsView extends StatelessWidget {
       },
       builder: (context, state) {
         final l10n = AppLocalizations.of(context);
-        final countLabel = l10n.subjectsActiveCount(state.subjects.length);
+        final isSkills = context.read<SubjectsCubit>().isSkills;
+        final countLabel = isSkills
+            ? l10n.skillsActiveCount(state.subjects.length)
+            : l10n.subjectsActiveCount(state.subjects.length);
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(l10n.subjectsTitle),
+            title: Text(isSkills ? l10n.skillsTitle : l10n.subjectsTitle),
           ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: state.isSaving
@@ -61,7 +214,7 @@ class _SubjectsView extends StatelessWidget {
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             icon: const Icon(Icons.add_rounded),
-            label: Text(l10n.subjectsNewSubject),
+            label: Text(isSkills ? l10n.skillsNewSkill : l10n.subjectsNewSubject),
           ),
           body: Column(
             children: [
@@ -80,7 +233,7 @@ class _SubjectsView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.subjectsHeroTitle,
+                        isSkills ? l10n.skillsHeroTitle : l10n.subjectsHeroTitle,
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
                               color: Colors.white,
@@ -89,7 +242,9 @@ class _SubjectsView extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        l10n.subjectsHeroSubtitle,
+                        isSkills
+                            ? l10n.skillsHeroSubtitle
+                            : l10n.subjectsHeroSubtitle,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.86),
                         ),
@@ -133,6 +288,7 @@ class _SubjectsView extends StatelessWidget {
 
   Widget _buildBody(BuildContext context, SubjectsState state) {
     final l10n = AppLocalizations.of(context);
+    final isSkills = context.read<SubjectsCubit>().isSkills;
 
     if (state.isLoading && state.subjects.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -159,9 +315,15 @@ class _SubjectsView extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         children: [
           _SubjectsEmptyState(
-            title: l10n.subjectsEmptyTitle,
-            description: l10n.subjectsEmptyDescription,
-            actionLabel: l10n.subjectsCreateSubject,
+            title: isSkills ? l10n.skillsEmptyTitle : l10n.subjectsEmptyTitle,
+            description: isSkills
+                ? l10n.skillsEmptyDescription
+                : l10n.subjectsEmptyDescription,
+            actionLabel:
+                isSkills ? l10n.skillsCreateSkill : l10n.subjectsCreateSubject,
+            icon: isSkills
+                ? Icons.rocket_launch_rounded
+                : Icons.menu_book_rounded,
             onPressed: () => _openEditorSheet(context),
           ),
         ],
@@ -189,16 +351,21 @@ class _SubjectsView extends StatelessWidget {
     BuildContext context, {
     SubjectModel? subject,
   }) async {
+    final cubit = context.read<SubjectsCubit>();
     final draft = await showModalBottomSheet<_SubjectDraft>(
       context: context,
       isScrollControlled: true,
+      // A tall form must stop below the status bar.
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => _SubjectEditorSheet(subject: subject),
+      builder: (sheetContext) => _SubjectEditorSheet(
+        subject: subject,
+        isSkill: cubit.isSkills,
+      ),
     );
 
     if (draft == null || !context.mounted) return;
 
-    final cubit = context.read<SubjectsCubit>();
     if (subject == null) {
       await cubit.createSubject(
         name: draft.name,
@@ -207,6 +374,7 @@ class _SubjectsView extends StatelessWidget {
         dailyTargetMinutes: draft.dailyTargetMinutes,
         goalType: draft.goalType,
         goalDays: draft.goalDays,
+        description: draft.description,
       );
       return;
     }
@@ -219,18 +387,24 @@ class _SubjectsView extends StatelessWidget {
       dailyTargetMinutes: draft.dailyTargetMinutes,
       goalType: draft.goalType,
       goalDays: draft.goalDays,
+      description: draft.description,
     );
   }
 
   Future<void> _confirmDelete(BuildContext context, SubjectModel subject) async {
     final l10n = AppLocalizations.of(context);
+    final isSkills = context.read<SubjectsCubit>().isSkills;
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(l10n.subjectsArchiveTitle),
+          title: Text(
+            isSkills ? l10n.skillsArchiveTitle : l10n.subjectsArchiveTitle,
+          ),
           content: Text(
-            l10n.subjectsArchiveMessage(subject.name),
+            isSkills
+                ? l10n.skillsArchiveMessage(subject.name)
+                : l10n.subjectsArchiveMessage(subject.name),
           ),
           actions: [
             TextButton(
@@ -316,13 +490,18 @@ class _SubjectCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            subject.goalType == 'weekly'
-                                ? l10n.subjectsWeeklyTargetLabel(
-                                    subject.dailyTargetMinutes,
-                                  )
-                                : l10n.subjectsDailyTargetLabel(
-                                    subject.dailyTargetMinutes,
-                                  ),
+                            subject.isSkill &&
+                                    (subject.description ?? '').isNotEmpty
+                                ? subject.description!
+                                : subject.goalType == 'weekly'
+                                    ? l10n.subjectsWeeklyTargetLabel(
+                                        subject.dailyTargetMinutes,
+                                      )
+                                    : l10n.subjectsDailyTargetLabel(
+                                        subject.dailyTargetMinutes,
+                                      ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style:
                                 Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: isDark
@@ -398,12 +577,14 @@ class _SubjectsEmptyState extends StatelessWidget {
     required this.description,
     required this.actionLabel,
     required this.onPressed,
+    this.icon = Icons.menu_book_rounded,
   });
 
   final String title;
   final String description;
   final String actionLabel;
   final VoidCallback onPressed;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -427,8 +608,8 @@ class _SubjectsEmptyState extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(22),
             ),
-            child: const Icon(
-              Icons.menu_book_rounded,
+            child: Icon(
+              icon,
               color: AppColors.primary,
               size: 32,
             ),
@@ -466,9 +647,10 @@ class _SubjectsEmptyState extends StatelessWidget {
 }
 
 class _SubjectEditorSheet extends StatefulWidget {
-  const _SubjectEditorSheet({this.subject});
+  const _SubjectEditorSheet({this.subject, this.isSkill = false});
 
   final SubjectModel? subject;
+  final bool isSkill;
 
   @override
   State<_SubjectEditorSheet> createState() => _SubjectEditorSheetState();
@@ -476,6 +658,7 @@ class _SubjectEditorSheet extends StatefulWidget {
 
 class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
   late final TextEditingController _nameController;
+  late final TextEditingController _descriptionController;
   late double _dailyTargetMinutes;
   late String _selectedColorHex;
   late String _selectedIconKey;
@@ -487,6 +670,9 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.subject?.name ?? '');
+    _descriptionController = TextEditingController(
+      text: widget.subject?.description ?? '',
+    );
     _dailyTargetMinutes = (widget.subject?.dailyTargetMinutes ?? 60).toDouble();
     _selectedColorHex =
         widget.subject?.color ?? SubjectPalette.options.first.hex;
@@ -508,6 +694,7 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
   @override
   void dispose() {
     _nameController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
@@ -515,6 +702,7 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isEditing = widget.subject != null;
+    final isSkill = widget.isSkill;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -534,16 +722,22 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  isEditing
-                      ? l10n.subjectsEditSubject
-                      : l10n.subjectsCreateSubject,
+                  isSkill
+                      ? (isEditing
+                          ? l10n.skillsEditSkill
+                          : l10n.skillsCreateSkill)
+                      : (isEditing
+                          ? l10n.subjectsEditSubject
+                          : l10n.subjectsCreateSubject),
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  l10n.subjectsEditorSubtitle,
+                  isSkill
+                      ? l10n.skillsEditorSubtitle
+                      : l10n.subjectsEditorSubtitle,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: isDark
                         ? AppColors.textSecondaryDark
@@ -555,8 +749,12 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
                   controller: _nameController,
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
-                    labelText: l10n.subjectsSubjectNameLabel,
-                    hintText: l10n.subjectsSubjectNameHint,
+                    labelText: isSkill
+                        ? l10n.skillsNameLabel
+                        : l10n.subjectsSubjectNameLabel,
+                    hintText: isSkill
+                        ? l10n.skillsNameHint
+                        : l10n.subjectsSubjectNameHint,
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -568,6 +766,21 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
                     return null;
                   },
                 ),
+                if (isSkill) ...[
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _descriptionController,
+                    minLines: 2,
+                    maxLines: 4,
+                    maxLength: 1000,
+                    textInputAction: TextInputAction.newline,
+                    decoration: InputDecoration(
+                      labelText: l10n.skillsDescriptionLabel,
+                      hintText: l10n.skillsDescriptionHint,
+                      alignLabelWithHint: true,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
                 Text(
                   l10n.subjectsColorLabel,
@@ -641,7 +854,9 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
                     child: Text(
                       isEditing
                           ? l10n.subjectsSaveChanges
-                          : l10n.subjectsCreateSubject,
+                          : isSkill
+                              ? l10n.skillsCreateSkill
+                              : l10n.subjectsCreateSubject,
                     ),
                   ),
                 ),
@@ -663,6 +878,8 @@ class _SubjectEditorSheetState extends State<_SubjectEditorSheet> {
         dailyTargetMinutes: _dailyTargetMinutes.round(),
         goalType: _goalType,
         goalDays: (_goalDays.toList()..sort()),
+        // Only skills have a description; null leaves it untouched.
+        description: widget.isSkill ? _descriptionController.text.trim() : null,
       ),
     );
   }
@@ -676,6 +893,7 @@ class _SubjectDraft {
     required this.dailyTargetMinutes,
     required this.goalType,
     required this.goalDays,
+    this.description,
   });
 
   final String name;
@@ -684,6 +902,7 @@ class _SubjectDraft {
   final int dailyTargetMinutes;
   final String goalType;
   final List<int> goalDays;
+  final String? description;
 }
 
 class _GoalTypeToggle extends StatelessWidget {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:zakerly/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -35,25 +36,8 @@ class GoogleSignInButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Google "G" logo using text (no external asset needed)
-            Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                color: isDark ? Colors.white : Colors.transparent,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Center(
-                child: Text(
-                  'G',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? const Color(0xFF4285F4) : const Color(0xFF4285F4),
-                  ),
-                ),
-              ),
-            ),
+            // Official multi-colour Google "G" mark.
+            SvgPicture.asset('assets/icons/google_g.svg', width: 22, height: 22),
             const SizedBox(width: 12),
             Text(
               l10n.authContinueWithGoogle,

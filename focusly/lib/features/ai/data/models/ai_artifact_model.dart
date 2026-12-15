@@ -1,3 +1,5 @@
+import 'ai_models.dart';
+
 class AiArtifactModel {
   const AiArtifactModel({
     required this.id,
@@ -23,7 +25,7 @@ class AiArtifactModel {
       kind: (json['kind'] as String?) ?? 'summary',
       content: (json['content'] as Map<String, dynamic>?) ?? {},
       createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'] as String)
+          ? DateTime.tryParse(json['createdAt'] as String)?.toLocal()
           : null,
     );
   }
@@ -49,6 +51,38 @@ class AiArtifactModel {
     return const [];
   }
 
+  /// Title of a quiz / exam / explanation / solution.
+  String get title => (content['title'] ?? '').toString();
+
+  /// Markdown body of an explanation or solution.
+  String get markdown => (content['markdown'] ?? '').toString();
+
+  /// The question the student typed for explain/solve, if any.
+  String get askedQuestion => (content['question'] ?? '').toString();
+
+  /// True when the answer hit the length limit.
+  bool get truncated => content['truncated'] == true;
+
+  List<QuizQuestionModel> get quizQuestions {
+    final raw = content['questions'];
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(QuizQuestionModel.fromJson)
+        .where((q) => q.question.isNotEmpty && q.options.length >= 2)
+        .toList();
+  }
+
+  List<ExamQuestionModel> get examQuestions {
+    final raw = content['questions'];
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(ExamQuestionModel.fromJson)
+        .where((q) => q.question.isNotEmpty)
+        .toList();
+  }
+
   static String _id(dynamic value) => value?.toString() ?? '';
 }
 
@@ -58,12 +92,16 @@ class AiJobModel {
     required this.status,
     this.failureReason,
     this.subjectId,
+    this.hasAudio = false,
   });
 
   final String id;
   final String status;
   final String? failureReason;
   final String? subjectId;
+
+  /// The job's sources include an audio recording (costs a surcharge).
+  final bool hasAudio;
 
   bool get isCompleted => status == 'completed';
   bool get isFailed => status == 'failed';
@@ -76,6 +114,7 @@ class AiJobModel {
       status: (json['status'] as String?) ?? 'queued',
       failureReason: json['failureReason'] as String?,
       subjectId: json['subjectId']?.toString(),
+      hasAudio: (json['audioKeys'] as List?)?.isNotEmpty ?? false,
     );
   }
 

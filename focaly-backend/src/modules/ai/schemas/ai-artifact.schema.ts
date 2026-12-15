@@ -1,6 +1,8 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, SchemaTypes } from 'mongoose';
 
+import { ARTIFACT_KINDS } from '../ai-job-types';
+
 export type AiArtifactDocument = HydratedDocument<AiArtifact>;
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false }, collection: 'ai_artifacts' })
@@ -20,7 +22,7 @@ export class AiArtifact {
   @Prop({
     type: String,
     required: true,
-    enum: ['summary', 'flashcards', 'questions'],
+    enum: ARTIFACT_KINDS,
   })
   kind!: string;
 

@@ -30,7 +30,7 @@
   "languageArabic": "العربية",
   "settingsAccountSection": "Account",
   "settingsEditProfile": "Edit profile",
-  "settingsAiNotes": "AI Notes",
+  "settingsAiNotes": "AI Studio",
   "settingsNotificationsSection": "Notifications",
   "settingsStudyReminders": "Study reminders",
   "settingsStreakAlerts": "Streak alerts",
@@ -137,20 +137,20 @@
   "homeQuickAddTaskSubtitle": "Plan your day",
   "homeQuickScheduleLabel": "Schedule",
   "homeQuickScheduleSubtitle": "Study sessions",
-  "homeQuickAiNotesLabel": "AI Notes",
-  "homeQuickAiNotesSubtitle": "Smart summaries",
+  "homeQuickAiNotesLabel": "AI Studio",
+  "homeQuickAiNotesSubtitle": "Summaries, quizzes and more",
   "onboardingSlide1Title": "Organize Your\nStudy Life",
   "onboardingSlide1Subtitle": "Manage subjects, schedules, tasks, and exams all in one place. Stay on top of every deadline.",
   "onboardingSlide2Title": "Deep Focus\nSessions",
   "onboardingSlide2Subtitle": "Use the Pomodoro timer to build laser-sharp focus. Track your study hours and build streaks.",
   "onboardingSlide3Title": "AI-Powered\nStudy Notes",
-  "onboardingSlide3Subtitle": "Snap your lecture notes and let AI generate summaries, flashcards, and practice questions.",
+  "onboardingSlide3Subtitle": "Upload a lecture PDF and let AI turn it into a summary, flashcards, and practice questions.",
   "onboardingGetStarted": "Get Started",
   "splashTagline": "Study smarter. Stay focused.",
-  "aiNotesTitle": "AI Notes",
+  "aiNotesTitle": "AI Studio",
   "aiStudyPack": "Study Pack",
-  "aiNotesStudio": "AI Notes Studio",
-  "aiNotesStudioSubtitle": "Review and manage your AI study packs",
+  "aiNotesStudio": "AI Studio",
+  "aiNotesStudioSubtitle": "Summaries, exams, quizzes and explanations from your own notes",
   "aiSubjectName": "Subject: {subject}",
   "@aiSubjectName": {
     "placeholders": {
@@ -159,7 +159,7 @@
       }
     }
   },
-  "aiPacksCount": "{count, plural, =1{{count} pack} other{{count} packs}}",
+  "aiPacksCount": "{count, plural, =1{1 result} other{{count} results}}",
   "@aiPacksCount": {
     "placeholders": {
       "count": {
@@ -169,17 +169,17 @@
   },
   "aiYourSubject": "Your subject",
   "aiSubjectLabel": "Subject",
-  "aiBrowsePacksTitle": "Browse your study packs",
+  "aiBrowsePacksTitle": "Show results for",
   "aiBrowsePacksSubtitle": "Choose a subject to review AI summaries, flashcards, and quiz questions generated from your materials.",
   "aiRecentPacksTitle": "Recent study packs",
   "aiRecentPacksSubtitle": "Open any pack to review the summary, flashcards, and practice questions. Swipe or tap delete to remove one.",
   "aiNoSubjectsMessage": "Create a subject first, then generate AI notes for it.",
   "aiGoToSubjects": "Go to Subjects",
-  "aiNoNotesYet": "No AI notes yet",
-  "aiNoNotesYetHint": "Upload a PDF from a subject page to generate your first study pack.",
-  "aiDeletePackTitle": "Delete study pack?",
-  "aiDeletePackMessage": "This will permanently remove the summary, flashcards, and quiz questions for this pack.",
-  "aiDeletePackTooltip": "Delete study pack",
+  "aiNoNotesYet": "Nothing here yet",
+  "aiNoNotesYetHint": "Pick an action above and add your notes, a PDF or a lesson recording.",
+  "aiDeletePackTitle": "Delete this result?",
+  "aiDeletePackMessage": "This permanently removes this result and everything in it.",
+  "aiDeletePackTooltip": "Delete result",
   "aiCardsCount": "{count, plural, =1{{count} card} other{{count} cards}}",
   "@aiCardsCount": {
     "placeholders": {
@@ -583,7 +583,7 @@
   "profileCurrentPlan": "Current Plan",
   "profileDailyPlanner": "Daily Planner",
   "profileDailyPlannerSubtitle": "Tasks, revisions, lectures, and exams.",
-  "profileAiNotes": "AI Notes",
+  "profileAiNotes": "AI Studio",
   "profileAiNotesSubtitle": "Generate summaries and flashcards.",
   "profileLogout": "Log Out",
   "profileLogoutSubtitle": "Sign out from this device.",
@@ -810,6 +810,10 @@
   "subjectsAttachPdfHint": "Attach a PDF (optional) for AI analysis",
   "subjectsLanguageLabel": "Language",
   "subjectsSummaryLengthLabel": "Summary length",
+  "subjectsAnalysisLanguageAuto": "Auto",
+  "subjectsLengthShort": "Short",
+  "subjectsLengthMedium": "Medium",
+  "subjectsLengthDetailed": "Detailed",
   "subjectsAnalyzePdfTitle": "Analyze PDF",
   "subjectsAnalyzeWithAi": "Analyze with AI",
   "subjectsNoMaterials": "No AI materials yet. Upload a PDF to generate them.",
@@ -957,6 +961,16 @@
   "coinsPurchaseCredited": "Payment received — your coins were added.",
   "coinsPurchaseProcessing": "Payment received. Your coins will appear in a moment.",
   "coinsCompletePaymentInBrowser": "Complete the payment in your browser, then come back to the app.",
+  "coinsVerifyEmailTitle": "Verify your email first",
+  "coinsVerifyEmailBody": "To keep payments safe, confirm your email before buying coins. We'll send a verification link to {email}.",
+  "@coinsVerifyEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "coinsVerifyEmailSend": "Send verification link",
   "coinsHistoryTitle": "Coin history",
   "coinsHistoryEmpty": "No coin activity yet.",
   "coinsBalanceAfter": "Balance {balance}",
@@ -982,5 +996,355 @@
         "type": "int"
       }
     }
-  }
+  },
+  "aiBrandName": "Zakerly",
+  "aiHubActionsTitle": "What do you want to do?",
+  "aiTypeStudyPackTitle": "Summarize for me",
+  "aiTypeStudyPackSubtitle": "Summary, flashcards and practice questions",
+  "aiTypeExamTitle": "Exam questions",
+  "aiTypeExamSubtitle": "Questions like a real exam, with model answers",
+  "aiTypeQuizTitle": "Quiz me",
+  "aiTypeQuizSubtitle": "Multiple choice, graded instantly",
+  "aiTypeExplainTitle": "Explain it",
+  "aiTypeExplainSubtitle": "A simple explanation with examples",
+  "aiTypeSolveTitle": "Solve it",
+  "aiTypeSolveSubtitle": "Step-by-step solutions to your problems",
+  "aiRecentResultsTitle": "Recent results",
+  "aiRecentResultsSubtitle": "Everything you created for this subject. Swipe to delete.",
+  "aiCreateSubject": "Subject",
+  "aiCreateMaterial": "Your material",
+  "aiSourceCamera": "Camera",
+  "aiSourcePhotoLabel": "Photo {number}",
+  "@aiSourcePhotoLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSourceGallery": "Photos",
+  "aiSourcePdf": "PDF",
+  "aiSourceAudio": "Audio",
+  "aiSourcesHint": "Add up to 10 files: photos of your notes, PDFs or a lesson recording (up to 20 MB).",
+  "aiReuseSource": "Using the same files as your earlier result.",
+  "aiQuestionLabelExplain": "What should I explain?",
+  "aiQuestionLabelSolve": "Write the problem",
+  "aiQuestionHintExplain": "e.g. Explain Newton's second law with an example",
+  "aiQuestionHintSolve": "e.g. Solve 2x + 5 = 17",
+  "aiQuestionOptionalWithFile": "Optional if you attach a photo or file.",
+  "aiFocusLabel": "Anything to focus on? (optional)",
+  "aiFocusHint": "e.g. Only chapter 2",
+  "aiOptionLanguage": "Language",
+  "aiLangAuto": "Same as material",
+  "aiLangArabic": "العربية",
+  "aiLangEnglish": "English",
+  "aiLangFrench": "Français",
+  "aiOptionDetail": "Summary length",
+  "aiOptionCount": "Number of questions",
+  "aiAudioSurchargeNote": "incl. +{cost} for audio",
+  "@aiAudioSurchargeNote": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "aiGenerateNow": "Generate now",
+  "aiCreateUploading": "Uploading file {current} of {total}…",
+  "@aiCreateUploading": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiWorkingStudyPack": "Summarizing your material…",
+  "aiWorkingExam": "Writing exam questions…",
+  "aiWorkingQuiz": "Preparing your quiz…",
+  "aiWorkingExplain": "Preparing a simple explanation…",
+  "aiWorkingSolve": "Solving step by step…",
+  "aiCreateLeaveHint": "This usually takes less than a minute. You can leave — the result will appear in your recent results.",
+  "aiErrorJobFailed": "We couldn't finish this one. Your coins were refunded.",
+  "aiErrorTimedOut": "This is taking longer than usual. Check your recent results in a few minutes.",
+  "aiErrorFileTooLarge": "This file is too large. Audio up to 20 MB, photos up to 12 MB, PDF up to 25 MB.",
+  "aiErrorUnsupportedFile": "This file type isn't supported. Use PDF, a photo (JPG, PNG) or audio (MP3, M4A, WAV, OGG).",
+  "aiErrorNoSource": "Add at least one file first.",
+  "aiErrorNoSourceOrQuestion": "Attach a file or write your question.",
+  "aiErrorUnavailable": "AI is unavailable right now. Please try again later.",
+  "aiErrorConnection": "Connection problem. Check your internet and try again.",
+  "aiTryAgain": "Try again",
+  "aiQuizProgress": "Question {current} of {total}",
+  "@aiQuizProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiQuizAnsweredCount": "{answered}/{total} answered",
+  "@aiQuizAnsweredCount": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiQuizPrevious": "Previous",
+  "aiQuizNext": "Next",
+  "aiQuizSubmit": "Finish & grade",
+  "aiQuizUnansweredTitle": "Some questions are unanswered",
+  "aiQuizUnansweredBody": "{count, plural, =1{You left 1 question unanswered. Submit anyway?} other{You left {count} questions unanswered. Submit anyway?}}",
+  "@aiQuizUnansweredBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiQuizKeepAnswering": "Keep answering",
+  "aiQuizSubmitFailed": "Couldn't grade your answers. Check your connection and try again.",
+  "aiQuizEmpty": "No questions here.",
+  "aiQuizResultTitle": "Your result",
+  "aiQuizScore": "{score} / {total}",
+  "@aiQuizScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiQuizResultExcellent": "Excellent! You really know this material.",
+  "aiQuizResultGood": "Good job! Review the questions you missed.",
+  "aiQuizResultKeepGoing": "Keep going! Read the explanations, then try again.",
+  "aiQuizCorrect": "Correct",
+  "aiQuizWrong": "Wrong",
+  "aiQuizSkipped": "Skipped",
+  "aiQuizReview": "Review your answers",
+  "aiQuizNotAnswered": "You didn't answer this one.",
+  "aiQuizRetry": "Try again",
+  "aiQuizDone": "Done",
+  "aiQuizMeOnThis": "Quiz me on this",
+  "aiExamShowAnswers": "Show all answers",
+  "aiExamHideAnswers": "Hide answers",
+  "aiExamShowAnswer": "Show answer",
+  "aiExamHideAnswer": "Hide",
+  "aiExamModelAnswer": "Model answer",
+  "aiExamTypeMcq": "Multiple choice",
+  "aiExamTypeTrueFalse": "True or false",
+  "aiExamTypeShort": "Short answer",
+  "aiExamTypeEssay": "Essay",
+  "aiYourQuestion": "Your question",
+  "aiCopyText": "Copy",
+  "aiCopied": "Copied",
+  "aiAnswerTruncated": "The answer was long, so it may end early.",
+  "aiDownloadPdf": "Download PDF",
+  "aiPdfFailed": "Couldn't create the PDF. Please try again.",
+  "aiPdfSummary": "Summary",
+  "aiPdfFlashcards": "Flashcards",
+  "aiPdfQuestions": "Questions",
+  "aiPdfAnswer": "Answer",
+  "aiPdfAnswerKey": "Answer key",
+  "aiPdfExplanation": "Why",
+  "aiPdfPage": "Page {page} of {total}",
+  "@aiPdfPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSkillsBannerTitle": "Learn a new skill",
+  "homeSkillsBannerSubtitle": "Build your own course and track every lesson.",
+  "skillsTitle": "My skills",
+  "skillsNewSkill": "New skill",
+  "skillsHeroTitle": "Learn something new",
+  "skillsHeroSubtitle": "Turn any skill into a course with lessons, a schedule and AI help.",
+  "skillsActiveCount": "{count, plural, =0{No skills yet} =1{1 skill} other{{count} skills}}",
+  "@skillsActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsEmptyTitle": "No skills yet",
+  "skillsEmptyDescription": "Add something you want to learn, like guitar, drawing or coding, then split it into lessons.",
+  "skillsCreateSkill": "Add skill",
+  "skillsEditSkill": "Edit skill",
+  "skillsEditorSubtitle": "Name the skill, describe your goal and pick a look.",
+  "skillsNameLabel": "Skill name",
+  "skillsNameHint": "e.g. Guitar",
+  "skillsDescriptionLabel": "Your goal (optional)",
+  "skillsDescriptionHint": "Play five songs by the summer",
+  "skillsCreateSuccess": "Skill added.",
+  "skillsArchiveTitle": "Archive skill?",
+  "skillsArchiveMessage": "“{name}” will be removed from your skills.",
+  "@skillsArchiveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsIntroTitle": "Learn a new skill",
+  "skillsIntroBody": "Pick anything you want to learn and build a course around it.",
+  "skillsIntroLessons": "Split it into lessons and tick them off one by one.",
+  "skillsIntroSchedule": "Plan study sessions and get reminders.",
+  "skillsIntroAi": "Use AI Studio to summarise, explain and quiz yourself.",
+  "skillsIntroPoints": "Earn points for every lesson and session you finish.",
+  "skillsIntroStart": "Get started",
+  "skillsLessonsHeader": "Lessons",
+  "skillsLessonsSubtitle": "Break the skill into small lessons and tick each one off.",
+  "skillsAddLesson": "Add lesson",
+  "skillsAddFirstLesson": "Add your first lesson",
+  "skillsNoLessonsTitle": "No lessons yet",
+  "skillsNoLessonsDescription": "Add the first lesson you want to learn.",
+  "skillsLessonTitleLabel": "Lesson title",
+  "skillsLessonsDone": "Lessons done",
+  "skillsAiToolsTitle": "Learn with AI",
+  "skillsAiToolsSubtitle": "Pick a tool to use with this skill.",
+  "pointsEarnedToast": "{points, plural, =1{You earned 1 point} other{You earned {points} points}}",
+  "@pointsEarnedToast": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "homeChildrenBannerTitle": "Follow your children",
+  "homeChildrenBannerSubtitle": "Subjects, a weekly timetable and follow-up for each child.",
+  "childrenTitle": "My children",
+  "childrenHeroTitle": "Follow your children's studies",
+  "childrenHeroSubtitle": "Add each child with their subjects and weekly timetable, then see how well they keep it.",
+  "childrenCount": "{count, plural, =0{No children yet} =1{1 child} other{{count} children}}",
+  "@childrenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childrenAdd": "Add child",
+  "childrenEmptyTitle": "No children yet",
+  "childrenEmptyDescription": "Add your child to organize their subjects, lessons and study time.",
+  "childrenLoadErrorTitle": "Couldn't load this page",
+  "childrenEditorAddTitle": "Add a child",
+  "childrenEditorEditTitle": "Edit child",
+  "childrenNameLabel": "Name",
+  "childrenNameHint": "e.g. Sara",
+  "childrenNameRequired": "Enter the child's name",
+  "childrenGradeLabel": "Grade (optional)",
+  "childrenGradeHint": "e.g. Grade 4",
+  "childrenColorLabel": "Color",
+  "childrenCreated": "{name} was added",
+  "@childrenCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childrenUpdated": "Changes saved",
+  "childrenRemoveTitle": "Remove {name}?",
+  "@childrenRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childrenRemoveMessage": "Their subjects are archived and their sessions and reminders stop.",
+  "childrenRemove": "Remove",
+  "childrenRemoved": "{name} was removed",
+  "@childrenRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childrenSubjectsCount": "{count, plural, =0{No subjects} =1{1 subject} other{{count} subjects}}",
+  "@childrenSubjectsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childTabSubjects": "Subjects",
+  "childTabSchedule": "Timetable",
+  "childTabProgress": "Follow-up",
+  "childSubjectsEmptyTitle": "No subjects yet",
+  "childSubjectsEmptyDescription": "Add {name}'s school subjects to plan their study.",
+  "@childSubjectsEmptyDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childAddSubject": "Add subject",
+  "childSubjectNameLabel": "Subject name",
+  "childSubjectNameHint": "e.g. Math",
+  "childSubjectAdded": "Subject added",
+  "childScheduleEmptyTitle": "The timetable is empty",
+  "childScheduleEmptyDescription": "Add study sessions and lessons for each day of the week.",
+  "childScheduleNeedsSubject": "Add a subject first, then build the timetable.",
+  "childAddEntry": "Add to timetable",
+  "childEntryStudy": "Study",
+  "childEntryLesson": "Lesson",
+  "childEntryTypeLabel": "Type",
+  "childEntryLocationLabel": "Place (optional)",
+  "childEntryLocationHint": "e.g. Center, online",
+  "childEntryTeacherLabel": "Teacher (optional)",
+  "childEntryTeacherHint": "Teacher's name",
+  "childEntryAdded": "Added to the timetable",
+  "childEntryUpdated": "Timetable updated",
+  "childEntryDeleteTitle": "Delete from the timetable?",
+  "childEntryDeleteMessage": "\"{title}\" will be removed from every week.",
+  "@childEntryDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "childEntryDeleted": "Removed from the timetable",
+  "childFreeDay": "Free day",
+  "childProgressWeekTitle": "Last 7 days",
+  "childProgressSummary": "{completed} of {expected} sessions done",
+  "@childProgressSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "childProgressNoData": "No sessions were due in the last 7 days.",
+  "childProgressDone": "Done",
+  "childProgressMissed": "Missed",
+  "childTodayTitle": "Today",
+  "childTodayEmpty": "Nothing planned for today.",
+  "childMarkDone": "Mark done",
+  "childMarkedDone": "Marked as done",
+  "childMarkDoneNotYet": "You can mark it once it starts.",
+  "aiAnswerDisclaimer": "This answer was generated by AI and may contain mistakes. Check the steps and the final result before relying on it."
 }

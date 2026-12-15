@@ -131,6 +131,11 @@ class ApiEndpoints {
   static String examById(String id) => '$exams/$id';
   static String examComplete(String id) => '$exams/$id/complete';
 
+  // Children (parent follow-up)
+  static const String children = '/v1/children';
+  static String childById(String id) => '$children/$id';
+  static String childOverview(String id) => '$children/$id/overview';
+
   // Schedules
   static const String schedules = '/v1/schedules';
   static const String schedulesCalendar = '/v1/schedules/calendar';
@@ -176,6 +181,10 @@ class ApiEndpoints {
   static const String aiArtifacts = '/v1/ai/artifacts';
   static String aiArtifactsJobById(String jobId) => '$aiArtifacts/jobs/$jobId';
   static const String aiFiles = '/v1/ai/files';
+  static const String aiJobs = '/v1/ai/jobs';
+  static String aiJobById(String id) => '$aiJobs/$id';
+  static String aiQuizAttempts(String artifactId) =>
+      '/v1/ai/quizzes/$artifactId/attempts';
 
   // Auth sessions
   static String authSessionById(String id) => '$sessions/$id';

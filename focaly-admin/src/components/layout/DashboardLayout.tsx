@@ -53,10 +53,8 @@ export function DashboardLayout(): JSX.Element {
     <div className="flex min-h-screen bg-muted/30">
       <aside className="hidden w-60 flex-col border-r bg-background md:flex">
         <div className="flex h-14 items-center gap-2 border-b px-6">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            F
-          </div>
-          <span className="font-semibold">Focaly Admin</span>
+          <img src="/logo-mark.png" alt="" className="h-8 w-8 rounded-md bg-white p-0.5" />
+          <span className="font-semibold">Zakerly Admin</span>
         </div>
         <nav className="flex-1 space-y-1 p-3">
           {NAV.map((item) => (
@@ -82,7 +80,7 @@ export function DashboardLayout(): JSX.Element {
 
       <div className="flex flex-1 flex-col">
         <header className="flex h-14 items-center justify-between border-b bg-background px-6">
-          <div className="text-sm text-muted-foreground md:hidden">Focaly Admin</div>
+          <div className="text-sm text-muted-foreground md:hidden">Zakerly Admin</div>
           <div className="ml-auto">
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center gap-2 rounded-full outline-none">

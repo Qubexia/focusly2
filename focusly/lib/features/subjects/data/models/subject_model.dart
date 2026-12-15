@@ -9,6 +9,15 @@ class SubjectModel {
   final int progressPercent;
   final bool isArchived;
 
+  /// 'academic' (school subject) or 'skill' (a self-learning course).
+  final String kind;
+  final String? description;
+
+  /// Set when the subject belongs to one of the parent's children.
+  final String? childId;
+
+  bool get isSkill => kind == 'skill';
+
   const SubjectModel({
     required this.id,
     required this.name,
@@ -19,6 +28,9 @@ class SubjectModel {
     this.goalDays = const [],
     required this.progressPercent,
     required this.isArchived,
+    this.kind = 'academic',
+    this.description,
+    this.childId,
   });
 
   factory SubjectModel.fromJson(Map<String, dynamic> json) {
@@ -32,6 +44,9 @@ class SubjectModel {
       goalDays: _asIntList(json['goalDays']),
       progressPercent: _asInt(json['progressPercent'], fallback: 0),
       isArchived: (json['isArchived'] ?? false) as bool,
+      kind: json['kind'] == 'skill' ? 'skill' : 'academic',
+      description: _nullableString(json['description']),
+      childId: _nullableString(json['childId']),
     );
   }
 

@@ -4,11 +4,17 @@ import 'package:zakerly/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/ai_artifact_model.dart';
+import '../../data/models/ai_models.dart';
+import '../../services/ai_pdf_exporter.dart';
+import 'ai_create_page.dart';
 
 class AiArtifactViewerPage extends StatefulWidget {
-  const AiArtifactViewerPage({super.key, required this.artifacts});
+  const AiArtifactViewerPage({super.key, required this.artifacts, this.subjectName});
 
   final List<AiArtifactModel> artifacts;
+
+  /// Shown as the PDF title.
+  final String? subjectName;
 
   @override
   State<AiArtifactViewerPage> createState() => _AiArtifactViewerPageState();
@@ -34,7 +40,39 @@ class _AiArtifactViewerPageState extends State<AiArtifactViewerPage>
     for (final a in widget.artifacts) {
       if (a.kind == kind) return a;
     }
-    return widget.artifacts.isNotEmpty ? widget.artifacts.first : null;
+    return null;
+  }
+
+  bool _exporting = false;
+
+  Future<void> _exportPdf() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _exporting = true);
+    try {
+      await AiPdfExporter.shareStudyPack(
+        context,
+        widget.artifacts,
+        subjectName: widget.subjectName,
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.aiPdfFailed)));
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  void _quizMe() {
+    final first = widget.artifacts.first;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AiCreatePage(
+          type: AiJobType.quiz,
+          subjectId: first.subjectId,
+          sourceJobId: first.jobId,
+        ),
+      ),
+    );
   }
 
   @override
@@ -80,6 +118,28 @@ class _AiArtifactViewerPageState extends State<AiArtifactViewerPage>
           l10n.aiStudyPack,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
+        actions: [
+          if (widget.artifacts.isNotEmpty &&
+              widget.artifacts.first.jobId.isNotEmpty &&
+              widget.artifacts.first.subjectId.isNotEmpty)
+            IconButton(
+              tooltip: l10n.aiQuizMeOnThis,
+              onPressed: _quizMe,
+              icon: const Icon(Icons.quiz_outlined),
+            ),
+          IconButton(
+            tooltip: l10n.aiDownloadPdf,
+            onPressed: _exporting || widget.artifacts.isEmpty ? null : _exportPdf,
+            icon: _exporting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.picture_as_pdf_outlined),
+          ),
+          const SizedBox(width: 4),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Divider(

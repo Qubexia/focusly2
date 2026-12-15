@@ -17,6 +17,8 @@ export interface ResolvedPlatformSettings {
   maintenanceMessage: string | null;
   aiFeatureCosts: AiFeatureCosts;
   welcomeCoins: number;
+  pointsPerSession: number;
+  pointsPerChapter: number;
 }
 
 /** Effective premium pricing: database value when set, env var otherwise. */
@@ -40,6 +42,8 @@ export interface UpdatePlatformSettingsInput {
   currency?: string | null;
   aiFeatureCosts?: Partial<AiFeatureCosts>;
   welcomeCoins?: number;
+  pointsPerSession?: number;
+  pointsPerChapter?: number;
 }
 
 @Injectable()
@@ -79,6 +83,8 @@ export class PlatformSettingsService {
       maintenanceMessage: doc.maintenanceMessage,
       aiFeatureCosts: resolveAiFeatureCosts(doc.aiFeatureCosts),
       welcomeCoins: doc.welcomeCoins ?? 0,
+      pointsPerSession: doc.pointsPerSession ?? 10,
+      pointsPerChapter: doc.pointsPerChapter ?? 20,
     };
   }
 
@@ -127,6 +133,8 @@ export class PlatformSettingsService {
       maintenanceMessage: doc.maintenanceMessage,
       aiFeatureCosts: resolveAiFeatureCosts(doc.aiFeatureCosts),
       welcomeCoins: doc.welcomeCoins ?? 0,
+      pointsPerSession: doc.pointsPerSession ?? 10,
+      pointsPerChapter: doc.pointsPerChapter ?? 20,
       pricing,
       updatedAt: doc.updatedAt ?? null,
     };
@@ -159,6 +167,8 @@ export class PlatformSettingsService {
       set.currency = input.currency ? input.currency.trim().toUpperCase() : null;
     }
     if (input.welcomeCoins !== undefined) set.welcomeCoins = input.welcomeCoins;
+    if (input.pointsPerSession !== undefined) set.pointsPerSession = input.pointsPerSession;
+    if (input.pointsPerChapter !== undefined) set.pointsPerChapter = input.pointsPerChapter;
     // Per-key $set so changing one price never wipes the others.
     for (const [feature, cost] of Object.entries(input.aiFeatureCosts ?? {})) {
       set[`aiFeatureCosts.${feature}`] = cost;

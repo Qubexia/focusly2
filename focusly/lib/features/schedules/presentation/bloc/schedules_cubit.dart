@@ -243,10 +243,6 @@ class SchedulesCubit extends Cubit<SchedulesState> {
     return DateTime(date.year, date.month, date.day);
   }
 
-  int _apiWeekdayToDartWeekday(int weekday) {
-    return weekday == 0 ? DateTime.sunday : weekday;
-  }
-
   String _extractErrorMessage(DioException e) {
     final data = e.response?.data;
     if (data is Map<String, dynamic>) {
@@ -262,59 +258,15 @@ class SchedulesCubit extends Cubit<SchedulesState> {
     return AppL10n.current.schedulesCreateInvalidData;
   }
 
+  /// Study reminders are sent by the server as push notifications: one for
+  /// every session, in the app language, on all of the user's devices.
+  /// Earlier versions also scheduled a local reminder for the next session,
+  /// which now would arrive twice, so any left over is cancelled here.
   Future<void> _syncNotifications(List<StudyScheduleModel> schedules) async {
-    final ready = await _notificationService.ensureReadyForScheduling(
-      requestIfMissing: true,
-    );
-    if (!ready) return;
-
-    // Basic implementation: Schedule next occurrence for each active schedule
+    // Push notifications still need the permission on Android 13+.
+    await _notificationService.ensureReadyForScheduling(requestIfMissing: true);
     for (final schedule in schedules) {
-      if (!schedule.isActive || !schedule.reminderEnabled) {
-        // Cancel existing if any (using hash of ID as notification ID)
-        await _notificationService.cancel(schedule.id.hashCode);
-        continue;
-      }
-
-      final nextOccurrence = _calculateNextOccurrence(schedule);
-      if (nextOccurrence != null) {
-        final scheduledDate = nextOccurrence.subtract(
-          Duration(minutes: schedule.reminderMinutesBefore),
-        );
-
-        if (scheduledDate.isAfter(DateTime.now())) {
-          await _notificationService.scheduleNotification(
-            id: schedule.id.hashCode,
-            title: AppL10n.current.schedulesReminderNotificationTitle(schedule.title),
-            body: AppL10n.current
-                .schedulesReminderNotificationBody(schedule.reminderMinutesBefore),
-            scheduledDate: scheduledDate,
-          );
-        }
-      }
+      await _notificationService.cancel(schedule.id.hashCode);
     }
-  }
-
-  DateTime? _calculateNextOccurrence(StudyScheduleModel schedule) {
-    final now = DateTime.now();
-    // Simplified logic: find next day in daysOfWeek starting from today
-    for (int i = 0; i <= 7; i++) {
-      final date = now.add(Duration(days: i));
-      final normalizedDays =
-          schedule.daysOfWeek.map(_apiWeekdayToDartWeekday).toSet();
-      if (normalizedDays.contains(date.weekday)) {
-        final occurrence = DateTime(
-          date.year,
-          date.month,
-          date.day,
-          schedule.startAt.hour,
-          schedule.startAt.minute,
-        );
-        if (occurrence.isAfter(now)) {
-          return occurrence;
-        }
-      }
-    }
-    return null;
   }
 }

@@ -1,6 +1,6 @@
 part of 'coins_cubit.dart';
 
-enum CoinsFeedbackType { none, purchased, info, error }
+enum CoinsFeedbackType { none, purchased, info, error, verifyEmail }
 
 class CoinsState extends Equatable {
   const CoinsState({

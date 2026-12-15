@@ -49,6 +49,14 @@ export class PlatformSetting {
   @Prop({ type: Number, default: 20, min: 0, max: 100_000 })
   welcomeCoins!: number;
 
+  /** Points earned for completing a scheduled study session. */
+  @Prop({ type: Number, default: 10, min: 0, max: 10_000 })
+  pointsPerSession!: number;
+
+  /** Points earned the first time a chapter / lesson is ticked off. */
+  @Prop({ type: Number, default: 20, min: 0, max: 10_000 })
+  pointsPerChapter!: number;
+
   /** When true, non-admin API requests return maintenance response. */
   @Prop({ type: Boolean, default: false })
   maintenanceMode!: boolean;

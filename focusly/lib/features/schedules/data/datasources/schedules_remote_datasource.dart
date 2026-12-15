@@ -11,15 +11,18 @@ class SchedulesRemoteDataSource {
     return weekday % 7;
   }
 
+  /// The user's own timetable, or a child's with [childId].
   Future<List<StudyScheduleModel>> getSchedules({
     required DateTime from,
     required DateTime to,
+    String? childId,
   }) async {
     final response = await _dio.get(
       ApiEndpoints.schedules,
       queryParameters: {
-        'from': from.toIso8601String(),
-        'to': to.toIso8601String(),
+        'from': from.toUtc().toIso8601String(),
+        'to': to.toUtc().toIso8601String(),
+        if (childId != null) 'childId': childId,
       },
     );
 
@@ -37,6 +40,9 @@ class SchedulesRemoteDataSource {
     required List<int> daysOfWeek,
     int reminderMinutesBefore = 15,
     bool reminderEnabled = true,
+    String? entryType,
+    String? location,
+    String? teacherName,
   }) async {
     // Note: The backend endpoint is POST /v1/subjects/:subjectId/schedules
     final endpoint = '/v1/subjects/$subjectId/schedules';
@@ -44,11 +50,16 @@ class SchedulesRemoteDataSource {
       endpoint,
       data: {
         'title': title,
-        'startAt': startAt.toIso8601String(),
-        if (endAt != null) 'endAt': endAt.toIso8601String(),
+        'startAt': startAt.toUtc().toIso8601String(),
+        if (endAt != null) 'endAt': endAt.toUtc().toIso8601String(),
         'daysOfWeek': daysOfWeek.map(_uiWeekdayToApiWeekday).toList(),
         'reminderMinutesBefore': reminderMinutesBefore,
         'reminderEnabled': reminderEnabled,
+        if (entryType != null) 'entryType': entryType,
+        if (location != null && location.trim().isNotEmpty)
+          'location': location.trim(),
+        if (teacherName != null && teacherName.trim().isNotEmpty)
+          'teacherName': teacherName.trim(),
       },
     );
 
@@ -64,19 +75,26 @@ class SchedulesRemoteDataSource {
     int? reminderMinutesBefore,
     bool? reminderEnabled,
     bool? isActive,
+    String? entryType,
+    String? location,
+    String? teacherName,
   }) async {
     final response = await _dio.patch(
       ApiEndpoints.scheduleById(id),
       data: {
         if (title != null) 'title': title,
-        if (startAt != null) 'startAt': startAt.toIso8601String(),
-        if (endAt != null) 'endAt': endAt.toIso8601String(),
+        if (startAt != null) 'startAt': startAt.toUtc().toIso8601String(),
+        if (endAt != null) 'endAt': endAt.toUtc().toIso8601String(),
         if (daysOfWeek != null)
           'daysOfWeek': daysOfWeek.map(_uiWeekdayToApiWeekday).toList(),
         if (reminderMinutesBefore != null)
           'reminderMinutesBefore': reminderMinutesBefore,
         if (reminderEnabled != null) 'reminderEnabled': reminderEnabled,
         if (isActive != null) 'isActive': isActive,
+        if (entryType != null) 'entryType': entryType,
+        // An empty string clears the field on the server.
+        if (location != null) 'location': location.trim(),
+        if (teacherName != null) 'teacherName': teacherName.trim(),
       },
     );
 
@@ -88,14 +106,18 @@ class SchedulesRemoteDataSource {
   }
 
   /// Marks a single occurrence (by local 'YYYY-MM-DD' date) of a schedule done.
-  Future<void> completeSchedule({
+  /// Returns the points the server awarded (0 if the day was already done).
+  Future<int> completeSchedule({
     required String id,
     required String date,
   }) async {
-    await _dio.post(
+    final response = await _dio.post(
       ApiEndpoints.scheduleComplete(id),
       data: {'date': date},
     );
+    final data = response.data;
+    final points = data is Map ? data['pointsEarned'] : null;
+    return points is num ? points.toInt() : 0;
   }
 
   /// Returns completed occurrences in a date range as `scheduleId|date` keys.

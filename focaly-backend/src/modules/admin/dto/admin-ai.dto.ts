@@ -1,5 +1,15 @@
 import { Type } from 'class-transformer';
-import { IsBoolean, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsInt,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class UpdateAiSettingsDto {
   @IsOptional()
@@ -37,6 +47,19 @@ export class UpdateAiSettingsDto {
   @IsString()
   @MaxLength(2000)
   systemPrompt?: string;
+
+  /** Extra instructions per job type, e.g. { quiz: "..." }. Empty string clears one. */
+  @IsOptional()
+  @IsObject()
+  promptOverrides?: Record<string, string>;
+
+  /** Largest audio upload accepted, in MB (1–50). */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  audioMaxMb?: number;
 }
 
 export class TestAiConnectionDto {

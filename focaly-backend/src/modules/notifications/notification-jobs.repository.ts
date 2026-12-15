@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model, UpdateQuery } from 'mongoose';
+import { Model, UpdateQuery } from 'mongoose';
 
 import { NotificationJob, NotificationJobDocument } from './schemas/notification-job.schema';
 
@@ -36,16 +36,28 @@ export class NotificationJobsRepository {
       .exec();
   }
 
-  markQueued(id: string): Promise<NotificationJobDocument | null> {
+  /**
+   * Moves a pending job to queued. Both the API and the worker run the
+   * enqueue cron, so only the caller that wins this update may send it.
+   */
+  claimPending(id: string): Promise<NotificationJobDocument | null> {
     return this.model
-      .findByIdAndUpdate(id, { $set: { status: 'queued' } }, { new: true })
+      .findOneAndUpdate(
+        { _id: id, status: 'pending' },
+        { $set: { status: 'queued' } },
+        { new: true },
+      )
       .exec();
   }
 
+  /** refIds of `refType` that still have a pending job. */
+  async pendingRefIds(refType: string): Promise<Set<string>> {
+    const ids = await this.model.distinct('refId', { refType, status: 'pending' }).exec();
+    return new Set(ids.map((id) => String(id)));
+  }
+
   markSent(id: string): Promise<NotificationJobDocument | null> {
-    return this.model
-      .findByIdAndUpdate(id, { $set: { status: 'sent' } }, { new: true })
-      .exec();
+    return this.model.findByIdAndUpdate(id, { $set: { status: 'sent' } }, { new: true }).exec();
   }
 
   markFailed(id: string, error: string): Promise<NotificationJobDocument | null> {
@@ -60,10 +72,7 @@ export class NotificationJobsRepository {
 
   cancelByRef(refType: string, refId: string): Promise<void> {
     return this.model
-      .updateMany(
-        { refType, refId, status: 'pending' },
-        { $set: { status: 'cancelled' } },
-      )
+      .updateMany({ refType, refId, status: 'pending' }, { $set: { status: 'cancelled' } })
       .exec()
       .then(() => undefined);
   }
@@ -72,7 +81,10 @@ export class NotificationJobsRepository {
     return this.model.findById(id).exec();
   }
 
-  updateById(id: string, update: UpdateQuery<NotificationJobDocument>): Promise<NotificationJobDocument | null> {
+  updateById(
+    id: string,
+    update: UpdateQuery<NotificationJobDocument>,
+  ): Promise<NotificationJobDocument | null> {
     return this.model.findByIdAndUpdate(id, update, { new: true }).exec();
   }
 }

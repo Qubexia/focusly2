@@ -2,10 +2,17 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, UpdateQuery } from 'mongoose';
 
+import { AiJobType } from './ai-job-types';
 import { AiJob, AiJobDocument, AiJobStatus } from './schemas/ai-job.schema';
 
 export interface CreateAiJobInput {
   userId: string;
+  type?: AiJobType;
+  fileIds?: string[];
+  audioKeys?: string[];
+  sourceJobId?: string | null;
+  userNote?: string | null;
+  questionCount?: number | null;
   subjectId?: string | null;
   chapterId?: string | null;
   imageKeys?: string[];
@@ -47,6 +54,10 @@ export class AiJobsRepository {
         { new: true },
       )
       .exec();
+  }
+
+  async setCoinTx(id: string, coinTxId: string): Promise<void> {
+    await this.model.updateOne({ _id: id }, { $set: { coinTxId } }).exec();
   }
 
   /** Undoes a job that was never charged or queued. */

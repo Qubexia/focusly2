@@ -1,7 +1,8 @@
 import './dev-runtime-flags.cjs';
-import { NestFactory } from '@nestjs/core';
 import { writeFileSync } from 'fs';
 import { resolve } from 'path';
+
+import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from '../src/app.module';
 import { buildSwaggerDocument } from '../src/swagger/swagger';

@@ -16,9 +16,11 @@ import { AiStaleJobsService } from './ai-stale-jobs.service';
 import { AiWorkerService } from './ai-worker.service';
 import { AiController } from './ai.controller';
 import { AiJobCompletedHandler } from './handlers/ai-job-completed.handler';
+import { QuizAttemptsRepository } from './quiz/quiz-attempts.repository';
 import { AiArtifact, AiArtifactSchema } from './schemas/ai-artifact.schema';
 import { AiJob, AiJobSchema } from './schemas/ai-job.schema';
 import { AiSetting, AiSettingSchema } from './schemas/ai-setting.schema';
+import { QuizAttempt, QuizAttemptSchema } from './schemas/quiz-attempt.schema';
 import { AiWorker } from './workers/ai.worker';
 
 @Module({
@@ -27,6 +29,7 @@ import { AiWorker } from './workers/ai.worker';
       { name: AiJob.name, schema: AiJobSchema },
       { name: AiArtifact.name, schema: AiArtifactSchema },
       { name: AiSetting.name, schema: AiSettingSchema },
+      { name: QuizAttempt.name, schema: QuizAttemptSchema },
     ]),
     CqrsModule,
     NotificationsModule,
@@ -44,6 +47,7 @@ import { AiWorker } from './workers/ai.worker';
     AiWorkerService,
     AiWorker,
     AiJobCompletedHandler,
+    QuizAttemptsRepository,
   ],
   exports: [AiJobsRepository, AiArtifactsRepository, AiSettingsService],
 })

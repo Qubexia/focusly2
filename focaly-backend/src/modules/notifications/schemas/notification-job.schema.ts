@@ -61,3 +61,12 @@ export const NotificationJobSchema = SchemaFactory.createForClass(NotificationJo
 
 NotificationJobSchema.index({ scheduledAt: 1, status: 1 });
 NotificationJobSchema.index({ refType: 1, refId: 1 });
+// A study schedule has at most one pending reminder: its next session.
+NotificationJobSchema.index(
+  { refType: 1, refId: 1 },
+  {
+    name: 'one_pending_schedule_reminder',
+    unique: true,
+    partialFilterExpression: { refType: 'study_schedule', status: 'pending' },
+  },
+);

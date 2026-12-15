@@ -18,6 +18,18 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAiSettings, useTestAiConnection, useUpdateAiSettings } from '@/hooks/admin';
 import { apiErrorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/utils';
+import type { AiJobType } from '@/types/api';
+
+const JOB_TYPES: Array<{ key: AiJobType; label: string; hint: string }> = [
+  { key: 'study_pack', label: 'Summarize (study pack)', hint: 'Summary, flashcards and practice questions' },
+  { key: 'exam_questions', label: 'Exam questions', hint: 'Exam-style questions with model answers' },
+  { key: 'quiz', label: 'Quiz', hint: 'Multiple-choice quiz graded on the server' },
+  { key: 'explain', label: 'Explain', hint: 'Simple explanation in Markdown' },
+  { key: 'solve', label: 'Solve', hint: 'Step-by-step solutions in Markdown' },
+];
+
+const textareaClass =
+  'flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
 
 export function AiSettingsPage(): JSX.Element {
   const { data, isLoading } = useAiSettings();
@@ -30,6 +42,8 @@ export function AiSettingsPage(): JSX.Element {
   const [apiKey, setApiKey] = useState('');
   const [baseUrl, setBaseUrl] = useState('');
   const [systemPrompt, setSystemPrompt] = useState('');
+  const [overrides, setOverrides] = useState<Partial<Record<AiJobType, string>>>({});
+  const [audioMaxMb, setAudioMaxMb] = useState('20');
 
   useEffect(() => {
     if (data) {
@@ -38,6 +52,8 @@ export function AiSettingsPage(): JSX.Element {
       setTemperature(String(data.temperature));
       setBaseUrl(data.baseUrl ?? '');
       setSystemPrompt(data.systemPrompt ?? '');
+      setOverrides(data.promptOverrides ?? {});
+      setAudioMaxMb(String(data.audioMaxMb ?? 20));
     }
   }, [data]);
 
@@ -54,6 +70,11 @@ export function AiSettingsPage(): JSX.Element {
         baseUrl,
         temperature: Number(temperature),
         systemPrompt,
+        // Send every type so a cleared box clears the stored override.
+        promptOverrides: Object.fromEntries(
+          JOB_TYPES.map(({ key }) => [key, overrides[key] ?? '']),
+        ) as Record<AiJobType, string>,
+        audioMaxMb: Math.min(50, Math.max(1, Math.round(Number(audioMaxMb) || 20))),
         // Only send apiKey when the admin typed a new one (avoid clearing the stored key).
         ...(apiKey ? { apiKey } : {}),
       },
@@ -94,7 +115,7 @@ export function AiSettingsPage(): JSX.Element {
           <Bot className="h-6 w-6" /> AI Settings
         </h1>
         <p className="text-sm text-muted-foreground">
-          Configure the OpenAI integration used for note summaries, flashcards, and quizzes.
+          Configure the AI used for summaries, exam questions, quizzes, explanations and solutions.
         </p>
       </div>
 
@@ -229,8 +250,51 @@ export function AiSettingsPage(): JSX.Element {
                 value={systemPrompt}
                 onChange={(e) => setSystemPrompt(e.target.value)}
                 placeholder="Override the default study-assistant instructions…"
-                className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className={textareaClass}
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="audioMaxMb">Largest audio upload (MB)</Label>
+              <Input
+                id="audioMaxMb"
+                type="number"
+                min={1}
+                max={50}
+                step={1}
+                value={audioMaxMb}
+                onChange={(e) => setAudioMaxMb(e.target.value)}
+                className="max-w-[160px]"
+              />
+              <p className="text-xs text-muted-foreground">
+                Lesson recordings (MP3, M4A, WAV, OGG) up to this size are accepted. About 1 MB per
+                2 minutes at normal quality. Maximum 50.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <Label>Extra instructions per feature (optional)</Label>
+                <p className="text-xs text-muted-foreground">
+                  Added to the built-in prompt for that feature only. Leave empty to use the default.
+                </p>
+              </div>
+              {JOB_TYPES.map(({ key, label, hint }) => (
+                <div key={key} className="space-y-1">
+                  <Label htmlFor={`prompt-${key}`} className="text-sm">
+                    {label} <span className="font-normal text-muted-foreground">· {hint}</span>
+                  </Label>
+                  <textarea
+                    id={`prompt-${key}`}
+                    rows={2}
+                    maxLength={2000}
+                    value={overrides[key] ?? ''}
+                    onChange={(e) => setOverrides((prev) => ({ ...prev, [key]: e.target.value }))}
+                    placeholder="e.g. Follow the Egyptian Thanaweya Amma curriculum style."
+                    className={textareaClass}
+                  />
+                </div>
+              ))}
             </div>
 
             <Button type="submit" disabled={updateMut.isPending}>

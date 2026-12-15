@@ -2,11 +2,12 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 
 import { ERROR_CODES } from '../../common/dto/api-response';
+import { ChildrenRepository } from '../children/children.repository';
 import { UsersRepository } from '../users/users.repository';
 
 import { ChaptersRepository } from './chapters.repository';
 import { CreateSubjectDto, UpdateSubjectDto } from './dto';
-import { SubjectsRepository } from './subjects.repository';
+import { SubjectKindFilter, SubjectsRepository } from './subjects.repository';
 
 @Injectable()
 export class SubjectsService {
@@ -15,7 +16,19 @@ export class SubjectsService {
     private readonly chaptersRepository: ChaptersRepository,
     private readonly eventBus: EventBus,
     private readonly usersRepository: UsersRepository,
+    private readonly childrenRepository: ChildrenRepository,
   ) {}
+
+  /** Throws NotFound unless [childId] is one of the user's children. */
+  private async assertOwnsChild(userId: string, childId: string): Promise<void> {
+    const child = await this.childrenRepository.findOwned(userId, childId);
+    if (!child) {
+      throw new NotFoundException({
+        code: ERROR_CODES.NOT_FOUND,
+        message: 'Child was not found.',
+      });
+    }
+  }
 
   async create(userId: string, dto: CreateSubjectDto) {
     const user = await this.usersRepository.findActiveById(userId);
@@ -26,11 +39,24 @@ export class SubjectsService {
       });
     }
 
-    return this.subjectsRepository.create({ userId, ...dto });
+    if (dto.childId) await this.assertOwnsChild(userId, dto.childId);
+
+    return this.subjectsRepository.create({
+      userId,
+      ...dto,
+      childId: dto.childId ?? null,
+      description: dto.description?.trim() || null,
+    });
   }
 
-  async findAll(userId: string, includeArchived = false) {
-    return this.subjectsRepository.findAllByUser(userId, includeArchived);
+  async findAll(
+    userId: string,
+    includeArchived = false,
+    kind: SubjectKindFilter = 'academic',
+    childId?: string,
+  ) {
+    if (childId) await this.assertOwnsChild(userId, childId);
+    return this.subjectsRepository.findAllByUser(userId, includeArchived, kind, childId ?? null);
   }
 
   async findOne(userId: string, id: string) {
@@ -62,6 +88,8 @@ export class SubjectsService {
         ...(dto.goalType !== undefined && { goalType: dto.goalType }),
         ...(dto.goalDays !== undefined && { goalDays: dto.goalDays }),
         ...(dto.isArchived !== undefined && { isArchived: dto.isArchived }),
+        ...(dto.kind !== undefined && { kind: dto.kind }),
+        ...(dto.description !== undefined && { description: dto.description.trim() || null }),
       },
     });
     if (!updated) {
@@ -86,7 +114,8 @@ export class SubjectsService {
     await this.subjectsRepository.softDelete(id);
   }
 
-  async getProgress(subjectId: string) {
+  async getProgress(userId: string, subjectId: string) {
+    await this.findOne(userId, subjectId);
     const stats = await this.chaptersRepository.getStats(subjectId);
     return {
       progressPercent: stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0,

@@ -1,6 +1,9 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, SchemaTypes } from 'mongoose';
 
+export const SUBJECT_KINDS = ['academic', 'skill'] as const;
+export type SubjectKind = (typeof SUBJECT_KINDS)[number];
+
 export type SubjectDocument = HydratedDocument<Subject>;
 
 @Schema({ timestamps: true, collection: 'subjects' })
@@ -33,6 +36,19 @@ export class Subject {
 
   @Prop({ type: Boolean, default: false, index: true })
   isArchived!: boolean;
+
+  // 'skill' marks a self-learning course ("learn a new skill"). Documents
+  // created before this field existed have no kind and count as academic.
+  @Prop({ type: String, enum: SUBJECT_KINDS, default: 'academic', index: true })
+  kind!: SubjectKind;
+
+  @Prop({ type: String, default: null, trim: true, maxlength: 1000 })
+  description!: string | null;
+
+  // Set when the subject belongs to one of the user's children ("follow your
+  // children"). The user's own lists only ever show subjects with no child.
+  @Prop({ type: SchemaTypes.ObjectId, default: null, index: true })
+  childId!: string | null;
 
   createdAt!: Date;
   updatedAt!: Date;

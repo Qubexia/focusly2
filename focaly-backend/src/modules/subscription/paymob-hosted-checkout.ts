@@ -92,7 +92,7 @@ export interface PaymobHostedCheckoutView {
 }
 
 export function renderPaymobHostedCheckoutPage(view: PaymobHostedCheckoutView): string {
-  const title = 'Zakerly Premium';
+  const title = 'Zakerly';
   const amount = `${view.amountLabel} ${view.currency}`;
 
   return `<!DOCTYPE html>
@@ -129,6 +129,8 @@ export function renderPaymobHostedCheckoutPage(view: PaymobHostedCheckoutView): 
       padding: 12px 14px;
       font-size: 1rem;
     }
+    /* Card digits read left-to-right even on the Arabic page. */
+    input.ltr { direction: ltr; text-align: left; }
     input:focus { outline: 2px solid rgba(108, 92, 231, 0.25); border-color: var(--brand); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     button {
@@ -161,21 +163,21 @@ export function renderPaymobHostedCheckoutPage(view: PaymobHostedCheckoutView): 
         <label for="name">اسم حامل البطاقة</label>
         <input id="name" name="name" autocomplete="cc-name" required maxlength="64" placeholder="Mohamed Ali"/>
         <label for="number">رقم البطاقة</label>
-        <input id="number" name="number" inputmode="numeric" autocomplete="cc-number" required maxlength="19" placeholder="4111 1111 1111 1111"/>
+        <input id="number" name="number" inputmode="numeric" autocomplete="cc-number" required maxlength="19" placeholder="0000 0000 0000 0000" class="ltr" dir="ltr"/>
         <div class="row">
           <div>
             <label for="expiry">تاريخ الانتهاء</label>
-            <input id="expiry" name="expiry" inputmode="numeric" autocomplete="cc-exp" required maxlength="5" placeholder="MM/YY"/>
+            <input id="expiry" name="expiry" inputmode="numeric" autocomplete="cc-exp" required maxlength="5" placeholder="MM/YY" class="ltr" dir="ltr"/>
           </div>
           <div>
             <label for="cvv">CVV</label>
-            <input id="cvv" name="cvv" inputmode="numeric" autocomplete="cc-csc" required maxlength="4" placeholder="123"/>
+            <input id="cvv" name="cvv" inputmode="numeric" autocomplete="cc-csc" required maxlength="4" placeholder="123" class="ltr" dir="ltr"/>
           </div>
         </div>
         <button type="submit" id="submit">ادفع الآن</button>
         <div id="message" class="msg" hidden></div>
       </form>
-      <p class="hint">بعد الدفع ارجع للتطبيق واضغط Refresh في صفحة Premium.</p>
+      <p class="hint">بعد إتمام الدفع ارجع للتطبيق، وستُضاف الكوينز إلى رصيدك خلال لحظات.</p>
       <p class="secure">Secured by Paymob</p>
     </div>
   </div>

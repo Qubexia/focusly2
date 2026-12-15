@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -51,4 +52,15 @@ export class UpdateSubjectDto {
   @IsOptional()
   @IsBoolean()
   isArchived?: boolean;
+
+  @ApiPropertyOptional({ example: 'skill', enum: ['academic', 'skill'] })
+  @IsOptional()
+  @IsIn(['academic', 'skill'])
+  kind?: 'academic' | 'skill';
+
+  @ApiPropertyOptional({ example: 'Learn to read music and play simple songs.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  description?: string;
 }

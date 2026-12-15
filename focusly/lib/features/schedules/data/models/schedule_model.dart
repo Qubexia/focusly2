@@ -10,6 +10,16 @@ class StudyScheduleModel {
   final bool reminderEnabled;
   final bool isActive;
 
+  /// 'study' (a study session) or 'lesson' (a class with a teacher).
+  final String entryType;
+  final String? location;
+  final String? teacherName;
+
+  /// Set when the entry belongs to one of the parent's children.
+  final String? childId;
+
+  bool get isLesson => entryType == 'lesson';
+
   const StudyScheduleModel({
     required this.id,
     required this.subjectId,
@@ -20,6 +30,10 @@ class StudyScheduleModel {
     required this.reminderMinutesBefore,
     required this.reminderEnabled,
     required this.isActive,
+    this.entryType = 'study',
+    this.location,
+    this.teacherName,
+    this.childId,
   });
 
   /// Minutes past midnight of [startAt]. A schedule is a weekly rule, so its
@@ -38,6 +52,10 @@ class StudyScheduleModel {
       reminderMinutesBefore: _asInt(json['reminderMinutesBefore'], fallback: 15),
       reminderEnabled: (json['reminderEnabled'] ?? true) as bool,
       isActive: (json['isActive'] ?? true) as bool,
+      entryType: json['entryType'] == 'lesson' ? 'lesson' : 'study',
+      location: _nullableString(json['location']),
+      teacherName: _nullableString(json['teacherName']),
+      childId: _nullableString(json['childId']),
     );
   }
 
@@ -47,9 +65,18 @@ class StudyScheduleModel {
     return value.toString();
   }
 
+  static String? _nullableString(dynamic value) {
+    if (value == null) return null;
+    final text = value.toString();
+    return text.isEmpty ? null : text;
+  }
+
+  /// The API sends UTC instants; the app works with the device's wall clock.
   static DateTime _parseDate(dynamic value) {
-    if (value == null) return DateTime.now();
-    if (value is String) return DateTime.parse(value);
+    if (value is String) {
+      final parsed = DateTime.tryParse(value);
+      if (parsed != null) return parsed.toLocal();
+    }
     return DateTime.now();
   }
 

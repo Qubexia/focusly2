@@ -2,4 +2,6 @@
 <resources>
     <!-- Brand blue used to tint the notification small icon / app name -->
     <color name="notification_color">#1EA1FC</color>
+    <!-- Launch screen background; matches the in-app splash navy -->
+    <color name="splash_background">#0A1A33</color>
 </resources>

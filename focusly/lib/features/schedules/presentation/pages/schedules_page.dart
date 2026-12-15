@@ -299,6 +299,12 @@ class _SchedulesViewState extends State<_SchedulesView> {
         lastDay: _calendarLastDay,
         focusedDay: focusedDay,
         calendarFormat: _calendarFormat,
+        // Month/day names follow the app language instead of English.
+        locale: Localizations.localeOf(context).toLanguageTag(),
+        availableCalendarFormats: {
+          CalendarFormat.month: AppLocalizations.of(context).analyticsRangeMonth,
+          CalendarFormat.week: AppLocalizations.of(context).analyticsRangeWeek,
+        },
         enabledDayPredicate: (day) => !day.isBefore(_calendarFirstDay),
         selectedDayPredicate: (day) => isSameDay(focusedDay, day),
         onDaySelected: (selectedDay, focusedDay) {

@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 export type AiSettingDocument = HydratedDocument<AiSetting>;
 
@@ -34,6 +34,14 @@ export class AiSetting {
   /** Optional system prompt override for the study-pack generator. */
   @Prop({ type: String, default: null })
   systemPrompt!: string | null;
+
+  /** Extra instructions per job type (study_pack, quiz, ...), appended to the built-in prompt. */
+  @Prop({ type: SchemaTypes.Mixed, default: {} })
+  promptOverrides!: Record<string, string>;
+
+  /** Largest audio upload accepted, in MB. */
+  @Prop({ type: Number, default: 20, min: 1, max: 50 })
+  audioMaxMb!: number;
 
   createdAt!: Date;
   updatedAt!: Date;

@@ -10,6 +10,7 @@ class AppLogo extends StatelessWidget {
     this.height = 200,
     this.fit = BoxFit.contain,
     this.borderRadius,
+    this.markOnly = false,
   });
 
   final double width;
@@ -17,10 +18,17 @@ class AppLogo extends StatelessWidget {
   final BoxFit fit;
   final BorderRadius? borderRadius;
 
+  /// Show only the "Z + book" mark, without the wordmark.
+  final bool markOnly;
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final asset = markOnly
+        ? AppAssets.logoMark
+        : (isDark ? AppAssets.logoDark : AppAssets.logo);
     final image = Image.asset(
-      AppAssets.logo,
+      asset,
       width: width,
       height: height,
       fit: fit,

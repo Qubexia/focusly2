@@ -132,4 +132,20 @@ export class UpdatePlatformSettingsDto {
   @Min(0)
   @Max(100_000)
   welcomeCoins?: number;
+
+  /** Points for completing a scheduled study session. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(10_000)
+  pointsPerSession?: number;
+
+  /** Points for completing a chapter / lesson (once per chapter). */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(10_000)
+  pointsPerChapter?: number;
 }

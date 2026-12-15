@@ -19,13 +19,55 @@ import '../../../streaks/presentation/widgets/streak_detail_sheet.dart';
 import '../../../subjects/data/models/subject_model.dart';
 import '../cubit/home_cubit.dart';
 
-class HomeView extends StatelessWidget {
+class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
   @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+/// Home stays alive in the shell's IndexedStack, so it reloads whenever the
+/// user comes back to it (another tab, or a pushed page such as Subjects).
+/// Otherwise a subject or schedule added elsewhere would not show up here.
+class _HomeViewState extends State<HomeView> {
+  final HomeCubit _cubit = HomeCubit()..loadHome();
+  GoRouter? _router;
+  bool _wasOnHome = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final router = GoRouter.of(context);
+    if (!identical(router, _router)) {
+      _router?.routerDelegate.removeListener(_onRouteChanged);
+      _router = router..routerDelegate.addListener(_onRouteChanged);
+    }
+  }
+
+  bool _isHomeTab(Uri uri) =>
+      uri.path == '/home' && (uri.queryParameters['tab'] ?? '0') == '0';
+
+  void _onRouteChanged() {
+    final router = _router;
+    if (router == null || !mounted) return;
+    final onHome = _isHomeTab(router.routerDelegate.currentConfiguration.uri);
+    if (onHome && !_wasOnHome && !_cubit.isClosed) {
+      _cubit.loadHome();
+    }
+    _wasOnHome = onHome;
+  }
+
+  @override
+  void dispose() {
+    _router?.routerDelegate.removeListener(_onRouteChanged);
+    _cubit.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => HomeCubit()..loadHome(),
+    return BlocProvider.value(
+      value: _cubit,
       child: const _HomeContent(),
     );
   }
@@ -871,50 +913,153 @@ class _QuickActions extends StatelessWidget {
       children: [
         _SectionHeader(title: l10n.homeQuickActions),
         const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: _QuickActionCard(
-                label: l10n.homeQuickFocusLabel,
-                subtitle: l10n.homeQuickFocusSubtitle,
-                icon: Icons.play_circle_rounded,
-                route: '/home?tab=2',
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _QuickActionCard(
+                  label: l10n.homeQuickFocusLabel,
+                  subtitle: l10n.homeQuickFocusSubtitle,
+                  icon: Icons.play_circle_rounded,
+                  route: '/home?tab=2',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _QuickActionCard(
-                label: l10n.homeQuickAddTaskLabel,
-                subtitle: l10n.homeQuickAddTaskSubtitle,
-                icon: Icons.add_task_rounded,
-                route: '/subjects',
+              const SizedBox(width: 12),
+              Expanded(
+                child: _QuickActionCard(
+                  label: l10n.homeQuickAddTaskLabel,
+                  subtitle: l10n.homeQuickAddTaskSubtitle,
+                  icon: Icons.add_task_rounded,
+                  route: '/subjects',
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _QuickActionCard(
-                label: l10n.homeQuickScheduleLabel,
-                subtitle: l10n.homeQuickScheduleSubtitle,
-                icon: Icons.calendar_month_rounded,
-                route: '/home?tab=1',
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _QuickActionCard(
+                  label: l10n.homeQuickScheduleLabel,
+                  subtitle: l10n.homeQuickScheduleSubtitle,
+                  icon: Icons.calendar_month_rounded,
+                  route: '/home?tab=1',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _QuickActionCard(
-                label: l10n.homeQuickAiNotesLabel,
-                subtitle: l10n.homeQuickAiNotesSubtitle,
-                icon: Icons.auto_awesome_rounded,
-                route: '/ai-notes',
+              const SizedBox(width: 12),
+              Expanded(
+                child: _QuickActionCard(
+                  label: l10n.homeQuickAiNotesLabel,
+                  subtitle: l10n.homeQuickAiNotesSubtitle,
+                  icon: Icons.auto_awesome_rounded,
+                  route: '/ai-notes',
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _FeatureBanner(
+          title: l10n.homeSkillsBannerTitle,
+          subtitle: l10n.homeSkillsBannerSubtitle,
+          icon: Icons.rocket_launch_rounded,
+          route: '/skills',
+          gradient: AppColors.primaryGradient,
+        ),
+        const SizedBox(height: 12),
+        _FeatureBanner(
+          title: l10n.homeChildrenBannerTitle,
+          subtitle: l10n.homeChildrenBannerSubtitle,
+          icon: Icons.family_restroom_rounded,
+          route: '/children',
+          gradient: _childrenGradient,
         ),
       ],
+    );
+  }
+}
+
+const _childrenGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFF0FA89B), Color(0xFF1C8FD9)],
+);
+
+/// Entry to a phase-two area: "learn a new skill" or "follow your children".
+class _FeatureBanner extends StatelessWidget {
+  const _FeatureBanner({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.route,
+    required this.gradient,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final String route;
+  final Gradient gradient;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => context.push(route),
+        borderRadius: BorderRadius.circular(22),
+        child: Ink(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: gradient,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(icon, color: Colors.white),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.88),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: Colors.white,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

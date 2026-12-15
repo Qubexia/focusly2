@@ -9,11 +9,19 @@ import '../models/subject_progress_model.dart';
 class SubjectsRemoteDataSource {
   final Dio _dio = ApiClient.instance;
 
-  Future<List<SubjectModel>> getSubjects({bool includeArchived = false}) async {
+  /// [kind] is 'academic' (the server default), 'skill' or 'all'. With
+  /// [childId] the list is that child's subjects (of every kind) instead.
+  Future<List<SubjectModel>> getSubjects({
+    bool includeArchived = false,
+    String kind = 'academic',
+    String? childId,
+  }) async {
     final response = await _dio.get(
       ApiEndpoints.subjects,
       queryParameters: {
         if (includeArchived) 'includeArchived': 'true',
+        if (kind != 'academic' && childId == null) 'kind': kind,
+        if (childId != null) 'childId': childId,
       },
     );
 
@@ -30,6 +38,9 @@ class SubjectsRemoteDataSource {
     required int dailyTargetMinutes,
     String? goalType,
     List<int>? goalDays,
+    String? kind,
+    String? description,
+    String? childId,
   }) async {
     final response = await _dio.post(
       ApiEndpoints.subjects,
@@ -40,6 +51,10 @@ class SubjectsRemoteDataSource {
         'dailyTargetMinutes': dailyTargetMinutes,
         if (goalType != null) 'goalType': goalType,
         if (goalDays != null) 'goalDays': goalDays,
+        if (kind != null) 'kind': kind,
+        if (description != null && description.trim().isNotEmpty)
+          'description': description.trim(),
+        if (childId != null) 'childId': childId,
       },
     );
 
@@ -54,6 +69,7 @@ class SubjectsRemoteDataSource {
     required int dailyTargetMinutes,
     String? goalType,
     List<int>? goalDays,
+    String? description,
   }) async {
     final response = await _dio.patch(
       ApiEndpoints.subjectById(id),
@@ -64,6 +80,8 @@ class SubjectsRemoteDataSource {
         'dailyTargetMinutes': dailyTargetMinutes,
         if (goalType != null) 'goalType': goalType,
         if (goalDays != null) 'goalDays': goalDays,
+        // An empty string clears the description on the server.
+        if (description != null) 'description': description.trim(),
       },
     );
 

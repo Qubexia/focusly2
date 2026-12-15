@@ -1,6 +1,6 @@
-# Focaly Admin Dashboard
+# Zakerly Admin Dashboard
 
-React + Vite + shadcn/ui admin panel for the Focaly platform. Talks to the NestJS
+React + Vite + shadcn/ui admin panel for the Zakerly platform. Talks to the NestJS
 backend's `/v1/admin/*` API (admin-only, guarded by `RolesGuard`).
 
 ## Features

@@ -1,6 +1,8 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, SchemaTypes } from 'mongoose';
 
+import { AI_JOB_TYPES, AiJobType } from '../ai-job-types';
+
 export type AiJobDocument = HydratedDocument<AiJob>;
 export type AiJobStatus = 'queued' | 'processing' | 'completed' | 'failed';
 
@@ -8,6 +10,10 @@ export type AiJobStatus = 'queued' | 'processing' | 'completed' | 'failed';
 export class AiJob {
   @Prop({ type: SchemaTypes.ObjectId, required: true, index: true })
   userId!: string;
+
+  /** What the job produces. Jobs created before AI v2 are study packs. */
+  @Prop({ type: String, enum: AI_JOB_TYPES, default: 'study_pack', index: true })
+  type!: AiJobType;
 
   @Prop({ type: SchemaTypes.ObjectId, default: null, index: true })
   subjectId!: string | null;
@@ -20,6 +26,26 @@ export class AiJob {
 
   @Prop({ type: [String], default: [] })
   pdfKeys!: string[];
+
+  /** GridFS ids of uploaded sources of any kind (PDF, image, audio). */
+  @Prop({ type: [String], default: [] })
+  fileIds!: string[];
+
+  /** The subset of fileIds that are audio recordings. */
+  @Prop({ type: [String], default: [] })
+  audioKeys!: string[];
+
+  /** Set when this job reuses the sources of an earlier job ("quiz me on this file"). */
+  @Prop({ type: SchemaTypes.ObjectId, default: null })
+  sourceJobId!: string | null;
+
+  /** What the student typed: a question to explain/solve or a focus area. */
+  @Prop({ type: String, default: null, maxlength: 1000 })
+  userNote!: string | null;
+
+  /** Requested number of questions for quiz / exam_questions. */
+  @Prop({ type: Number, default: null })
+  questionCount!: number | null;
 
   @Prop({ type: String, default: null })
   language!: string | null;
@@ -51,6 +77,10 @@ export class AiJob {
   /** Coins charged for this job (refunded automatically if it fails). */
   @Prop({ type: Number, default: 0 })
   coinCost!: number;
+
+  /** Ledger entry of the charge. */
+  @Prop({ type: String, default: null })
+  coinTxId!: string | null;
 
   @Prop({ type: Date, default: null })
   startedAt!: Date | null;

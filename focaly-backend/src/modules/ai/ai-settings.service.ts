@@ -4,11 +4,34 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import OpenAI from 'openai';
 
+import { AI_JOB_TYPES, AiJobType } from './ai-job-types';
 import { AiSetting, AiSettingDocument } from './schemas/ai-setting.schema';
 
 const SINGLETON_KEY = 'global';
 const DEFAULT_MODEL = 'gpt-4o-mini';
 const DEFAULT_TEMPERATURE = 0.2;
+export const DEFAULT_AUDIO_MAX_MB = 20;
+export const MAX_AUDIO_MAX_MB = 50;
+
+export type PromptOverrides = Partial<Record<AiJobType, string>>;
+
+function cleanOverrides(stored: unknown): PromptOverrides {
+  const result: PromptOverrides = {};
+  if (!stored || typeof stored !== 'object') return result;
+  for (const type of AI_JOB_TYPES) {
+    const value = (stored as Record<string, unknown>)[type];
+    if (typeof value === 'string' && value.trim().length > 0) {
+      result[type] = value;
+    }
+  }
+  return result;
+}
+
+function cleanAudioMaxMb(value: unknown): number {
+  return typeof value === 'number' && value >= 1 && value <= MAX_AUDIO_MAX_MB
+    ? value
+    : DEFAULT_AUDIO_MAX_MB;
+}
 
 export interface ResolvedAiSettings {
   enabled: boolean;
@@ -17,6 +40,8 @@ export interface ResolvedAiSettings {
   model: string;
   temperature: number;
   systemPrompt: string | null;
+  promptOverrides: PromptOverrides;
+  audioMaxMb: number;
 }
 
 export interface MaskedAiSettings {
@@ -28,6 +53,8 @@ export interface MaskedAiSettings {
   model: string;
   temperature: number;
   systemPrompt: string | null;
+  promptOverrides: PromptOverrides;
+  audioMaxMb: number;
   updatedAt: Date | null;
 }
 
@@ -38,6 +65,8 @@ export interface UpdateAiSettingsInput {
   model?: string;
   temperature?: number;
   systemPrompt?: string | null;
+  promptOverrides?: Record<string, string>;
+  audioMaxMb?: number;
 }
 
 @Injectable()
@@ -85,6 +114,8 @@ export class AiSettingsService {
       model: doc.model && doc.model.length > 0 ? doc.model : this.envModel(),
       temperature: typeof doc.temperature === 'number' ? doc.temperature : DEFAULT_TEMPERATURE,
       systemPrompt: doc.systemPrompt,
+      promptOverrides: cleanOverrides(doc.promptOverrides),
+      audioMaxMb: cleanAudioMaxMb(doc.audioMaxMb),
     };
   }
 
@@ -106,6 +137,8 @@ export class AiSettingsService {
       model: doc.model && doc.model.length > 0 ? doc.model : this.envModel(),
       temperature: doc.temperature ?? DEFAULT_TEMPERATURE,
       systemPrompt: doc.systemPrompt,
+      promptOverrides: cleanOverrides(doc.promptOverrides),
+      audioMaxMb: cleanAudioMaxMb(doc.audioMaxMb),
       updatedAt: doc.updatedAt ?? null,
     };
   }
@@ -120,6 +153,14 @@ export class AiSettingsService {
       set.systemPrompt =
         input.systemPrompt && input.systemPrompt.trim() ? input.systemPrompt : null;
     }
+    if (input.promptOverrides !== undefined) {
+      for (const type of AI_JOB_TYPES) {
+        const value: unknown = input.promptOverrides[type];
+        if (typeof value !== 'string') continue;
+        set[`promptOverrides.${type}`] = value.trim().slice(0, 2000);
+      }
+    }
+    if (input.audioMaxMb !== undefined) set.audioMaxMb = cleanAudioMaxMb(input.audioMaxMb);
     if (input.apiKey !== undefined) {
       // Empty string => clear stored key (fall back to env). Non-empty => set.
       set.apiKey = input.apiKey.trim().length > 0 ? input.apiKey.trim() : null;

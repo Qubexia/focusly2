@@ -36,8 +36,9 @@ export class StudySchedulesController {
     @CurrentUser() user: CurrentUserPayload,
     @Query('from') from: string,
     @Query('to') to: string,
+    @Query('childId') childId?: string,
   ) {
-    return this.service.findAll(user.id, from, to);
+    return this.service.findAll(user.id, from, to, childId);
   }
 
   @Get('schedules/calendar')
@@ -45,8 +46,9 @@ export class StudySchedulesController {
     @CurrentUser() user: CurrentUserPayload,
     @Query('from') from: string,
     @Query('to') to: string,
+    @Query('childId') childId?: string,
   ) {
-    return this.service.findAll(user.id, from, to);
+    return this.service.findAll(user.id, from, to, childId);
   }
 
   @Get('schedules/completions')

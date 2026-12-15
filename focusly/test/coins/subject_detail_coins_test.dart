@@ -29,7 +29,11 @@ class _FakeSubjects implements SubjectsRepository {
 
 class _FakeUpload implements UploadService {
   @override
-  Future<String> uploadAiFile({required File file, String? mimeType}) async =>
+  Future<String> uploadAiFile({
+    required File file,
+    String? mimeType,
+    void Function(int sent, int total)? onProgress,
+  }) async =>
       'file-1';
 
   @override

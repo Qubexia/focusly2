@@ -32,6 +32,10 @@ export class AiArtifactsRepository {
     return this.model.find({ userId, chapterId }).sort({ createdAt: -1 }).exec();
   }
 
+  findByIdAndUser(id: string, userId: string): Promise<AiArtifactDocument | null> {
+    return this.model.findOne({ _id: id, userId }).exec();
+  }
+
   findByJob(jobId: string): Promise<AiArtifactDocument[]> {
     return this.model.find({ jobId }).exec();
   }

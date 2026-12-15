@@ -14,10 +14,14 @@ class SubjectStudyScheduleSection extends StatefulWidget {
     super.key,
     required this.subjectId,
     required this.accentColor,
+    this.childId,
   });
 
   final String subjectId;
   final Color accentColor;
+
+  /// Set for a child's subject: its sessions live in the child's timetable.
+  final String? childId;
 
   @override
   State<SubjectStudyScheduleSection> createState() =>
@@ -61,7 +65,11 @@ class _SubjectStudyScheduleSectionState
     try {
       final from = DateTime.now().subtract(const Duration(days: 7));
       final to = DateTime.now().add(const Duration(days: 90));
-      final schedules = await _dataSource.getSchedules(from: from, to: to);
+      final schedules = await _dataSource.getSchedules(
+        from: from,
+        to: to,
+        childId: widget.childId,
+      );
       if (!mounted) return;
       setState(() {
         _schedules = schedules

@@ -198,33 +198,7 @@ class _LogoBadge extends StatelessWidget {
               .fade(begin: 0.55, end: 1.0, duration: 2200.ms),
 
           // Logo card
-          Container(
-            width: 128,
-            height: 128,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(34),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.6),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.45),
-                  blurRadius: 40,
-                  spreadRadius: 2,
-                  offset: const Offset(0, 12),
-                ),
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: const AppLogo(width: 88, height: 88),
-          )
+          const AppLogo(width: 124, height: 124, markOnly: true)
               .animate()
               .scale(
                 begin: const Offset(0.5, 0.5),

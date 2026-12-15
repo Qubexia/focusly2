@@ -45,7 +45,7 @@ class AuthTextField extends StatelessWidget {
                     : AppColors.textSecondaryLight,
               ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           obscureText: obscureText,
@@ -58,7 +58,7 @@ class AuthTextField extends StatelessWidget {
             hintText: hint,
             prefixIcon: prefixIcon != null
                 ? Padding(
-                    padding: const EdgeInsets.only(left: 16, right: 12),
+                    padding: const EdgeInsetsDirectional.only(start: 16, end: 12),
                     child: Icon(
                       prefixIcon,
                       size: 22,

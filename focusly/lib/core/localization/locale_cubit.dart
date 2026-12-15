@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/timezone_sync_service.dart';
+
 /// Holds the user's chosen [Locale]. A `null` state means "follow the device
 /// language", which lets Flutter resolve against [supportedLocales].
 class LocaleCubit extends Cubit<Locale?> {
@@ -32,5 +34,7 @@ class LocaleCubit extends Cubit<Locale?> {
       await prefs.setString(_prefsKey, locale.languageCode);
     }
     emit(locale);
+    // Server-sent reminders follow the app language.
+    TimezoneSyncService.instance.localeChanged();
   }
 }

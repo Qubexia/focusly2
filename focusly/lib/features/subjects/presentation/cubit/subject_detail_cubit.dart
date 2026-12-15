@@ -394,6 +394,13 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
             chaptersTotal: chapters.length,
             chaptersCompleted: completedCount,
           ),
+          // The server awards points once per chapter, on its first completion.
+          feedbackType: updated.pointsEarned > 0
+              ? SubjectDetailFeedbackType.success
+              : null,
+          feedbackMessage: updated.pointsEarned > 0
+              ? AppL10n.current.pointsEarnedToast(updated.pointsEarned)
+              : null,
         ),
       );
     } on DioException catch (e) {
@@ -422,6 +429,7 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
     required int dailyTargetMinutes,
     String? goalType,
     List<int>? goalDays,
+    String? description,
   }) async {
     final subject = state.subject;
     if (subject == null) return false;
@@ -436,6 +444,7 @@ class SubjectDetailCubit extends Cubit<SubjectDetailState> {
         dailyTargetMinutes: dailyTargetMinutes,
         goalType: goalType,
         goalDays: goalDays,
+        description: description,
       );
 
       emit(

@@ -1,5 +1,6 @@
 import '../datasources/ai_remote_datasource.dart';
 import '../models/ai_artifact_model.dart';
+import '../models/ai_models.dart';
 
 class AiRepository {
   AiRepository({AiRemoteDataSource? remote})
@@ -37,5 +38,43 @@ class AiRepository {
 
   Future<void> deleteJobArtifacts(String jobId) {
     return _remote.deleteJobArtifacts(jobId);
+  }
+
+  Future<AiJobTicket> submitAiJob({
+    required AiJobType type,
+    required String subjectId,
+    List<String> fileIds = const [],
+    String? sourceJobId,
+    String? prompt,
+    String? language,
+    String? detailLevel,
+    int? questionCount,
+  }) {
+    return _remote.submitAiJob(
+      type: type,
+      subjectId: subjectId,
+      fileIds: fileIds,
+      sourceJobId: sourceJobId,
+      prompt: prompt,
+      language: language,
+      detailLevel: detailLevel,
+      questionCount: questionCount,
+    );
+  }
+
+  Future<QuizGradeModel> submitQuizAttempt({
+    required String artifactId,
+    required List<int?> answers,
+    int? durationSec,
+  }) {
+    return _remote.submitQuizAttempt(
+      artifactId: artifactId,
+      answers: answers,
+      durationSec: durationSec,
+    );
+  }
+
+  Future<List<QuizAttemptSummary>> getQuizAttempts(String artifactId) {
+    return _remote.getQuizAttempts(artifactId);
   }
 }

@@ -61,7 +61,7 @@ class PomodoroCubit extends Cubit<PomodoroState> {
   Future<void> load() async {
     emit(state.copyWith(isLoading: true, clearFeedback: true));
     try {
-      final subjects = await _subjectsRepository.getSubjects();
+      final subjects = await _subjectsRepository.getSubjects(kind: 'all');
       PomodoroTodayModel today = const PomodoroTodayModel(
         sessions: [],
         totalFocusMinutes: 0,
@@ -250,8 +250,17 @@ class PomodoroCubit extends Cubit<PomodoroState> {
     _linkedScheduleId = null;
     _linkedScheduleDate = null;
     try {
-      await _schedulesDataSource.completeSchedule(id: id, date: date);
+      final points =
+          await _schedulesDataSource.completeSchedule(id: id, date: date);
       ScheduleFocusBus.instance.markCompleted(ScheduleCompletion(id, date));
+      if (points > 0 && !isClosed) {
+        emit(
+          state.copyWith(
+            feedbackType: PomodoroFeedbackType.success,
+            feedbackMessage: AppL10n.current.pointsEarnedToast(points),
+          ),
+        );
+      }
     } catch (_) {
       // Marking the schedule is best-effort; never fail the focus completion.
     }

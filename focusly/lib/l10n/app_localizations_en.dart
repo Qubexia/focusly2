@@ -90,7 +90,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEditProfile => 'Edit profile';
 
   @override
-  String get settingsAiNotes => 'AI Notes';
+  String get settingsAiNotes => 'AI Studio';
 
   @override
   String get settingsNotificationsSection => 'Notifications';
@@ -315,10 +315,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickScheduleSubtitle => 'Study sessions';
 
   @override
-  String get homeQuickAiNotesLabel => 'AI Notes';
+  String get homeQuickAiNotesLabel => 'AI Studio';
 
   @override
-  String get homeQuickAiNotesSubtitle => 'Smart summaries';
+  String get homeQuickAiNotesSubtitle => 'Summaries, quizzes and more';
 
   @override
   String get onboardingSlide1Title => 'Organize Your\nStudy Life';
@@ -339,7 +339,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide3Subtitle =>
-      'Snap your lecture notes and let AI generate summaries, flashcards, and practice questions.';
+      'Upload a lecture PDF and let AI turn it into a summary, flashcards, and practice questions.';
 
   @override
   String get onboardingGetStarted => 'Get Started';
@@ -348,16 +348,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashTagline => 'Study smarter. Stay focused.';
 
   @override
-  String get aiNotesTitle => 'AI Notes';
+  String get aiNotesTitle => 'AI Studio';
 
   @override
   String get aiStudyPack => 'Study Pack';
 
   @override
-  String get aiNotesStudio => 'AI Notes Studio';
+  String get aiNotesStudio => 'AI Studio';
 
   @override
-  String get aiNotesStudioSubtitle => 'Review and manage your AI study packs';
+  String get aiNotesStudioSubtitle =>
+      'Summaries, exams, quizzes and explanations from your own notes';
 
   @override
   String aiSubjectName(String subject) {
@@ -369,8 +370,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count packs',
-      one: '$count pack',
+      other: '$count results',
+      one: '1 result',
     );
     return '$_temp0';
   }
@@ -382,7 +383,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSubjectLabel => 'Subject';
 
   @override
-  String get aiBrowsePacksTitle => 'Browse your study packs';
+  String get aiBrowsePacksTitle => 'Show results for';
 
   @override
   String get aiBrowsePacksSubtitle =>
@@ -403,21 +404,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiGoToSubjects => 'Go to Subjects';
 
   @override
-  String get aiNoNotesYet => 'No AI notes yet';
+  String get aiNoNotesYet => 'Nothing here yet';
 
   @override
   String get aiNoNotesYetHint =>
-      'Upload a PDF from a subject page to generate your first study pack.';
+      'Pick an action above and add your notes, a PDF or a lesson recording.';
 
   @override
-  String get aiDeletePackTitle => 'Delete study pack?';
+  String get aiDeletePackTitle => 'Delete this result?';
 
   @override
   String get aiDeletePackMessage =>
-      'This will permanently remove the summary, flashcards, and quiz questions for this pack.';
+      'This permanently removes this result and everything in it.';
 
   @override
-  String get aiDeletePackTooltip => 'Delete study pack';
+  String get aiDeletePackTooltip => 'Delete result';
 
   @override
   String aiCardsCount(int count) {
@@ -1153,7 +1154,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tasks, revisions, lectures, and exams.';
 
   @override
-  String get profileAiNotes => 'AI Notes';
+  String get profileAiNotes => 'AI Studio';
 
   @override
   String get profileAiNotesSubtitle => 'Generate summaries and flashcards.';
@@ -1591,6 +1592,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subjectsSummaryLengthLabel => 'Summary length';
 
   @override
+  String get subjectsAnalysisLanguageAuto => 'Auto';
+
+  @override
+  String get subjectsLengthShort => 'Short';
+
+  @override
+  String get subjectsLengthMedium => 'Medium';
+
+  @override
+  String get subjectsLengthDetailed => 'Detailed';
+
+  @override
   String get subjectsAnalyzePdfTitle => 'Analyze PDF';
 
   @override
@@ -1910,6 +1923,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Complete the payment in your browser, then come back to the app.';
 
   @override
+  String get coinsVerifyEmailTitle => 'Verify your email first';
+
+  @override
+  String coinsVerifyEmailBody(String email) {
+    return 'To keep payments safe, confirm your email before buying coins. We\'ll send a verification link to $email.';
+  }
+
+  @override
+  String get coinsVerifyEmailSend => 'Send verification link';
+
+  @override
   String get coinsHistoryTitle => 'Coin history';
 
   @override
@@ -1948,4 +1972,706 @@ class AppLocalizationsEn extends AppLocalizations {
   String coinsWalletTileSubtitle(int balance) {
     return '$balance coins · Buy more or see history';
   }
+
+  @override
+  String get aiBrandName => 'Zakerly';
+
+  @override
+  String get aiHubActionsTitle => 'What do you want to do?';
+
+  @override
+  String get aiTypeStudyPackTitle => 'Summarize for me';
+
+  @override
+  String get aiTypeStudyPackSubtitle =>
+      'Summary, flashcards and practice questions';
+
+  @override
+  String get aiTypeExamTitle => 'Exam questions';
+
+  @override
+  String get aiTypeExamSubtitle =>
+      'Questions like a real exam, with model answers';
+
+  @override
+  String get aiTypeQuizTitle => 'Quiz me';
+
+  @override
+  String get aiTypeQuizSubtitle => 'Multiple choice, graded instantly';
+
+  @override
+  String get aiTypeExplainTitle => 'Explain it';
+
+  @override
+  String get aiTypeExplainSubtitle => 'A simple explanation with examples';
+
+  @override
+  String get aiTypeSolveTitle => 'Solve it';
+
+  @override
+  String get aiTypeSolveSubtitle => 'Step-by-step solutions to your problems';
+
+  @override
+  String get aiRecentResultsTitle => 'Recent results';
+
+  @override
+  String get aiRecentResultsSubtitle =>
+      'Everything you created for this subject. Swipe to delete.';
+
+  @override
+  String get aiCreateSubject => 'Subject';
+
+  @override
+  String get aiCreateMaterial => 'Your material';
+
+  @override
+  String get aiSourceCamera => 'Camera';
+
+  @override
+  String aiSourcePhotoLabel(int number) {
+    return 'Photo $number';
+  }
+
+  @override
+  String get aiSourceGallery => 'Photos';
+
+  @override
+  String get aiSourcePdf => 'PDF';
+
+  @override
+  String get aiSourceAudio => 'Audio';
+
+  @override
+  String get aiSourcesHint =>
+      'Add up to 10 files: photos of your notes, PDFs or a lesson recording (up to 20 MB).';
+
+  @override
+  String get aiReuseSource => 'Using the same files as your earlier result.';
+
+  @override
+  String get aiQuestionLabelExplain => 'What should I explain?';
+
+  @override
+  String get aiQuestionLabelSolve => 'Write the problem';
+
+  @override
+  String get aiQuestionHintExplain =>
+      'e.g. Explain Newton\'s second law with an example';
+
+  @override
+  String get aiQuestionHintSolve => 'e.g. Solve 2x + 5 = 17';
+
+  @override
+  String get aiQuestionOptionalWithFile =>
+      'Optional if you attach a photo or file.';
+
+  @override
+  String get aiFocusLabel => 'Anything to focus on? (optional)';
+
+  @override
+  String get aiFocusHint => 'e.g. Only chapter 2';
+
+  @override
+  String get aiOptionLanguage => 'Language';
+
+  @override
+  String get aiLangAuto => 'Same as material';
+
+  @override
+  String get aiLangArabic => 'العربية';
+
+  @override
+  String get aiLangEnglish => 'English';
+
+  @override
+  String get aiLangFrench => 'Français';
+
+  @override
+  String get aiOptionDetail => 'Summary length';
+
+  @override
+  String get aiOptionCount => 'Number of questions';
+
+  @override
+  String aiAudioSurchargeNote(int cost) {
+    return 'incl. +$cost for audio';
+  }
+
+  @override
+  String get aiGenerateNow => 'Generate now';
+
+  @override
+  String aiCreateUploading(int current, int total) {
+    return 'Uploading file $current of $total…';
+  }
+
+  @override
+  String get aiWorkingStudyPack => 'Summarizing your material…';
+
+  @override
+  String get aiWorkingExam => 'Writing exam questions…';
+
+  @override
+  String get aiWorkingQuiz => 'Preparing your quiz…';
+
+  @override
+  String get aiWorkingExplain => 'Preparing a simple explanation…';
+
+  @override
+  String get aiWorkingSolve => 'Solving step by step…';
+
+  @override
+  String get aiCreateLeaveHint =>
+      'This usually takes less than a minute. You can leave — the result will appear in your recent results.';
+
+  @override
+  String get aiErrorJobFailed =>
+      'We couldn\'t finish this one. Your coins were refunded.';
+
+  @override
+  String get aiErrorTimedOut =>
+      'This is taking longer than usual. Check your recent results in a few minutes.';
+
+  @override
+  String get aiErrorFileTooLarge =>
+      'This file is too large. Audio up to 20 MB, photos up to 12 MB, PDF up to 25 MB.';
+
+  @override
+  String get aiErrorUnsupportedFile =>
+      'This file type isn\'t supported. Use PDF, a photo (JPG, PNG) or audio (MP3, M4A, WAV, OGG).';
+
+  @override
+  String get aiErrorNoSource => 'Add at least one file first.';
+
+  @override
+  String get aiErrorNoSourceOrQuestion =>
+      'Attach a file or write your question.';
+
+  @override
+  String get aiErrorUnavailable =>
+      'AI is unavailable right now. Please try again later.';
+
+  @override
+  String get aiErrorConnection =>
+      'Connection problem. Check your internet and try again.';
+
+  @override
+  String get aiTryAgain => 'Try again';
+
+  @override
+  String aiQuizProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String aiQuizAnsweredCount(int answered, int total) {
+    return '$answered/$total answered';
+  }
+
+  @override
+  String get aiQuizPrevious => 'Previous';
+
+  @override
+  String get aiQuizNext => 'Next';
+
+  @override
+  String get aiQuizSubmit => 'Finish & grade';
+
+  @override
+  String get aiQuizUnansweredTitle => 'Some questions are unanswered';
+
+  @override
+  String aiQuizUnansweredBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You left $count questions unanswered. Submit anyway?',
+      one: 'You left 1 question unanswered. Submit anyway?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiQuizKeepAnswering => 'Keep answering';
+
+  @override
+  String get aiQuizSubmitFailed =>
+      'Couldn\'t grade your answers. Check your connection and try again.';
+
+  @override
+  String get aiQuizEmpty => 'No questions here.';
+
+  @override
+  String get aiQuizResultTitle => 'Your result';
+
+  @override
+  String aiQuizScore(int score, int total) {
+    return '$score / $total';
+  }
+
+  @override
+  String get aiQuizResultExcellent =>
+      'Excellent! You really know this material.';
+
+  @override
+  String get aiQuizResultGood => 'Good job! Review the questions you missed.';
+
+  @override
+  String get aiQuizResultKeepGoing =>
+      'Keep going! Read the explanations, then try again.';
+
+  @override
+  String get aiQuizCorrect => 'Correct';
+
+  @override
+  String get aiQuizWrong => 'Wrong';
+
+  @override
+  String get aiQuizSkipped => 'Skipped';
+
+  @override
+  String get aiQuizReview => 'Review your answers';
+
+  @override
+  String get aiQuizNotAnswered => 'You didn\'t answer this one.';
+
+  @override
+  String get aiQuizRetry => 'Try again';
+
+  @override
+  String get aiQuizDone => 'Done';
+
+  @override
+  String get aiQuizMeOnThis => 'Quiz me on this';
+
+  @override
+  String get aiExamShowAnswers => 'Show all answers';
+
+  @override
+  String get aiExamHideAnswers => 'Hide answers';
+
+  @override
+  String get aiExamShowAnswer => 'Show answer';
+
+  @override
+  String get aiExamHideAnswer => 'Hide';
+
+  @override
+  String get aiExamModelAnswer => 'Model answer';
+
+  @override
+  String get aiExamTypeMcq => 'Multiple choice';
+
+  @override
+  String get aiExamTypeTrueFalse => 'True or false';
+
+  @override
+  String get aiExamTypeShort => 'Short answer';
+
+  @override
+  String get aiExamTypeEssay => 'Essay';
+
+  @override
+  String get aiYourQuestion => 'Your question';
+
+  @override
+  String get aiCopyText => 'Copy';
+
+  @override
+  String get aiCopied => 'Copied';
+
+  @override
+  String get aiAnswerTruncated => 'The answer was long, so it may end early.';
+
+  @override
+  String get aiDownloadPdf => 'Download PDF';
+
+  @override
+  String get aiPdfFailed => 'Couldn\'t create the PDF. Please try again.';
+
+  @override
+  String get aiPdfSummary => 'Summary';
+
+  @override
+  String get aiPdfFlashcards => 'Flashcards';
+
+  @override
+  String get aiPdfQuestions => 'Questions';
+
+  @override
+  String get aiPdfAnswer => 'Answer';
+
+  @override
+  String get aiPdfAnswerKey => 'Answer key';
+
+  @override
+  String get aiPdfExplanation => 'Why';
+
+  @override
+  String aiPdfPage(int page, int total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String get homeSkillsBannerTitle => 'Learn a new skill';
+
+  @override
+  String get homeSkillsBannerSubtitle =>
+      'Build your own course and track every lesson.';
+
+  @override
+  String get skillsTitle => 'My skills';
+
+  @override
+  String get skillsNewSkill => 'New skill';
+
+  @override
+  String get skillsHeroTitle => 'Learn something new';
+
+  @override
+  String get skillsHeroSubtitle =>
+      'Turn any skill into a course with lessons, a schedule and AI help.';
+
+  @override
+  String skillsActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count skills',
+      one: '1 skill',
+      zero: 'No skills yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skillsEmptyTitle => 'No skills yet';
+
+  @override
+  String get skillsEmptyDescription =>
+      'Add something you want to learn, like guitar, drawing or coding, then split it into lessons.';
+
+  @override
+  String get skillsCreateSkill => 'Add skill';
+
+  @override
+  String get skillsEditSkill => 'Edit skill';
+
+  @override
+  String get skillsEditorSubtitle =>
+      'Name the skill, describe your goal and pick a look.';
+
+  @override
+  String get skillsNameLabel => 'Skill name';
+
+  @override
+  String get skillsNameHint => 'e.g. Guitar';
+
+  @override
+  String get skillsDescriptionLabel => 'Your goal (optional)';
+
+  @override
+  String get skillsDescriptionHint => 'Play five songs by the summer';
+
+  @override
+  String get skillsCreateSuccess => 'Skill added.';
+
+  @override
+  String get skillsArchiveTitle => 'Archive skill?';
+
+  @override
+  String skillsArchiveMessage(String name) {
+    return '“$name” will be removed from your skills.';
+  }
+
+  @override
+  String get skillsIntroTitle => 'Learn a new skill';
+
+  @override
+  String get skillsIntroBody =>
+      'Pick anything you want to learn and build a course around it.';
+
+  @override
+  String get skillsIntroLessons =>
+      'Split it into lessons and tick them off one by one.';
+
+  @override
+  String get skillsIntroSchedule => 'Plan study sessions and get reminders.';
+
+  @override
+  String get skillsIntroAi =>
+      'Use AI Studio to summarise, explain and quiz yourself.';
+
+  @override
+  String get skillsIntroPoints =>
+      'Earn points for every lesson and session you finish.';
+
+  @override
+  String get skillsIntroStart => 'Get started';
+
+  @override
+  String get skillsLessonsHeader => 'Lessons';
+
+  @override
+  String get skillsLessonsSubtitle =>
+      'Break the skill into small lessons and tick each one off.';
+
+  @override
+  String get skillsAddLesson => 'Add lesson';
+
+  @override
+  String get skillsAddFirstLesson => 'Add your first lesson';
+
+  @override
+  String get skillsNoLessonsTitle => 'No lessons yet';
+
+  @override
+  String get skillsNoLessonsDescription =>
+      'Add the first lesson you want to learn.';
+
+  @override
+  String get skillsLessonTitleLabel => 'Lesson title';
+
+  @override
+  String get skillsLessonsDone => 'Lessons done';
+
+  @override
+  String get skillsAiToolsTitle => 'Learn with AI';
+
+  @override
+  String get skillsAiToolsSubtitle => 'Pick a tool to use with this skill.';
+
+  @override
+  String pointsEarnedToast(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'You earned $points points',
+      one: 'You earned 1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeChildrenBannerTitle => 'Follow your children';
+
+  @override
+  String get homeChildrenBannerSubtitle =>
+      'Subjects, a weekly timetable and follow-up for each child.';
+
+  @override
+  String get childrenTitle => 'My children';
+
+  @override
+  String get childrenHeroTitle => 'Follow your children\'s studies';
+
+  @override
+  String get childrenHeroSubtitle =>
+      'Add each child with their subjects and weekly timetable, then see how well they keep it.';
+
+  @override
+  String childrenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count children',
+      one: '1 child',
+      zero: 'No children yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get childrenAdd => 'Add child';
+
+  @override
+  String get childrenEmptyTitle => 'No children yet';
+
+  @override
+  String get childrenEmptyDescription =>
+      'Add your child to organize their subjects, lessons and study time.';
+
+  @override
+  String get childrenLoadErrorTitle => 'Couldn\'t load this page';
+
+  @override
+  String get childrenEditorAddTitle => 'Add a child';
+
+  @override
+  String get childrenEditorEditTitle => 'Edit child';
+
+  @override
+  String get childrenNameLabel => 'Name';
+
+  @override
+  String get childrenNameHint => 'e.g. Sara';
+
+  @override
+  String get childrenNameRequired => 'Enter the child\'s name';
+
+  @override
+  String get childrenGradeLabel => 'Grade (optional)';
+
+  @override
+  String get childrenGradeHint => 'e.g. Grade 4';
+
+  @override
+  String get childrenColorLabel => 'Color';
+
+  @override
+  String childrenCreated(String name) {
+    return '$name was added';
+  }
+
+  @override
+  String get childrenUpdated => 'Changes saved';
+
+  @override
+  String childrenRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get childrenRemoveMessage =>
+      'Their subjects are archived and their sessions and reminders stop.';
+
+  @override
+  String get childrenRemove => 'Remove';
+
+  @override
+  String childrenRemoved(String name) {
+    return '$name was removed';
+  }
+
+  @override
+  String childrenSubjectsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subjects',
+      one: '1 subject',
+      zero: 'No subjects',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get childTabSubjects => 'Subjects';
+
+  @override
+  String get childTabSchedule => 'Timetable';
+
+  @override
+  String get childTabProgress => 'Follow-up';
+
+  @override
+  String get childSubjectsEmptyTitle => 'No subjects yet';
+
+  @override
+  String childSubjectsEmptyDescription(String name) {
+    return 'Add $name\'s school subjects to plan their study.';
+  }
+
+  @override
+  String get childAddSubject => 'Add subject';
+
+  @override
+  String get childSubjectNameLabel => 'Subject name';
+
+  @override
+  String get childSubjectNameHint => 'e.g. Math';
+
+  @override
+  String get childSubjectAdded => 'Subject added';
+
+  @override
+  String get childScheduleEmptyTitle => 'The timetable is empty';
+
+  @override
+  String get childScheduleEmptyDescription =>
+      'Add study sessions and lessons for each day of the week.';
+
+  @override
+  String get childScheduleNeedsSubject =>
+      'Add a subject first, then build the timetable.';
+
+  @override
+  String get childAddEntry => 'Add to timetable';
+
+  @override
+  String get childEntryStudy => 'Study';
+
+  @override
+  String get childEntryLesson => 'Lesson';
+
+  @override
+  String get childEntryTypeLabel => 'Type';
+
+  @override
+  String get childEntryLocationLabel => 'Place (optional)';
+
+  @override
+  String get childEntryLocationHint => 'e.g. Center, online';
+
+  @override
+  String get childEntryTeacherLabel => 'Teacher (optional)';
+
+  @override
+  String get childEntryTeacherHint => 'Teacher\'s name';
+
+  @override
+  String get childEntryAdded => 'Added to the timetable';
+
+  @override
+  String get childEntryUpdated => 'Timetable updated';
+
+  @override
+  String get childEntryDeleteTitle => 'Delete from the timetable?';
+
+  @override
+  String childEntryDeleteMessage(String title) {
+    return '\"$title\" will be removed from every week.';
+  }
+
+  @override
+  String get childEntryDeleted => 'Removed from the timetable';
+
+  @override
+  String get childFreeDay => 'Free day';
+
+  @override
+  String get childProgressWeekTitle => 'Last 7 days';
+
+  @override
+  String childProgressSummary(int completed, int expected) {
+    return '$completed of $expected sessions done';
+  }
+
+  @override
+  String get childProgressNoData => 'No sessions were due in the last 7 days.';
+
+  @override
+  String get childProgressDone => 'Done';
+
+  @override
+  String get childProgressMissed => 'Missed';
+
+  @override
+  String get childTodayTitle => 'Today';
+
+  @override
+  String get childTodayEmpty => 'Nothing planned for today.';
+
+  @override
+  String get childMarkDone => 'Mark done';
+
+  @override
+  String get childMarkedDone => 'Marked as done';
+
+  @override
+  String get childMarkDoneNotYet => 'You can mark it once it starts.';
+
+  @override
+  String get aiAnswerDisclaimer =>
+      'This answer was generated by AI and may contain mistakes. Check the steps and the final result before relying on it.';
 }

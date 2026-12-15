@@ -104,6 +104,11 @@ class CoinsCubit extends Cubit<CoinsState> {
       // Server-side failures carry operator text ("set PAYMOB_API_KEY…");
       // students get the plain "payments unavailable" line instead.
       final status = e.response?.statusCode ?? 0;
+      final data = e.response?.data;
+      if (data is Map && data['code'] == 'EMAIL_VERIFICATION_REQUIRED') {
+        _finish(CoinsFeedbackType.verifyEmail, AppL10n.current.coinsVerifyEmailTitle);
+        return;
+      }
       _finish(
         CoinsFeedbackType.error,
         status >= 500 || status == 0
