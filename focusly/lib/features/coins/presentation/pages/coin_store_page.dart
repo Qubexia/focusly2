@@ -10,6 +10,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../auth/data/repositories/auth_repository_impl.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event_state.dart';
+import '../../../ai/data/models/ai_models.dart';
+import '../../../ai/presentation/widgets/ai_type_style.dart';
 import '../../data/models/coin_models.dart';
 import '../cubit/coins_cubit.dart';
 import '../widgets/coin_widgets.dart';
@@ -405,7 +407,8 @@ class _CostsCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final rows = <(IconData, String, String)>[
-      (Icons.auto_awesome_rounded, l10n.coinsFeatureStudyPack, AiFeature.studyPack),
+      for (final type in AiJobType.values)
+        (AiTypeStyle.of(type).icon, type.title(l10n), type.key),
       (Icons.graphic_eq_rounded, l10n.coinsFeatureAudio, AiFeature.audioSurcharge),
     ];
     return Container(

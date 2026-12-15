@@ -913,48 +913,54 @@ class _QuickActions extends StatelessWidget {
       children: [
         _SectionHeader(title: l10n.homeQuickActions),
         const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: _QuickActionCard(
-                label: l10n.homeQuickFocusLabel,
-                subtitle: l10n.homeQuickFocusSubtitle,
-                icon: Icons.play_circle_rounded,
-                route: '/home?tab=2',
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _QuickActionCard(
+                  label: l10n.homeQuickFocusLabel,
+                  subtitle: l10n.homeQuickFocusSubtitle,
+                  icon: Icons.play_circle_rounded,
+                  route: '/home?tab=2',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _QuickActionCard(
-                label: l10n.homeQuickAddTaskLabel,
-                subtitle: l10n.homeQuickAddTaskSubtitle,
-                icon: Icons.add_task_rounded,
-                route: '/subjects',
+              const SizedBox(width: 12),
+              Expanded(
+                child: _QuickActionCard(
+                  label: l10n.homeQuickAddTaskLabel,
+                  subtitle: l10n.homeQuickAddTaskSubtitle,
+                  icon: Icons.add_task_rounded,
+                  route: '/subjects',
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _QuickActionCard(
-                label: l10n.homeQuickScheduleLabel,
-                subtitle: l10n.homeQuickScheduleSubtitle,
-                icon: Icons.calendar_month_rounded,
-                route: '/home?tab=1',
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _QuickActionCard(
+                  label: l10n.homeQuickScheduleLabel,
+                  subtitle: l10n.homeQuickScheduleSubtitle,
+                  icon: Icons.calendar_month_rounded,
+                  route: '/home?tab=1',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _QuickActionCard(
-                label: l10n.homeQuickAiNotesLabel,
-                subtitle: l10n.homeQuickAiNotesSubtitle,
-                icon: Icons.auto_awesome_rounded,
-                route: '/ai-notes',
+              const SizedBox(width: 12),
+              Expanded(
+                child: _QuickActionCard(
+                  label: l10n.homeQuickAiNotesLabel,
+                  subtitle: l10n.homeQuickAiNotesSubtitle,
+                  icon: Icons.auto_awesome_rounded,
+                  route: '/ai-notes',
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         _FeatureBanner(
